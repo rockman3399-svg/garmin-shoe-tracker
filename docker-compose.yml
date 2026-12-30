@@ -1,0 +1,16 @@
+services:
+  garmin-shoe-tracker:
+    build: .
+    container_name: garmin-shoe-tracker
+    restart: unless-stopped
+    ports:
+      - "8502:8502"
+    environment:
+      - TZ=Asia/Taipei
+      - WEB_GUI_HOST=0.0.0.0
+      - WEB_GUI_PORT=8502
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+      - ${GARMIN_TOKEN_DIR:-./garmin_tokens}:/root/.garminconnect

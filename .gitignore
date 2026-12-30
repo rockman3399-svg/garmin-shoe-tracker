@@ -1,0 +1,27 @@
+# Secrets & tokens
+.env
+.garminconnect/
+garmin_tokens/
+
+# Python / IDE
+__pycache__/
+*.pyc
+.venv/
+.vscode/settings.json
+
+# Logs & backups
+logs/
+*.bak
+*.backup.csv
+
+# Personal data (keep only *.example.csv templates)
+garmin_data/
+data/garmin_data/
+data/android_data/
+data/*.csv
+data/*.json
+!data/*.example.csv
+
+# OS junk
+.DS_Store
+Thumbs.db

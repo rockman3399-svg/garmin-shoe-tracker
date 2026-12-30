@@ -1,0 +1,2 @@
+date,shoe_id,insole_id,steps,distance_km,floors_ascended,floors_descended,activities_count,garmin_gear,is_overload,decision_rule,morning_rain_prob,confirmed,source,device_name,notes
+2026-01-01,A010,I00,8500,6.12,4.0,3.0,0,,False,manual,20,True,garmin,Garmin Device,範例紀錄

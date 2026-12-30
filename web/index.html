@@ -1,0 +1,3737 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GARMIN | 用鞋分析</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    /* 客製色票來源：使用者提供之 Garmin 原廠網站截圖（極簡白底、細線邊框、天藍 CTA） */
+    :root, [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #f7f8fa;
+      --text: #1a1a1a;
+      --muted: #666666;
+      --border: #e5e7eb;
+      --border-strong: #111827;
+      --header-bg: #ffffff;
+      --header-text: #111827;
+      --garmin-blue: #007cc3;
+      --garmin-check: #95a828;
+      --primary: #5bc2e7;
+      --primary-hover: #3baad4;
+      --primary-text: #0f172a;
+      --green: #0f766e;
+      --green-bg: #f0fdfa;
+      --green-text: #115e59;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --orange: #007cc3;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-text: #991b1b;
+      --purple: #475569;
+      --sky: #007cc3;
+      --sky-bg: #f0f9ff;
+      --sky-text: #075985;
+      --slate-bg: #f3f4f6;
+      --slate-text: #374151;
+      --ring-track: #e5e7eb;
+      --chart-text: #666666;
+      --chart-grid: rgba(17, 24, 39, 0.07);
+      --radius: 2px;
+      --shadow: none;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #161a20;
+      --surface-alt: #1d222a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2c333d;
+      --border-strong: #f3f4f6;
+      --header-bg: #0f1115;
+      --header-text: #f3f4f6;
+      --garmin-blue: #38bdf8;
+      --garmin-check: #a8bd2d;
+      --primary: #5bc2e7;
+      --primary-hover: #7fd2f0;
+      --primary-text: #0f172a;
+      --green: #2dd4bf;
+      --green-bg: rgba(45, 212, 191, 0.12);
+      --green-text: #5eead4;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --amber-text: #fcd34d;
+      --orange: #38bdf8;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --red-text: #fca5a5;
+      --purple: #94a3b8;
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-text: #7dd3fc;
+      --slate-bg: #252b34;
+      --slate-text: #d1d5db;
+      --ring-track: #2c333d;
+      --chart-text: #9ca3af;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --radius: 2px;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .brand-wordmark {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--header-text);
+      line-height: 1;
+    }
+    .brand-sep {
+      color: var(--border);
+      font-weight: 300;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 10px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--surface-alt);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      font-weight: 600;
+      padding: 10px 24px;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-light {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-light:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+    .btn-sm { padding: 4px 10px; font-size: 0.74rem; }
+
+    .breadcrumb {
+      max-width: 1280px;
+      margin: 18px auto 0;
+      padding: 0 28px;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .breadcrumb-path {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 22px auto 64px;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    .section-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 1080px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .header-inner, .breadcrumb, main { padding-left: 16px; padding-right: 16px; }
+      .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card-flat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .kpi-value-blue { color: var(--garmin-blue); }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-new { background: var(--primary); color: var(--primary-text); }
+    .badge-green { background: var(--green-bg); color: var(--green-text); border-color: rgba(15, 118, 110, 0.2); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: rgba(180, 83, 9, 0.2); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: rgba(185, 28, 28, 0.2); }
+    .badge-sky { background: var(--sky-bg); color: var(--sky-text); border-color: rgba(0, 124, 195, 0.2); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-text); border-color: var(--border); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+
+    .info-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .banner-error {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid rgba(185, 28, 28, 0.3);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 0.84rem;
+    }
+
+    /* Garmin 原廠風格極簡環狀指標卡 */
+    .garmin-ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-wrap { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-bar-track {
+      width: 100%;
+      height: 4px;
+      background: var(--ring-track);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .mini-bar-fill { height: 100%; }
+
+    /* Activity Rows */
+    .act-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .act-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
+
+    /* 鞋款分類側欄 + 右側列表（參考原廠「請選擇分類」版型） */
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .catalog-layout { grid-template-columns: 1fr; } }
+    .catalog-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .catalog-sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 6px 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .cat-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .cat-item:hover { background: var(--surface-alt); }
+    .cat-item.active {
+      background: #666666;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .cat-count { font-size: 0.74rem; opacity: 0.85; font-variant-numeric: tabular-nums; }
+
+    /* 鞋款列表（自適應防爆版 3/2/1 欄底線分隔排版） */
+    .catalog-layout > * { min-width: 0; }
+    .shoe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    @media (min-width: 1320px) { .shoe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .shoe-grid { grid-template-columns: minmax(0, 1fr); } }
+    .shoe-card {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 18px 4px;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+      transition: background 0.15s ease;
+    }
+    .shoe-card:hover { background: var(--surface-alt); }
+    .shoe-card.is-retired { opacity: 0.62; background: var(--surface-alt); }
+    .shoe-card.is-retired .shoe-name { color: var(--muted); text-decoration: line-through; }
+    .shoe-card.is-retired .shoe-thumb { color: var(--muted); }
+    .shoe-card.is-stock { background: var(--surface-alt); border-bottom-style: dashed; }
+    .shoe-card.is-stock .shoe-name { color: var(--text); }
+    .shoe-card.is-home { background: var(--surface-alt); }
+    .shoe-card.is-home .shoe-name { color: var(--text); }
+    .shoe-thumb {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text);
+    }
+    .shoe-thumb svg {
+      width: 30px;
+      height: 30px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .shoe-thumb-code {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .shoe-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .shoe-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--garmin-blue);
+      line-height: 1.3;
+    }
+    .shoe-sku {
+      font-size: 0.72rem;
+      color: #888888;
+      letter-spacing: 0.02em;
+    }
+    .shoe-metric {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .progress-track { width: 100%; height: 3px; background: var(--ring-track); overflow: hidden; margin-top: 2px; }
+    .progress-fill { height: 100%; transition: width 0.25s ease; }
+
+    /* 選擇框樣式按鈕（取代圓形膠囊） */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; background: var(--surface); }
+    th, td { padding: 11px 14px; border: 1px solid var(--border); text-align: left; }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+    }
+    .table-wrap { max-height: 620px; overflow: auto; border: 1px solid var(--border); border-radius: 0; }
+    .spec-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    .spec-check svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* 手機版 Garmin 同款兩條線漢堡選單 */
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--header-text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .mobile-menu-btn { display: inline-flex; }
+      header .header-inner {
+        position: relative;
+        flex-wrap: nowrap;
+        padding: 12px 16px;
+      }
+      header .top-nav {
+        display: none;
+      }
+      header .toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 2px;
+        margin-left: auto;
+      }
+      header.menu-open .top-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 4px 20px 8px;
+        z-index: 60;
+      }
+      header.menu-open .top-nav-link {
+        padding: 15px 0;
+        font-size: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+      header.menu-open .top-nav-link:last-child { border-bottom: none; }
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .top-nav-link {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.03em;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .top-nav-link:hover, .top-nav-link.active {
+      color: var(--garmin-blue);
+      border-bottom-color: var(--garmin-blue);
+    }
+
+    .page-title-strip {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .page-title-strip h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+    .page-title-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* 原廠淺灰置中子頁籤列（藍底線選中態） */
+    .subnav-bar {
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .subnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 28px;
+    }
+    .subnav-inner::-webkit-scrollbar { display: none; }
+    .subnav-inner > * { flex-shrink: 0; white-space: nowrap; }
+    @media (max-width: 900px) {
+      .subnav-inner {
+        justify-content: flex-start;
+        padding: 0 16px;
+        gap: 20px;
+      }
+      #shoeFilterPills {
+        flex-direction: row !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      #shoeFilterPills::-webkit-scrollbar { display: none; }
+      #shoeFilterPills .cat-item { width: auto; flex-shrink: 0; white-space: nowrap; }
+    }
+    .subnav-bar .pill {
+      padding: 12px 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      letter-spacing: 0.04em;
+    }
+    .subnav-bar .pill:hover { color: var(--text); }
+    .subnav-bar .pill.active {
+      color: var(--text);
+      font-weight: 600;
+      background: transparent;
+      border-bottom-color: var(--garmin-blue);
+    }
+
+    /* 原廠無框置中細線圖示格 */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 28px 24px;
+      padding: 16px 0 8px;
+    }
+    @media (max-width: 1080px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .feature-grid { grid-template-columns: 1fr; } }
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 8px 12px;
+    }
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .feature-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .feature-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 220px;
+    }
+
+    section[id] { scroll-margin-top: 120px; }
+
+    /* 右下角深灰圓形回到頂部按鈕 */
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #4d4d4d;
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      transition: background 0.15s ease;
+    }
+    .back-to-top:hover { background: #1a1a1a; }
+    .back-to-top.visible { display: flex; }
+
+    /* Garmin Connect「生活習慣記錄」橫向滑動打卡方塊條（一次顯示一週 7 格） */
+    .week-checkin-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .week-checkin-strip::-webkit-scrollbar { display: none; }
+    .checkin-cell {
+      flex: 0 0 calc((100% - 36px) / 7);
+      scroll-snap-align: start;
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .checkin-weekday {
+      font-size: 0.7rem;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+    }
+    .checkin-cell.active .checkin-weekday {
+      background: var(--border-strong);
+      color: var(--bg);
+      font-weight: 700;
+    }
+    .checkin-box {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+    .checkin-cell.active .checkin-box { border-color: var(--border-strong); border-width: 1.5px; }
+    .checkin-cell.done .checkin-box { background: var(--green-bg); border-color: rgba(149, 168, 40, 0.45); }
+    .checkin-date { font-size: 0.66rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    /* Body Battery 雙點範圍條 */
+    .bb-range-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background: var(--ring-track);
+      margin-top: 7px;
+      border-radius: 999px;
+    }
+    .bb-range-fill {
+      position: absolute;
+      top: 0;
+      height: 6px;
+      background: var(--garmin-blue);
+      border-radius: 999px;
+      opacity: 0.45;
+    }
+    .bb-dot {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .bb-dot-low { background: #e5a97c; border: 1.5px solid var(--surface); }
+    .bb-dot-high { background: var(--garmin-blue); border: 1.5px solid var(--surface); }
+
+    /* 每日選鞋：每月行事曆視圖 */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cal-title { font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+    .cal-weekday {
+      padding: 8px 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-cell {
+      min-height: 78px;
+      padding: 7px 8px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      transition: background 0.12s ease;
+    }
+    .cal-cell:hover:not(.cal-empty) { background: var(--surface-alt); }
+    .cal-cell.cal-empty { background: var(--surface-alt); opacity: 0.4; cursor: default; }
+    .cal-cell.cal-active { outline: 1.5px solid var(--border-strong); outline-offset: -1.5px; background: var(--surface-alt); z-index: 1; }
+    .cal-cell.cal-done { background: var(--surface); }
+    .cal-day-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .cal-dot-garmin { background: var(--garmin-blue); }
+    .cal-dot-android { background: #d97706; }
+    .cal-steps { font-size: 0.74rem; color: var(--text); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px; }
+    .cal-steps-empty { color: var(--muted); }
+    .cal-shoe { font-size: 0.68rem; font-weight: 600; color: var(--garmin-check); }
+    .cal-weekday-off { color: var(--red); }
+    .cal-cell.cal-off { background: var(--surface); }
+    .cal-cell.cal-off .cal-day-row > span:first-child { color: var(--red); }
+    .cal-cell.cal-done.cal-off { background: var(--surface); }
+    .cal-holiday-name {
+      font-size: 0.62rem;
+      color: var(--red);
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+    .cal-pending { font-size: 0.66rem; color: var(--muted); }
+
+    /* Google Fit 風格「過去 7 天達成目標」迷你雙環列 */
+    .goal-week-card {
+      margin-top: 20px;
+      padding: 18px 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .goal-week-rings {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mini-goal-btn {
+      border: none;
+      background: transparent;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .mini-goal-btn.active { color: var(--text); font-weight: 700; }
+    .mini-goal-wk { font-size: 0.72rem; }
+
+    /* Garmin Connect 首頁「昨天 / 過去 7 天」橫向摘要條 */
+    .summary-row-list { display: flex; flex-direction: column; gap: 6px; }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .summary-row-label { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 500; }
+    .summary-row-value { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--radius);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 24px;
+      background: var(--border-strong);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 500;
+      z-index: 50;
+      display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-title">
+        <a href="#today" id="brandHomeLink" style="text-decoration:none; color:inherit;" title="回到首頁（今日聚焦）">
+          <h1 class="brand-wordmark">GARMIN</h1>
+        </a>
+      </div>
+      <nav class="top-nav" aria-label="主要導覽">
+        <a class="top-nav-link active" href="#today" data-tab="today">今日聚焦</a>
+        <a class="top-nav-link" href="#log" data-tab="log">每日選鞋</a>
+        <a class="top-nav-link" href="#charts" data-tab="charts">數據趨勢</a>
+        <a class="top-nav-link" href="#shoes" data-tab="shoes">鞋款總覽</a>
+        <a class="top-nav-link" href="#history" data-tab="history">歷史紀錄</a>
+        <a class="top-nav-link" href="#settings" data-tab="settings">設定</a>
+      </nav>
+      <div class="toolbar">
+        <button class="btn btn-ghost" id="refreshDataBtn" type="button" title="重新整理本機資料" aria-label="重新整理" style="padding:7px;">
+          <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button class="btn btn-ghost" id="themeToggleBtn" type="button" title="切換深色／亮色模式" aria-label="切換顯示模式" style="padding:7px;">
+          <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="開啟選單" aria-expanded="false">
+        <svg id="mobileMenuIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <line x1="4" y1="9" x2="20" y2="9"/>
+          <line x1="4" y1="15" x2="20" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="page-title-strip">
+    <h2>個人鞋履里程追蹤</h2>
+    <div class="page-title-meta">
+      <strong id="myDayDateBadge" style="color:var(--text); font-weight:600;">-</strong>
+      <span>|</span>
+      <span class="badge badge-new" id="goalStreakBadge">連續達標 0 天</span>
+    </div>
+  </div>
+
+  <div class="subnav-bar hidden" id="timeRangeBar">
+    <div class="subnav-inner" id="timeRangePills" style="align-items:center;">
+      <span style="font-size:0.74rem; color:var(--muted); margin-right:6px;">已選鞋統計區間：</span>
+      <button class="pill active" data-range="all">全部紀錄</button>
+      <button class="pill" data-range="7d">近 7 天</button>
+      <button class="pill" data-range="30d">近 30 天</button>
+      <button class="pill" data-range="90d">近 90 天</button>
+      <button class="pill" data-range="month">本月</button>
+      <span id="timeRangeDateSpan" style="font-size:0.74rem; color:var(--muted); margin-left:10px; font-variant-numeric:tabular-nums;">-</span>
+    </div>
+  </div>
+
+  <main>
+    <div id="serverWarningBanner" class="banner-error hidden">
+      無法連線至本機資料伺服器（目前可能以 <code>file://</code> 直接開啟）。請雙擊專案目錄的 <strong>open_web_gui.bat</strong> 或執行 <code>.venv\Scripts\python.exe web_server.py</code>，並透過 <code>http://localhost:8502</code> 開啟。
+    </div>
+
+    <div id="syncErrorBanner" class="banner-error hidden" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <span id="syncErrorText"></span>
+      <button type="button" class="btn btn-light btn-sm" id="dismissSyncErrorBtn">關閉</button>
+    </div>
+
+    <!-- 1. 當日焦點環狀指標 -->
+    <section id="sec-today" data-tab="today">
+      <div class="section-head" style="margin-bottom:16px;">
+        <h2 class="section-title">今日聚焦</h2>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span class="section-meta" id="focusPeriodLabel">單日關鍵指標</span>
+          <div class="pill-group" id="focusPeriodPills">
+            <button type="button" class="pill active" data-period="day">日</button>
+            <button type="button" class="pill" data-period="week">週（7 天）</button>
+            <button type="button" class="pill" data-period="month">月（30 天）</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-4" id="garminMyDaySection"></div>
+      <div class="goal-week-card" id="googleFitWeekRings"></div>
+      <div id="garminRecentSummary" style="margin-top:20px;"></div>
+    </section>
+
+    <!-- 2. 區間 KPI 總覽與核心洞察（原廠無框細線圖示風格） -->
+    <section data-tab="today" style="display:flex; flex-direction:column; gap:20px;">
+      <div class="grid-4" id="kpiSection"></div>
+      <div class="section-head" style="margin-top:8px;">
+        <h2 class="section-title">關鍵分析指標</h2>
+        <span class="section-meta">依選定時間區間自動計算</span>
+      </div>
+      <div class="feature-grid" id="insightsStrip"></div>
+    </section>
+
+    <!-- 3. 每月選鞋行事曆 + 依日期選鞋 + 待選鞋清單 -->
+    <section id="sec-log" data-tab="log" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+      <div class="card">
+        <div class="cal-header">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-light btn-sm" id="calPrevBtn">上個月</button>
+            <select id="calYearSelect" style="padding:4px 8px; font-size:0.82rem; font-weight:600;"></select>
+            <select id="calMonthSelect" style="padding:4px 8px; font-size:0.82rem; font-weight:600;"></select>
+            <button type="button" class="btn btn-light btn-sm" id="calNextBtn">下個月</button>
+            <button type="button" class="btn btn-light btn-sm" id="calTodayBtn">今天</button>
+            <span class="cal-title hidden" id="calMonthTitle">-</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; font-size:0.74rem; color:var(--muted);">
+            <span style="display:inline-flex; align-items:center; gap:4px;"><span class="cal-dot cal-dot-garmin"></span>Garmin</span>
+            <span style="display:inline-flex; align-items:center; gap:4px;"><span class="cal-dot cal-dot-android"></span>Google Fit</span>
+            <span style="color:var(--red);">紅字：六日/假日</span>
+          </div>
+        </div>
+        <div class="cal-grid" id="monthlyCalendarGrid"></div>
+      </div>
+
+      <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">依日期查看數據並選鞋</h2>
+          <span class="badge badge-sky" id="loadStatusBadge">載入中</span>
+        </div>
+
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="inputDate" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span>選擇日期</span>
+            <span id="inputDateDayBadge" style="font-size:0.74rem; font-weight:500;"></span>
+          </label>
+          <input type="date" id="inputDate" />
+        </div>
+
+        <div class="week-checkin-strip" id="garminDatePills"></div>
+        <div class="info-box" id="garminActivitiesBox" style="margin-top:0; margin-bottom:14px;">
+          正在讀取本機 Garmin 數據...
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inputShoe">當天穿著鞋款</label>
+            <select id="inputShoe"></select>
+          </div>
+          <div class="form-group">
+            <label for="inputInsole">搭配鞋墊</label>
+            <select id="inputInsole"></select>
+          </div>
+          <div class="form-group full" id="selectedShoeHint" style="font-size:0.75rem; color:var(--muted); margin-top:-4px;">-</div>
+          <div class="form-group">
+            <label for="inputWeatherLocation">天氣地點</label>
+            <select id="inputWeatherLocation"></select>
+          </div>
+          <div class="form-group">
+            <label for="inputWeather">當日天氣（降雨機率）</label>
+            <select id="inputWeather">
+              <option value="auto">自動查詢（Open-Meteo）</option>
+              <option value="0">晴天 / 無雨 (0%)</option>
+              <option value="50">陰天 / 偶陣雨 (50%)</option>
+              <option value="100">下雨 (100%)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="inputNotes">備註（選填）</label>
+            <input type="text" id="inputNotes" placeholder="例如：雨天改穿防水鞋 / 足感紀錄" />
+          </div>
+        </div>
+
+        <div style="margin-top:18px; display:flex; justify-content:center;">
+          <button class="btn btn-primary" id="saveLogBtn" type="button">儲存當日穿鞋紀錄</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">待選鞋日期清單</h2>
+          <span class="badge badge-slate" id="pendingCountBadge">0 天待選</span>
+        </div>
+        <div class="table-wrap" style="max-height:620px;">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>Garmin 步數</th>
+                <th>目標達成</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="pendingDatesBody"></tbody>
+          </table>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 4. 圖表分析 -->
+    <section id="sec-charts" data-tab="charts" class="hidden" style="display:flex; flex-direction:column; gap:20px;">
+      <div class="section-head">
+        <h2 class="section-title">數據趨勢分析</h2>
+        <span class="section-meta">單日超載警戒線：15,000 步</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">每日步數趨勢與 7 日移動平均</h2>
+          </div>
+          <div class="chart-wrap"><canvas id="stepsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">星期平均步數分布</h2>
+          </div>
+          <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">最高單日步數與自覺上限</h2>
+          </div>
+          <div class="chart-wrap"><canvas id="dailyLimitCompareChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">累積步數與總壽命上限（Top 10）</h2>
+          </div>
+          <div class="chart-wrap"><canvas id="shoesLimitChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">各品牌步數佔比</h2>
+          </div>
+          <div class="chart-wrap"><canvas id="brandShareChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">多週期步數平均比較（前一日 / 7 / 14 / 30 / 90 天）</h2>
+          <span class="section-meta">自動排除 0 / -1 / 缺值</span>
+        </div>
+        <div class="chart-wrap" style="height:240px;"><canvas id="multiPeriodChart"></canvas></div>
+      </div>
+
+      <div id="multiPeriodTableWrap"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">個人歷史步數分布 (Insights)</h2>
+          <span class="section-meta" id="insightsPercentileBadge">-</span>
+        </div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="insightsDistChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Garmin vs Google Fit 每日步數綜合比較</h2>
+          <span class="section-meta" id="sourceCompareSummary">-</span>
+        </div>
+        <div class="chart-wrap" style="height:280px;"><canvas id="sourceCompareChart"></canvas></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>Garmin 步數</th>
+              <th>Google Fit 步數</th>
+              <th>差值（Garmin - Google）</th>
+              <th>實際採用來源</th>
+            </tr>
+          </thead>
+          <tbody id="sourceCompareTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 各鞋款實測表現排行 -->
+    <section data-tab="shoes" class="hidden">
+      <div class="section-head" style="margin-bottom:16px;">
+        <h2 class="section-title">各鞋款實測表現排行</h2>
+        <span class="section-meta">依實測累積步數排序</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>鞋款</th>
+              <th>鞋墊</th>
+              <th>穿著天數</th>
+              <th>區間總步數</th>
+              <th>平均日步數</th>
+              <th>最高單日步數</th>
+              <th>單日自覺上限</th>
+              <th>超標次數</th>
+              <th>預估剩餘壽命</th>
+            </tr>
+          </thead>
+          <tbody id="shoeStatsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. 各鞋款累積里程進度 -->
+    <section id="sec-shoes" data-tab="shoes" class="hidden">
+      <div class="section-head" style="margin-bottom:20px;">
+        <h2 class="section-title">鞋款累積里程</h2>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="section-meta" id="shoeCountSummary">0 雙</span>
+          <select id="shoeSortSelect" style="padding:5px 10px; font-size:0.78rem;">
+            <option value="id">排序：編號</option>
+            <option value="steps_desc">排序：累積步數（高→低）</option>
+            <option value="pct_desc">排序：壽命使用率（高→低）</option>
+            <option value="daily_desc">排序：單日上限（高→低）</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="openAddShoeBtn">新增鞋款</button>
+        </div>
+      </div>
+      <div class="catalog-layout">
+        <aside class="catalog-sidebar" aria-label="鞋款分類篩選">
+          <div class="catalog-sidebar-title">請選擇分類</div>
+          <div id="shoeFilterPills" style="display:flex; flex-direction:column; gap:2px;"></div>
+        </aside>
+        <div id="shoeCardsContainer" style="display:flex; flex-direction:column; gap:28px;"></div>
+      </div>
+
+      <div class="section-head" style="margin:36px 0 16px;">
+        <h2 class="section-title">鞋墊總覽（insoles_master.csv）</h2>
+        <span class="section-meta" id="insoleCountSummary">0 副</span>
+      </div>
+      <div class="table-wrap" style="max-height:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>鞋墊名稱</th>
+              <th>累積步數</th>
+              <th>狀態</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody id="insolesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. 每日用鞋紀錄明細 -->
+    <section id="sec-history" data-tab="history" class="hidden">
+      <div class="section-head" style="margin-bottom:16px;">
+        <h2 class="section-title">每日用鞋紀錄明細</h2>
+        <div class="pill-group" id="logFilterPills">
+          <button class="pill active" data-filter="all">全部</button>
+          <button class="pill" data-filter="overload">僅顯示超載 (&gt;15,000)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>鞋款</th>
+              <th>步數</th>
+              <th>距離 (km)</th>
+              <th>上/下樓</th>
+              <th>天氣</th>
+              <th>來源 / 裝置</th>
+              <th>Garmin Gear</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+    <!-- 8. 系統設定與資料來源連結（唯讀，不含密碼明文） -->
+    <section id="sec-settings" data-tab="settings" class="hidden">
+      <div class="section-head" style="margin-bottom:16px;">
+        <h2 class="section-title">資料同步與偏好設定</h2>
+      </div>
+      <div class="grid-3" style="margin-bottom:28px;">
+        <div class="card">
+          <div class="kpi-label">Garmin 數據同步</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin:6px 0 12px;">日常抓近 7 天，補舊資料可選 30~90 天（自動跳過既有檔）。</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <button class="btn btn-light btn-sm" id="syncGarminBtn" type="button"><span>同步近 7 天</span></button>
+            <select id="backfillDaysSelect" style="padding:5px 8px; font-size:0.78rem;">
+              <option value="7">7 天</option>
+              <option value="30" selected>30 天</option>
+              <option value="60">60 天</option>
+              <option value="90">90 天</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="backfillGarminBtn" type="button">補抓歷史</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Android（Google Fit）備援</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin:6px 0 12px;">僅於 Garmin 缺檔或 0 步時補齊，不覆蓋手錶數據。</div>
+          <button class="btn btn-light btn-sm" id="syncAndroidBtn" type="button">同步 Android 備援步數</button>
+        </div>
+        <div class="card">
+          <div class="kpi-label">行事曆與圖表偏好</div>
+          <div style="font-size:0.8rem; color:var(--muted); margin:6px 0 12px;">儲存於目前瀏覽器，電腦與手機可各自設定。</div>
+          <select id="weekStartSelect" style="padding:6px 10px; font-size:0.8rem; width:100%;" title="行事曆與圖表每週起始日">
+            <option value="mon">每週起始：週一</option>
+            <option value="sun">每週起始：週日</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-bottom:12px;">
+        <h2 class="section-title">系統狀態與連線資訊</h2>
+      </div>
+      <div class="table-wrap" style="max-height:none;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:240px;">設定項目</th>
+              <th>狀態 / 內容</th>
+            </tr>
+          </thead>
+          <tbody id="settingsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-head" style="margin:28px 0 12px;">
+        <h2 class="section-title">系統執行日誌 (logs/daily_job.log)</h2>
+        <button class="btn btn-light btn-sm" id="reloadLogsBtn" type="button">重新載入日誌</button>
+      </div>
+      <pre id="systemLogBox" style="margin:0; padding:16px; background:var(--surface-alt); border:1px solid var(--border); font-size:0.78rem; line-height:1.55; max-height:420px; overflow:auto; white-space:pre-wrap; word-break:break-all; color:var(--text);">尚未載入日誌。</pre>
+    </section>
+  </main>
+
+  <button type="button" class="back-to-top" id="backToTopBtn" title="回到頂部" aria-label="回到頂部">
+    <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <div id="shoeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="shoeModalTitle">新增鞋款</h3>
+        <button type="button" class="btn btn-light btn-sm" id="closeShoeModalBtn">關閉</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="mShoeId">鞋款編號 (shoe_id)</label>
+          <input type="text" id="mShoeId" placeholder="例如：A90" />
+        </div>
+        <div class="form-group">
+          <label for="mShoeStatus">狀態</label>
+          <select id="mShoeStatus">
+            <option value="stock">庫存品（stock）</option>
+            <option value="active">現役（active）</option>
+            <option value="retired">已退役（retired）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mShoeBrand">品牌</label>
+          <input type="text" id="mShoeBrand" placeholder="例如：ASICS" />
+        </div>
+        <div class="form-group">
+          <label for="mShoeModel">型號</label>
+          <input type="text" id="mShoeModel" placeholder="例如：GT-2000 14" />
+        </div>
+        <div class="form-group full">
+          <label for="mShoeSlot">定位分類（格式：鞋種等級 / 用途）</label>
+          <input type="text" id="mShoeSlot" placeholder="例如：高階運動鞋 / 適合長距離旅行" />
+        </div>
+        <div class="form-group full">
+          <label for="mShoeDefaultInsole">目前預設搭配鞋墊（每日選鞋時自動帶入）</label>
+          <select id="mShoeDefaultInsole"></select>
+        </div>
+        <div class="form-group">
+          <label for="mShoeMaxLimit">總壽命上限（步）</label>
+          <input type="number" id="mShoeMaxLimit" min="0" step="10000" value="750000" />
+        </div>
+        <div class="form-group">
+          <label for="mShoeDailyLimit">單日自覺上限（步，0 為待測）</label>
+          <input type="number" id="mShoeDailyLimit" min="0" step="500" value="0" />
+        </div>
+        <div class="form-group">
+          <label for="mShoeWaterproof">防水功能</label>
+          <input type="text" id="mShoeWaterproof" placeholder="例如：V / 防潑水 / 留空" />
+        </div>
+        <div class="form-group" id="mShoeInitStepsWrap">
+          <label for="mShoeInitSteps">初始累積步數</label>
+          <input type="number" id="mShoeInitSteps" min="0" value="0" />
+        </div>
+      </div>
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" id="cancelShoeModalBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="saveShoeModalBtn">儲存鞋款</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WEEK_START_KEY = "garmin_week_start";
+    const THEME_KEY = "garmin_shoe_theme";
+    const OVERLOAD_STEPS = 15000;
+    const WARN_PCT = 80;
+
+    const state = {
+      shoes: [],
+      insoles: [],
+      logs: [],
+      garminByDate: {},
+      androidStepsByDate: {},
+      settings: null,
+      calMonth: new Date().toISOString().slice(0, 7),
+      holidaysByYear: {},
+      makeupWorkdays: new Set(),
+      shoeFilter: "all",
+      shoeSort: "id",
+      focusPeriod: "day",
+      weekStart: localStorage.getItem(WEEK_START_KEY) || "mon",
+      logFilter: "all",
+      timeRange: "all",
+      charts: {}
+    };
+
+    function updateThemeIcon(theme) {
+      const btn = document.getElementById("themeToggleBtn");
+      if (!btn) return;
+      btn.title = theme === "dark" ? "切換為亮色模式" : "切換為深色模式";
+      btn.innerHTML = theme === "dark"
+        ? `<svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        : `<svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      updateThemeIcon(theme);
+      renderCharts();
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      const sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const initial = saved || (sysDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", initial);
+      updateThemeIcon(initial);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function showSyncError(msg) {
+      document.getElementById("syncErrorText").textContent = "錯誤：" + msg;
+      document.getElementById("syncErrorBanner").classList.remove("hidden");
+    }
+
+    function clearSyncError() {
+      document.getElementById("syncErrorBanner").classList.add("hidden");
+    }
+
+    async function apiRequest(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${resp.status}`);
+      }
+      return data;
+    }
+
+    function applyServerState(payload, selectLatestGarmin = false) {
+      state.shoes = payload.shoes || [];
+      state.insoles = payload.insoles || [];
+      state.logs = payload.logs || [];
+      state.garminByDate = payload.garminByDate || {};
+      state.androidStepsByDate = payload.androidStepsByDate || {};
+      state.settings = payload.settings || state.settings;
+
+      if (selectLatestGarmin) {
+        const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+        const loggedSet = new Set(state.logs.map(l => l.date));
+        const firstPending = dates.find(d => !loggedSet.has(d));
+        if (firstPending) {
+          document.getElementById("inputDate").value = firstPending;
+        } else if (dates.length) {
+          document.getElementById("inputDate").value = dates[0];
+        }
+      }
+      renderAll();
+    }
+
+    async function refreshData(selectLatestGarmin = false) {
+      if (window.location.protocol === "file:") {
+        document.getElementById("serverWarningBanner").classList.remove("hidden");
+        return;
+      }
+      try {
+        const data = await apiRequest("/api/data");
+        document.getElementById("serverWarningBanner").classList.add("hidden");
+        applyServerState(data, selectLatestGarmin);
+      } catch (err) {
+        document.getElementById("serverWarningBanner").classList.remove("hidden");
+        showToast("無法讀取資料：" + err.message);
+      }
+    }
+
+    function makeRingSvg(pct, color, centerTop, centerBottom) {
+      const r = 29;
+      const c = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(100, pct));
+      const offset = c * (1 - clamped / 100);
+      return `
+        <div class="ring-wrap">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="5"></circle>
+            <circle cx="36" cy="36" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+              stroke-linecap="butt" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+              transform="rotate(-90 36 36)"></circle>
+          </svg>
+          <div class="ring-center">
+            <span style="color:var(--text); font-size:0.84rem; font-weight:700;">${centerTop}</span>
+            <span style="color:var(--muted); font-size:0.62rem; letter-spacing:0.04em;">${centerBottom}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function computeGoalStreak() {
+      const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+      let streak = 0;
+      for (const d of dates) {
+        const sum = state.garminByDate[d]?.summary;
+        if (!sum) break;
+        const goal = Number(sum.daily_step_goal) || 10000;
+        if (Number(sum.total_steps || 0) >= goal) {
+          streak += 1;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderGarminMyDay() {
+      const dateStr = document.getElementById("inputDate").value;
+      document.getElementById("myDayDateBadge").textContent = dateStr || "-";
+      const streak = computeGoalStreak();
+      document.getElementById("goalStreakBadge").textContent = `連續達標 ${streak} 天`;
+
+      const container = document.getElementById("garminMyDaySection");
+      const periodLabel = document.getElementById("focusPeriodLabel");
+      const period = state.focusPeriod || "day";
+
+      if (period !== "day") {
+        const winDays = period === "week" ? 7 : 30;
+        const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+        const idx = dates.indexOf(dateStr);
+        const startIdx = idx >= 0 ? idx : 0;
+        const slice = dates.slice(startIdx, startIdx + winDays);
+        if (periodLabel) {
+          periodLabel.textContent = slice.length
+            ? `近 ${slice.length} 天彙總（${slice[slice.length - 1].slice(5)} ~ ${slice[0].slice(5)}）`
+            : `尚無資料`;
+        }
+        if (!slice.length) {
+          container.innerHTML = `<div class="card-flat" style="grid-column:1 / -1; text-align:center; color:var(--muted);">尚無已同步數據。</div>`;
+          return;
+        }
+        const sumField = (f) => slice.reduce((acc, d) => acc + Number(state.garminByDate[d]?.summary?.[f] || 0), 0);
+        const avgField = (f) => {
+          const vals = slice.map(d => state.garminByDate[d]?.summary?.[f]).filter(v => v != null && Number(v) > 0).map(Number);
+          return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+        };
+        const minField = (f) => {
+          const vals = slice.map(d => state.garminByDate[d]?.summary?.[f]).filter(v => v != null && Number(v) > 0).map(Number);
+          return vals.length ? Math.min(...vals) : null;
+        };
+        const maxField = (f) => {
+          const vals = slice.map(d => state.garminByDate[d]?.summary?.[f]).filter(v => v != null && Number(v) > 0).map(Number);
+          return vals.length ? Math.max(...vals) : null;
+        };
+
+        const steps = sumField("total_steps");
+        const stepGoal = winDays * 10000;
+        const stepPct = Math.round((steps / Math.max(1, stepGoal)) * 100);
+        const distKm = sumField("distance_km");
+        const floorsUp = sumField("floors_ascended");
+        const floorsDown = sumField("floors_descended");
+        const floorsGoal = winDays * 10;
+        const floorsPct = Math.round((floorsUp / Math.max(1, floorsGoal)) * 100);
+        const modMin = sumField("moderate_intensity_min");
+        const vigMin = sumField("vigorous_intensity_min");
+        const intensityMin = modMin + vigMin * 2;
+        const intensityGoal = period === "week" ? 150 : 600;
+        const intensityPct = Math.round((intensityMin / intensityGoal) * 100);
+        const activeKcal = sumField("active_kcal");
+        const totalKcal = sumField("total_kcal");
+        const avgHr = avgField("resting_hr");
+        const bbLow = minField("body_battery_low");
+        const bbHigh = maxField("body_battery_high");
+        const stress = avgField("avg_stress");
+        const stressColor = stress === null ? "var(--muted)" : stress <= 25 ? "var(--green)" : stress <= 50 ? "var(--garmin-blue)" : stress <= 75 ? "var(--amber)" : "var(--red)";
+
+        container.innerHTML = `
+          <div class="garmin-ring-card">
+            ${makeRingSvg(stepPct, "var(--garmin-blue)", `${stepPct}%`, "TOTAL")}
+            <div style="flex:1; min-width:0;">
+              <div class="kpi-label">${winDays} 天總步數</div>
+              <div style="font-size:1.45rem; font-weight:700; font-variant-numeric:tabular-nums;">${steps.toLocaleString()}</div>
+              <div class="kpi-sub">目標 ${stepGoal.toLocaleString()} · ${distKm.toFixed(1)} km</div>
+            </div>
+          </div>
+          <div class="garmin-ring-card">
+            ${makeRingSvg(floorsPct, "var(--purple)", `${floorsPct}%`, "FLOORS")}
+            <div style="flex:1; min-width:0;">
+              <div class="kpi-label">${winDays} 天爬升樓層</div>
+              <div style="font-size:1.45rem; font-weight:700; font-variant-numeric:tabular-nums;">${floorsUp.toFixed(1)} / ${floorsGoal}</div>
+              <div class="kpi-sub">下樓 ${floorsDown.toFixed(1)} 層</div>
+            </div>
+          </div>
+          <div class="garmin-ring-card">
+            ${makeRingSvg(intensityPct, "var(--garmin-blue)", `${intensityMin}m`, "ACTIVE")}
+            <div style="flex:1; min-width:0;">
+              <div class="kpi-label">${winDays} 天活動時間與卡路里</div>
+              <div style="font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums;">${activeKcal.toLocaleString()} <span style="font-size:0.74rem; font-weight:400; color:var(--muted);">kcal</span></div>
+              <div class="kpi-sub">總消耗 ${totalKcal.toLocaleString()} kcal</div>
+            </div>
+          </div>
+          <div class="garmin-ring-card" style="flex-direction:column; align-items:stretch; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="kpi-label">平均靜止心率</span>
+              <strong style="color:var(--text); font-size:0.95rem; font-variant-numeric:tabular-nums;">${avgHr != null ? avgHr + " bpm" : "-"}</strong>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+                <span class="kpi-label">電量區間</span>
+                <span>${bbHigh !== null ? `${bbLow ?? "-"} - ${bbHigh}` : "-"}</span>
+              </div>
+              <div class="bb-range-track">
+                ${bbHigh !== null && bbLow !== null ? `<div class="bb-range-fill" style="left:${Math.max(0, Math.min(100, bbLow))}%; width:${Math.max(2, Math.min(100, bbHigh) - Math.max(0, Math.min(100, bbLow)))}%;"></div><span class="bb-dot bb-dot-low" style="left:${Math.max(0, Math.min(100, bbLow))}%;"></span><span class="bb-dot bb-dot-high" style="left:${Math.max(0, Math.min(100, bbHigh))}%;"></span>` : ""}
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+                <span class="kpi-label">平均壓力</span>
+                <span style="color:${stressColor}; font-weight:600;">${stress !== null ? stress : "-"}</span>
+              </div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${stress ?? 0}%; background:${stressColor};"></div></div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (periodLabel) periodLabel.textContent = "單日關鍵指標";
+      const sum = state.garminByDate[dateStr]?.summary;
+      if (!sum) {
+        container.innerHTML = `
+          <div class="card-flat" style="grid-column: 1 / -1; text-align:center; color:var(--muted); font-size:0.85rem;">
+            尚未同步 <strong>${dateStr}</strong> 的 Garmin 數據，請點擊右上角「同步 Garmin」或切換其他日期。
+          </div>
+        `;
+        return;
+      }
+
+      const steps = Number(sum.total_steps || 0);
+      const stepGoal = Number(sum.daily_step_goal || 10000);
+      const stepPct = Math.round((steps / Math.max(1, stepGoal)) * 100);
+
+      const floorsUp = Number(sum.floors_ascended || 0);
+      const floorsDown = Number(sum.floors_descended || 0);
+      const floorsGoal = Number(sum.floors_goal || 10);
+      const floorsPct = Math.round((floorsUp / Math.max(1, floorsGoal)) * 100);
+
+      const modMin = Number(sum.moderate_intensity_min || 0);
+      const vigMin = Number(sum.vigorous_intensity_min || 0);
+      const intensityMin = modMin + vigMin * 2;
+      const intensityPct = Math.round((intensityMin / 30) * 100);
+      const activeKcal = Number(sum.active_kcal || 0);
+      const totalKcal = Number(sum.total_kcal || 0);
+
+      const restingHr = sum.resting_hr != null ? `${sum.resting_hr} bpm` : "-";
+      const bbHigh = sum.body_battery_high != null ? Number(sum.body_battery_high) : null;
+      const bbLow = sum.body_battery_low != null ? Number(sum.body_battery_low) : null;
+      const stress = sum.avg_stress != null && Number(sum.avg_stress) >= 0 ? Number(sum.avg_stress) : null;
+      const stressColor = stress === null ? "var(--muted)" : stress <= 25 ? "var(--green)" : stress <= 50 ? "var(--garmin-blue)" : stress <= 75 ? "var(--amber)" : "var(--red)";
+
+      container.innerHTML = `
+        <div class="garmin-ring-card">
+          ${makeRingSvg(stepPct, "var(--garmin-blue)", `${stepPct}%`, "STEPS")}
+          <div style="flex:1; min-width:0;">
+            <div class="kpi-label">步數</div>
+            <div style="font-size:1.45rem; font-weight:700; font-variant-numeric:tabular-nums;">${steps.toLocaleString()}</div>
+            <div class="kpi-sub">目標 ${stepGoal.toLocaleString()} 步 · ${Number(sum.distance_km || 0).toFixed(2)} km</div>
+          </div>
+        </div>
+
+        <div class="garmin-ring-card">
+          ${makeRingSvg(floorsPct, "var(--purple)", `${floorsPct}%`, "FLOORS")}
+          <div style="flex:1; min-width:0;">
+            <div class="kpi-label">已爬樓層</div>
+            <div style="font-size:1.45rem; font-weight:700; font-variant-numeric:tabular-nums;">${floorsUp} / ${floorsGoal}</div>
+            <div class="kpi-sub">下樓 ${floorsDown} 層</div>
+          </div>
+        </div>
+
+        <div class="garmin-ring-card">
+          ${makeRingSvg(intensityPct, "var(--garmin-blue)", `${intensityMin}m`, "ACTIVE")}
+          <div style="flex:1; min-width:0;">
+            <div class="kpi-label">熱血時間與卡路里</div>
+            <div style="font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums;">${activeKcal.toLocaleString()} <span style="font-size:0.74rem; font-weight:400; color:var(--muted);">kcal</span></div>
+            <div class="kpi-sub">總消耗 ${totalKcal.toLocaleString()} kcal</div>
+          </div>
+        </div>
+
+        <div class="garmin-ring-card" style="flex-direction:column; align-items:stretch; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="kpi-label">靜止心率</span>
+            <strong style="color:var(--text); font-size:0.95rem; font-variant-numeric:tabular-nums;">${restingHr}</strong>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+              <span class="kpi-label">身體電量</span>
+              <span>${bbHigh !== null ? `${bbLow ?? "-"} - ${bbHigh}` : "-"}</span>
+            </div>
+            <div class="bb-range-track">
+              ${bbHigh !== null && bbLow !== null ? `
+                <div class="bb-range-fill" style="left:${Math.max(0, Math.min(100, bbLow))}%; width:${Math.max(2, Math.min(100, bbHigh) - Math.max(0, Math.min(100, bbLow)))}%;"></div>
+                <span class="bb-dot bb-dot-low" style="left:${Math.max(0, Math.min(100, bbLow))}%;" title="低點 ${bbLow}"></span>
+                <span class="bb-dot bb-dot-high" style="left:${Math.max(0, Math.min(100, bbHigh))}%;" title="高點 ${bbHigh}"></span>
+              ` : ""}
+            </div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.74rem;">
+              <span class="kpi-label">平均壓力</span>
+              <span style="color:${stressColor}; font-weight:600;">${stress !== null ? stress : "-"}</span>
+            </div>
+            <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${stress ?? 0}%; background:${stressColor};"></div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFilteredLogs() {
+      if (!state.logs.length || state.timeRange === "all") return [...state.logs];
+      const maxDateStr = [...state.logs].sort((a, b) => b.date.localeCompare(a.date))[0].date;
+      const refDate = new Date(maxDateStr + "T00:00:00");
+      if (state.timeRange === "7d") {
+        const cutoff = new Date(refDate);
+        cutoff.setDate(cutoff.getDate() - 6);
+        return state.logs.filter(l => l.date >= cutoff.toISOString().slice(0, 10));
+      }
+      if (state.timeRange === "30d") {
+        const cutoff = new Date(refDate);
+        cutoff.setDate(cutoff.getDate() - 29);
+        return state.logs.filter(l => l.date >= cutoff.toISOString().slice(0, 10));
+      }
+      if (state.timeRange === "90d") {
+        const cutoff = new Date(refDate);
+        cutoff.setDate(cutoff.getDate() - 89);
+        return state.logs.filter(l => l.date >= cutoff.toISOString().slice(0, 10));
+      }
+      if (state.timeRange === "month") {
+        const prefix = maxDateStr.slice(0, 7);
+        return state.logs.filter(l => l.date.startsWith(prefix));
+      }
+      return [...state.logs];
+    }
+
+    function renderKPIs() {
+      const logs = getFilteredLogs();
+      const totalSteps = logs.reduce((acc, l) => acc + (Number(l.steps) || 0), 0);
+      const avgSteps = logs.length ? Math.round(totalSteps / logs.length) : 0;
+      const totalDist = logs.reduce((acc, l) => acc + (Number(l.distance_km) || 0), 0);
+      const totalFloors = logs.reduce((acc, l) => acc + (Number(l.floors_ascended) || 0), 0);
+      const overloadDays = logs.filter(l => Number(l.steps) > OVERLOAD_STEPS).length;
+      const nearLimitShoes = state.shoes.filter(s => s.status === "active" && (s.total_steps / Math.max(1, s.max_steps_limit)) >= WARN_PCT / 100).length;
+
+      document.getElementById("kpiSection").innerHTML = `
+        <div class="card">
+          <div class="kpi-label">區間總步數（${logs.length} 天）</div>
+          <div class="kpi-value kpi-value-blue">${totalSteps.toLocaleString()}</div>
+          <div class="kpi-sub">日均 ${avgSteps.toLocaleString()} 步</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">累積距離 / 上樓</div>
+          <div class="kpi-value">${totalDist.toFixed(1)} km</div>
+          <div class="kpi-sub">總上樓 ${totalFloors.toFixed(0)} 層</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">單日超載天數</div>
+          <div class="kpi-value" style="color:${overloadDays > 0 ? "var(--red)" : "var(--text)"};">${overloadDays} 天</div>
+          <div class="kpi-sub">門檻 &gt; 15,000 步</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">現役 / 接近上限</div>
+          <div class="kpi-value">${state.shoes.filter(s => s.status === "active").length} / ${nearLimitShoes} 雙</div>
+          <div class="kpi-sub">警戒比例 ≥ ${WARN_PCT}%</div>
+        </div>
+      `;
+    }
+
+    function renderInsights() {
+      const logs = getFilteredLogs();
+      const shoeMap = Object.fromEntries(state.shoes.map(s => [s.shoe_id, s]));
+      const byShoe = {};
+      let peakLog = null;
+      const exceededShoes = new Set();
+      let exceedCount = 0;
+
+      logs.forEach(l => {
+        const st = Number(l.steps) || 0;
+        if (!peakLog || st > Number(peakLog.steps)) peakLog = l;
+        if (!byShoe[l.shoe_id]) byShoe[l.shoe_id] = { days: 0, steps: 0 };
+        byShoe[l.shoe_id].days += 1;
+        byShoe[l.shoe_id].steps += st;
+
+        const dl = Number(shoeMap[l.shoe_id]?.daily_steps_limit) || 0;
+        if (dl > 0 && st > dl) {
+          exceedCount += 1;
+          exceededShoes.add(l.shoe_id);
+        }
+      });
+
+      const topEntry = Object.entries(byShoe).sort((a, b) => b[1].days - a[1].days || b[1].steps - a[1].steps)[0];
+      const topShoeText = topEntry ? `${topEntry[0]} ${shoeMap[topEntry[0]]?.model || ""}` : "尚無紀錄";
+      const topShoeSub = topEntry ? `穿著 ${topEntry[1].days} 天 · 日均 ${Math.round(topEntry[1].steps / topEntry[1].days).toLocaleString()} 步` : "-";
+
+      const avgAllDaily = logs.length ? Math.round(logs.reduce((a, l) => a + (Number(l.steps) || 0), 0) / logs.length) : 8000;
+      const closestShoe = [...state.shoes]
+        .filter(s => s.status === "active" && s.shoe_id !== "HOME" && s.max_steps_limit > 0)
+        .sort((a, b) => (b.total_steps / b.max_steps_limit) - (a.total_steps / a.max_steps_limit))[0];
+      const remainDays = closestShoe && avgAllDaily > 0
+        ? Math.max(0, Math.round((closestShoe.max_steps_limit - closestShoe.total_steps) / avgAllDaily))
+        : "-";
+
+      document.getElementById("insightsStrip").innerHTML = `
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 48 48">
+            <path d="M8 31h32l-2-7-7-2-6-6-7 4-6 3-4 8z"/>
+            <line x1="8" y1="31" x2="40" y2="31"/>
+            <line x1="19" y1="20" x2="23" y2="24"/>
+          </svg>
+          <div class="feature-title">${topShoeText}</div>
+          <div class="feature-desc">主力鞋款 · ${topShoeSub}</div>
+        </div>
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="15"/>
+            <polyline points="24 14 24 24 31 28"/>
+          </svg>
+          <div class="feature-title">${peakLog ? Number(peakLog.steps).toLocaleString() + " 步" : "-"}</div>
+          <div class="feature-desc">最高單日負荷${peakLog ? ` · ${peakLog.date} (${peakLog.shoe_id})` : ""}</div>
+        </div>
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 48 48">
+            <path d="M24 9l16 29H8L24 9z"/>
+            <line x1="24" y1="21" x2="24" y2="29"/>
+            <circle cx="24" cy="33" r="1"/>
+          </svg>
+          <div class="feature-title">${exceedCount} 次</div>
+          <div class="feature-desc">超出單日上限 · ${exceededShoes.size ? "涉及 " + [...exceededShoes].join(", ") : "皆在上限範圍內"}</div>
+        </div>
+        <div class="feature-item">
+          <svg class="feature-icon" viewBox="0 0 48 48">
+            <path d="M24 40s-14-8.4-14-18.5C10 15.7 14.5 11 20 11c2.5 0 4 1.3 4 1.3s1.5-1.3 4-1.3c5.5 0 10 4.7 10 10.5C38 31.6 24 40 24 40z"/>
+            <polyline points="16 24 21 24 23 19 26 29 28 24 32 24"/>
+          </svg>
+          <div class="feature-title">${closestShoe ? closestShoe.shoe_id + " " + closestShoe.model : "-"}</div>
+          <div class="feature-desc">最接近壽命上限${closestShoe ? ` · 預估剩餘 ${remainDays} 天` : ""}</div>
+        </div>
+      `;
+    }
+
+    function formatPace(durationMin, distanceKm) {
+      if (!durationMin || !distanceKm || distanceKm <= 0) return "-";
+      const pace = durationMin / distanceKm;
+      const m = Math.floor(pace);
+      const s = Math.round((pace - m) * 60);
+      return `${m}:${String(s).padStart(2, "0")} /km`;
+    }
+
+    function activityLabel(type) {
+      const t = String(type || "").toLowerCase();
+      if (t.includes("run")) return "跑步";
+      if (t.includes("cycl") || t.includes("bik")) return "騎乘";
+      if (t.includes("walk") || t.includes("hik")) return "步行";
+      return "活動";
+    }
+
+    function renderFormState(preserveSelection = false) {
+      const dateStr = document.getElementById("inputDate").value;
+      const loggedSet = new Set(state.logs.map(l => l.date));
+      const garminDates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+
+      const weekdayLabels = ["日", "一", "二", "三", "四", "五", "六"];
+      const getDayHolidayInfo = (dStr) => {
+        if (!dStr) return { isOff: false, holidayName: "", wkIdx: 0, isMakeup: false };
+        const yr = Number(dStr.slice(0, 4));
+        const yrHolidays = state.holidaysByYear[yr] || {};
+        const wkIdx = new Date(dStr + "T00:00:00").getDay();
+        const isMakeup = state.makeupWorkdays.has(dStr);
+        const holidayName = yrHolidays[dStr] || "";
+        const isOff = !isMakeup && (wkIdx === 0 || wkIdx === 6 || Boolean(holidayName));
+        return { isOff, holidayName, wkIdx, isMakeup };
+      };
+
+      const dayBadge = document.getElementById("inputDateDayBadge");
+      if (dayBadge && dateStr) {
+        const info = getDayHolidayInfo(dateStr);
+        const wkText = `週${weekdayLabels[info.wkIdx]}`;
+        if (info.holidayName) {
+          dayBadge.innerHTML = `<span style="color:var(--red); font-weight:600;">${wkText} · ${info.holidayName}</span>`;
+        } else if (info.isOff) {
+          dayBadge.innerHTML = `<span style="color:var(--red); font-weight:600;">${wkText} · 週末</span>`;
+        } else if (info.isMakeup) {
+          dayBadge.innerHTML = `<span style="color:var(--muted);">${wkText} · 補班日</span>`;
+        } else {
+          dayBadge.innerHTML = `<span style="color:var(--muted);">${wkText} · 工作日</span>`;
+        }
+      }
+
+      const pillsEl = document.getElementById("garminDatePills");
+      const recent7 = [...garminDates].slice(0, 14).reverse();
+      pillsEl.innerHTML = recent7.map(d => {
+        const isDone = loggedSet.has(d);
+        const isActive = d === dateStr;
+        const info = getDayHolidayInfo(d);
+        const wk = weekdayLabels[info.wkIdx];
+        const wkStyle = info.isOff && !isActive ? `style="color:var(--red); font-weight:600;"` : "";
+        const mark = isDone
+          ? `<svg width="16" height="16" viewBox="0 0 20 20"><polyline points="4.5 10.5 8.2 14 15.5 6.5" fill="none" stroke="var(--garmin-check)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+          : `<svg width="14" height="14" viewBox="0 0 20 20"><line x1="5" y1="10" x2="15" y2="10" stroke="var(--muted)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+        const tip = `${d}${info.holidayName ? " " + info.holidayName : ""}${isDone ? " 已選鞋" : " 待選鞋"}`;
+        return `
+          <button type="button" class="checkin-cell ${isDone ? "done" : ""} ${isActive ? "active" : ""}" data-date="${d}" title="${tip}">
+            <span class="checkin-weekday" ${wkStyle}>${wk}</span>
+            <span class="checkin-box">${mark}</span>
+            <span class="checkin-date" ${info.isOff ? `style="color:var(--red);"` : ""}>${d.slice(5)}</span>
+          </button>
+        `;
+      }).join("");
+      pillsEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("inputDate").value = btn.dataset.date;
+          renderGarminMyDay();
+          renderRecentSummary();
+          renderFormState();
+          renderCharts();
+        });
+      });
+      requestAnimationFrame(() => {
+        const activeCell = pillsEl.querySelector(".checkin-cell.active");
+        if (activeCell) {
+          const targetLeft = activeCell.offsetLeft - (pillsEl.clientWidth - activeCell.offsetWidth) / 2;
+          pillsEl.scrollLeft = Math.max(0, targetLeft);
+        } else {
+          pillsEl.scrollLeft = pillsEl.scrollWidth;
+        }
+      });
+
+      const pendingDates = garminDates.filter(d => !loggedSet.has(d));
+      document.getElementById("pendingCountBadge").textContent = `${pendingDates.length} 天待選`;
+      const pendingBody = document.getElementById("pendingDatesBody");
+      pendingBody.innerHTML = pendingDates.length
+        ? pendingDates.map(d => {
+            const sum = state.garminByDate[d]?.summary || {};
+            const st = Number(sum.total_steps || 0);
+            const goal = Number(sum.daily_step_goal || 10000);
+            const goalBadge = st >= goal
+              ? `<span class="spec-check"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--garmin-check)"/><polyline points="6 10.2 8.8 13 14.2 7.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>達標 ${Math.round(st / goal * 100)}%</span></span>`
+              : `<span style="color:var(--muted); font-size:0.8rem;">${Math.round(st / goal * 100)}%</span>`;
+            return `
+              <tr>
+                <td><strong>${d}</strong></td>
+                <td>${st.toLocaleString()}</td>
+                <td>${goalBadge}</td>
+                <td><button type="button" class="btn btn-light btn-sm pick-date-btn" data-date="${d}">選鞋</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">已同步之 Garmin 日期皆已選鞋完成。</td></tr>`;
+
+      pendingBody.querySelectorAll(".pick-date-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("inputDate").value = btn.dataset.date;
+          renderGarminMyDay();
+          renderFormState();
+        });
+      });
+
+      const gData = state.garminByDate[dateStr];
+      const summary = gData?.summary || null;
+      const acts = gData?.activities || [];
+      const steps = summary ? Number(summary.total_steps) || 0 : 0;
+
+      const actBox = document.getElementById("garminActivitiesBox");
+      const saveBtn = document.getElementById("saveLogBtn");
+
+      const aRef = state.androidStepsByDate[dateStr];
+      const androidRefHtml = aRef
+        ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.78rem; color:var(--muted);">` +
+          `<span class="badge badge-amber" style="margin-right:6px;">Google Fit 參考</span>` +
+          `<strong>${Number(aRef.steps || 0).toLocaleString()}</strong> 步` +
+          `${aRef.distance_km ? ` · ${aRef.distance_km} km` : ""}` +
+          `${aRef.total_kcal ? ` · ${Number(aRef.total_kcal).toLocaleString()} kcal` : ""}` +
+          `${aRef.active_min ? ` · 活動 ${aRef.active_min} 分` : ""}` +
+          `${aRef.heart_points ? ` · 心肺 ${aRef.heart_points} 分` : ""}` +
+          `</div>`
+        : "";
+
+      if (summary) {
+        actBox.innerHTML = (acts.length
+          ? `<div style="font-weight:600; margin-bottom:4px;">${dateStr} 活動明細（${acts.length} 筆）</div>` +
+            acts.map(a => `
+              <div class="act-card">
+                <div>
+                  <div style="font-weight:600;">[${activityLabel(a.activity_type)}] ${a.activity_name}</div>
+                  <div class="act-metrics">
+                    <span>${a.duration_min} 分</span>
+                    <span>${a.distance_km} km</span>
+                    <span>配速 ${formatPace(a.duration_min, a.distance_km)}</span>
+                    <span>步頻 ${a.avg_cadence_spm ?? "-"} spm</span>
+                    ${a.avg_hr ? `<span>心率 ${a.avg_hr} bpm</span>` : ""}
+                    ${a.calories ? `<span>${a.calories} kcal</span>` : ""}
+                  </div>
+                </div>
+                <div>${(a.gear_names || []).map(g => `<span class="badge badge-sky">${g}</span>`).join(" ") || `<span class="badge badge-slate">未綁定 Gear</span>`}</div>
+              </div>
+            `).join("")
+          : `已讀取 ${dateStr} 數據（當日無額外運動活動）。`) + androidRefHtml;
+        saveBtn.disabled = false;
+      } else if (aRef && Number(aRef.steps || 0) > 0) {
+        actBox.innerHTML = `<div style="font-size:0.84rem; color:var(--text);">尚未同步 <strong>${dateStr}</strong> 的 Garmin 數據，可直接以 <strong>Google Fit</strong> 步數進行選鞋儲存。</div>` + androidRefHtml;
+        saveBtn.disabled = false;
+      } else {
+        actBox.innerHTML = `尚未同步 <strong>${dateStr}</strong> 的 Garmin 數據，請點擊右上角「同步 Garmin」或切換其他日期。` + androidRefHtml;
+        saveBtn.disabled = true;
+      }
+
+      const selectEl = document.getElementById("inputShoe");
+      const existingLog = state.logs.find(l => l.date === dateStr);
+      saveBtn.textContent = existingLog ? "更新當日穿鞋紀錄" : "儲存當日穿鞋紀錄";
+      const notesEl = document.getElementById("inputNotes");
+      if (notesEl && !preserveSelection) {
+        notesEl.value = existingLog?.notes || "";
+      }
+      const prev = preserveSelection
+        ? selectEl.value
+        : (existingLog ? existingLog.shoe_id : selectEl.value);
+      const activeShoes = state.shoes.filter(s => s.status === "active" && s.shoe_id !== "HOME");
+      const homeShoes = state.shoes.filter(s => s.shoe_id === "HOME");
+      const loggedShoeId = existingLog?.shoe_id || "";
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const isPastDate = Boolean(dateStr) && dateStr < todayStr;
+      const pastRetired = isPastDate
+        ? state.shoes.filter(s => s.status === "retired" && s.shoe_id !== "HOME")
+        : [];
+      const keptOther = state.shoes.filter(
+        s => s.shoe_id === loggedShoeId && s.shoe_id !== "HOME" && s.status !== "active" && !pastRetired.some(r => r.shoe_id === s.shoe_id)
+      );
+      const optionHtml = (s, prefix = "") => {
+        if (s.shoe_id === "HOME") {
+          return `<option value="HOME">HOME | 在家未穿外出鞋</option>`;
+        }
+        return `<option value="${s.shoe_id}">${prefix}${s.shoe_id} | ${s.brand} ${s.model}</option>`;
+      };
+      const groups = [];
+      if (activeShoes.length) groups.push(`<optgroup label="現役鞋款">${activeShoes.map(s => optionHtml(s)).join("")}</optgroup>`);
+      if (homeShoes.length) groups.push(`<optgroup label="居家 / 未穿外出鞋">${homeShoes.map(s => optionHtml(s)).join("")}</optgroup>`);
+      if (pastRetired.length) groups.push(`<optgroup label="已退役鞋款（補記過去日期）">${pastRetired.map(s => optionHtml(s, "[已退役] ")).join("")}</optgroup>`);
+      if (keptOther.length) {
+        groups.push(`<optgroup label="此日原紀錄（非現役）">${keptOther.map(s => optionHtml(s, s.status === "stock" ? "[庫存] " : "[已退役] ")).join("")}</optgroup>`);
+      }
+      selectEl.innerHTML = groups.join("");
+      const allOrdered = [...activeShoes, ...homeShoes, ...pastRetired, ...keptOther];
+      if (prev && allOrdered.some(s => s.shoe_id === prev)) selectEl.value = prev;
+
+      const insoleEl = document.getElementById("inputInsole");
+      if (insoleEl) {
+        const isHome = selectEl.value === "HOME";
+        if (isHome) {
+          insoleEl.innerHTML = `<option value="">無（未穿外出鞋）</option>`;
+          insoleEl.value = "";
+          insoleEl.disabled = true;
+        } else {
+          const pickedShoe = state.shoes.find(s => s.shoe_id === selectEl.value);
+          const shoeDefaultInsole = pickedShoe?.default_insole_id || "I00";
+          const targetInsole = preserveSelection
+            ? shoeDefaultInsole
+            : (existingLog?.insole_id || shoeDefaultInsole);
+          const allInsoles = state.insoles.length ? state.insoles : [{ insole_id: "I00", insole_name: "原廠鞋墊", status: "active" }];
+          const loggedInsoleId = existingLog?.insole_id || "";
+          const insoleList = allInsoles.filter(i => i.status === "active" || i.insole_id === loggedInsoleId || i.insole_id === "I00");
+          insoleEl.innerHTML = insoleList.map(i => `<option value="${i.insole_id}">${i.status !== "active" ? "[已淘汰] " : ""}${i.insole_id} | ${i.insole_name}</option>`).join("");
+          insoleEl.disabled = false;
+          if (insoleList.some(i => i.insole_id === targetInsole)) insoleEl.value = targetInsole;
+        }
+      }
+
+      const selectedShoe = state.shoes.find(s => s.shoe_id === selectEl.value);
+      const hintEl = document.getElementById("selectedShoeHint");
+      if (hintEl) {
+        if (!selectedShoe) {
+          hintEl.textContent = "";
+        } else if (selectedShoe.shoe_id === "HOME") {
+          hintEl.textContent = "居家未穿外出鞋 · 不計入任何鞋款與鞋墊壽命";
+        } else {
+          const parts = [];
+          if (selectedShoe.slot) parts.push(selectedShoe.slot);
+          parts.push(
+            Number(selectedShoe.daily_steps_limit) > 0
+              ? `單日上限 ${Number(selectedShoe.daily_steps_limit).toLocaleString()} 步`
+              : "單日上限待測"
+          );
+          if (selectedShoe.waterproof) parts.push(`防水：${selectedShoe.waterproof}`);
+          hintEl.textContent = parts.join(" · ");
+        }
+      }
+      const shoeDailyLimit = Number(selectedShoe?.daily_steps_limit) || 0;
+      const badge = document.getElementById("loadStatusBadge");
+      const effectiveSteps = summary ? steps : (aRef ? Number(aRef.steps || 0) : 0);
+      if (!summary && !(aRef && effectiveSteps > 0)) {
+        badge.textContent = "尚無數據";
+        badge.className = "badge badge-slate";
+      } else if (effectiveSteps > OVERLOAD_STEPS) {
+        badge.textContent = "單日超載";
+        badge.className = "badge badge-red";
+      } else if (shoeDailyLimit > 0 && effectiveSteps > shoeDailyLimit) {
+        badge.textContent = `超出單日上限 (${shoeDailyLimit.toLocaleString()})`;
+        badge.className = "badge badge-amber";
+      } else if (!summary && aRef) {
+        badge.textContent = existingLog ? "已選鞋 (Fit)" : "待選鞋 (Fit)";
+        badge.className = existingLog ? "badge badge-green" : "badge badge-amber";
+      } else {
+        badge.textContent = existingLog ? "已選鞋" : "待選鞋";
+        badge.className = existingLog ? "badge badge-green" : "badge badge-sky";
+      }
+    }
+
+    function getChartColors() {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        text: style.getPropertyValue("--chart-text").trim() || "#666666",
+        grid: style.getPropertyValue("--chart-grid").trim() || "rgba(17,24,39,0.07)",
+        track: style.getPropertyValue("--ring-track").trim() || "#e5e7eb",
+        blue: style.getPropertyValue("--garmin-blue").trim() || "#007cc3",
+        strong: style.getPropertyValue("--border-strong").trim() || "#111827",
+        red: style.getPropertyValue("--red").trim() || "#b91c1c"
+      };
+    }
+
+    function chartOptions(extra = {}) {
+      const c = getChartColors();
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom", labels: { color: c.text, boxWidth: 10, boxHeight: 10 } } },
+        scales: extra.noScales ? undefined : {
+          x: { ticks: { color: c.text }, grid: { display: false } },
+          y: { ticks: { color: c.text }, grid: { color: c.grid } }
+        },
+        ...extra.raw
+      };
+    }
+
+    function renderCharts() {
+      if (typeof Chart === "undefined") return;
+      const c = getChartColors();
+
+      const logs = getFilteredLogs();
+      const sortedLogs = [...logs].sort((a, b) => a.date.localeCompare(b.date));
+      const labels = sortedLogs.map(l => l.date.slice(5));
+      const stepsData = sortedLogs.map(l => Number(l.steps) || 0);
+      const barColors = stepsData.map(v => v > OVERLOAD_STEPS ? c.red : c.blue);
+      const ma7Data = stepsData.map((_, i) => {
+        const start = Math.max(0, i - 6);
+        const slice = stepsData.slice(start, i + 1);
+        return Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
+      });
+
+      if (state.charts.steps) state.charts.steps.destroy();
+      state.charts.steps = new Chart(document.getElementById("stepsChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "每日步數", data: stepsData, backgroundColor: barColors, borderRadius: 1 },
+            { label: "7 日移動平均", data: ma7Data, type: "line", borderColor: c.strong, tension: 0.25, pointRadius: 2, borderWidth: 1.5 },
+            { label: "超載警戒 (15,000)", data: labels.map(() => OVERLOAD_STEPS), type: "line", borderColor: c.red, borderDash: [4, 4], pointRadius: 0, borderWidth: 1 }
+          ]
+        },
+        options: chartOptions()
+      });
+
+      const isSunStart = state.weekStart === "sun";
+      const weekdayBuckets = Array.from({ length: 7 }, () => ({ sum: 0, cnt: 0 }));
+      sortedLogs.forEach(l => {
+        const jsDay = new Date(l.date + "T00:00:00").getDay();
+        const idx = isSunStart ? jsDay : (jsDay + 6) % 7;
+        weekdayBuckets[idx].sum += Number(l.steps) || 0;
+        weekdayBuckets[idx].cnt += 1;
+      });
+      const weekdayAvgs = weekdayBuckets.map(b => b.cnt ? Math.round(b.sum / b.cnt) : 0);
+      const weekdayLabelsChart = isSunStart
+        ? ["週日", "週一", "週二", "週三", "週四", "週五", "週六"]
+        : ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+      if (state.charts.weekday) state.charts.weekday.destroy();
+      state.charts.weekday = new Chart(document.getElementById("weekdayChart"), {
+        type: "bar",
+        data: {
+          labels: weekdayLabelsChart,
+          datasets: [{ label: "平均步數", data: weekdayAvgs, backgroundColor: c.blue, borderRadius: 1 }]
+        },
+        options: chartOptions()
+      });
+
+      const shoeMap = Object.fromEntries(state.shoes.map(s => [s.shoe_id, s]));
+      const maxByShoe = {};
+      logs.forEach(l => {
+        const st = Number(l.steps) || 0;
+        maxByShoe[l.shoe_id] = Math.max(maxByShoe[l.shoe_id] || 0, st);
+      });
+      const wornIds = Object.keys(maxByShoe);
+      if (state.charts.dailyCompare) state.charts.dailyCompare.destroy();
+      state.charts.dailyCompare = new Chart(document.getElementById("dailyLimitCompareChart"), {
+        type: "bar",
+        data: {
+          labels: wornIds,
+          datasets: [
+            { label: "實測最高單日", data: wornIds.map(id => maxByShoe[id]), backgroundColor: c.blue, borderRadius: 1 },
+            { label: "單日自覺上限", data: wornIds.map(id => Number(shoeMap[id]?.daily_steps_limit) || 0), backgroundColor: c.track, borderRadius: 1 }
+          ]
+        },
+        options: chartOptions()
+      });
+
+      const topLimitShoes = [...state.shoes]
+        .filter(s => s.shoe_id !== "HOME" && s.total_steps > 0 && s.max_steps_limit > 0)
+        .sort((a, b) => b.total_steps - a.total_steps)
+        .slice(0, 10);
+      if (state.charts.limits) state.charts.limits.destroy();
+      state.charts.limits = new Chart(document.getElementById("shoesLimitChart"), {
+        type: "bar",
+        data: {
+          labels: topLimitShoes.map(s => s.shoe_id),
+          datasets: [
+            { label: "累積步數", data: topLimitShoes.map(s => s.total_steps), backgroundColor: c.blue, borderRadius: 1 },
+            { label: "總壽命上限", data: topLimitShoes.map(s => s.max_steps_limit), backgroundColor: c.track, borderRadius: 1 }
+          ]
+        },
+        options: chartOptions({ raw: { indexAxis: "y" } })
+      });
+
+      const brandTotals = {};
+      state.shoes.forEach(s => {
+        if (s.shoe_id !== "HOME" && s.total_steps > 0) {
+          brandTotals[s.brand] = (brandTotals[s.brand] || 0) + Number(s.total_steps);
+        }
+      });
+      if (state.charts.brandShare) state.charts.brandShare.destroy();
+      state.charts.brandShare = new Chart(document.getElementById("brandShareChart"), {
+        type: "doughnut",
+        data: {
+          labels: Object.keys(brandTotals),
+          datasets: [{
+            data: Object.values(brandTotals),
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            backgroundColor: ["#007cc3", "#1a1a1a", "#5bc2e7", "#64748b", "#94a3b8", "#cbd5e1", "#0f766e"]
+          }]
+        },
+        options: chartOptions({ noScales: true })
+      });
+
+      // Insights: 個人歷史步數分布直方圖（高亮目前選定日期所屬區間）
+      const distCanvas = document.getElementById("insightsDistChart");
+      const distBadge = document.getElementById("insightsPercentileBadge");
+      if (distCanvas) {
+        const bucketLabels = ["0-2k", "2k-4k", "4k-6k", "6k-8k", "8k-10k", "10k-12k", "12k-14k", "14k+"];
+        const bucketCounts = new Array(bucketLabels.length).fill(0);
+        const allSteps = Object.values(state.garminByDate)
+          .map(item => Number(item?.summary?.total_steps || 0))
+          .filter(v => v >= 0);
+        const bucketOf = (v) => Math.min(bucketLabels.length - 1, Math.floor(Math.max(0, v) / 2000));
+        allSteps.forEach(v => { bucketCounts[bucketOf(v)] += 1; });
+
+        const selectedDate = document.getElementById("inputDate").value;
+        const currSteps = state.garminByDate[selectedDate]?.summary?.total_steps;
+        const currBucket = currSteps != null ? bucketOf(Number(currSteps)) : -1;
+        const colors = bucketCounts.map((_, idx) => idx === currBucket ? "#ea580c" : c.blue);
+
+        if (distBadge) {
+          if (currSteps != null && allSteps.length) {
+            const below = allSteps.filter(v => v < Number(currSteps)).length;
+            const pr = Math.round((below / allSteps.length) * 100);
+            distBadge.textContent = `${selectedDate}（${Number(currSteps).toLocaleString()} 步）高於你歷史紀錄的 ${pr}%`;
+          } else {
+            distBadge.textContent = `共 ${allSteps.length} 天樣本`;
+          }
+        }
+
+        if (state.charts.insightsDist) state.charts.insightsDist.destroy();
+        state.charts.insightsDist = new Chart(distCanvas, {
+          type: "bar",
+          data: {
+            labels: bucketLabels,
+            datasets: [{
+              label: "天數",
+              data: bucketCounts,
+              backgroundColor: colors,
+              borderRadius: 2
+            }]
+          },
+          options: chartOptions()
+        });
+      }
+
+      // Garmin vs Google Fit 每日步數綜合比較
+      renderSourceCompare(c);
+    }
+
+    function renderSourceCompare(c) {
+      const canvas = document.getElementById("sourceCompareChart");
+      const tbody = document.getElementById("sourceCompareTableBody");
+      const sumBadge = document.getElementById("sourceCompareSummary");
+      if (!canvas || !tbody) return;
+
+      const dateSet = new Set([
+        ...Object.keys(state.garminByDate || {}),
+        ...Object.keys(state.androidStepsByDate || {}),
+      ]);
+      const allDates = [...dateSet].sort((a, b) => a.localeCompare(b));
+      const gVals = [];
+      const aVals = [];
+      let bothCount = 0;
+
+      const rows = allDates.map(d => {
+        const gObj = state.garminByDate[d];
+        const gSrc = String(gObj?.source || "").toLowerCase();
+        const isAndroidAdopted = gSrc.includes("android");
+        const gSteps = gObj && !isAndroidAdopted ? Number(gObj.summary?.total_steps || 0) : null;
+        const aSteps = state.androidStepsByDate[d] ? Number(state.androidStepsByDate[d].steps || 0) : null;
+        gVals.push(gSteps ?? 0);
+        aVals.push(aSteps ?? 0);
+        if (gSteps != null && aSteps != null) bothCount += 1;
+
+        const diff = (gSteps != null && aSteps != null) ? (gSteps - aSteps) : null;
+        const adopted = isAndroidAdopted
+          ? `<span class="badge badge-amber">Android 備援</span>`
+          : (gSteps != null && gSteps > 0 ? `<span class="badge badge-sky">Garmin</span>` : `<span style="color:var(--muted);">待補</span>`);
+        return { d, gSteps, aSteps, diff, adopted };
+      });
+
+      if (sumBadge) {
+        sumBadge.textContent = `共 ${allDates.length} 天 · 雙來源重疊 ${bothCount} 天 · 本機 Google Fit ${Object.keys(state.androidStepsByDate || {}).length} 天`;
+      }
+
+      if (state.charts.sourceCompare) state.charts.sourceCompare.destroy();
+      state.charts.sourceCompare = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels: allDates.map(d => d.slice(5)),
+          datasets: [
+            { label: "Garmin", data: gVals, backgroundColor: c.blue, borderRadius: 1 },
+            { label: "Google Fit (Android)", data: aVals, backgroundColor: "#d97706", borderRadius: 1 }
+          ]
+        },
+        options: chartOptions()
+      });
+
+      const descRows = [...rows].reverse();
+      tbody.innerHTML = descRows.length ? descRows.map(r => {
+        let diffHtml = "-";
+        if (r.diff != null) {
+          const diffColor = r.diff > 0 ? "var(--garmin-blue)" : (r.diff < 0 ? "#d97706" : "var(--muted)");
+          const sign = r.diff > 0 ? "+" : "";
+          diffHtml = `<strong style="color:${diffColor};">${sign}${r.diff.toLocaleString()}</strong>`;
+        }
+        return `
+        <tr>
+          <td><strong>${r.d}</strong></td>
+          <td style="color:${r.gSteps != null ? "var(--garmin-blue)" : "var(--muted)"};">${r.gSteps != null ? r.gSteps.toLocaleString() : "-"}</td>
+          <td style="color:${r.aSteps != null ? "#d97706" : "var(--muted)"};">${r.aSteps != null ? r.aSteps.toLocaleString() : "-"}</td>
+          <td>${diffHtml}</td>
+          <td>${r.adopted}</td>
+        </tr>
+      `;
+      }).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無可比較之數據</td></tr>`;
+    }
+
+    function renderShoeStatsTable() {
+      const logs = getFilteredLogs();
+      const shoeMap = Object.fromEntries(state.shoes.map(s => [s.shoe_id, s]));
+      const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
+      const stats = {};
+      logs.forEach(l => {
+        const st = Number(l.steps) || 0;
+        if (!stats[l.shoe_id]) {
+          stats[l.shoe_id] = { days: 0, nonZeroDays: 0, steps: 0, max: 0, exceed: 0, insoles: new Set() };
+        }
+        stats[l.shoe_id].days += 1;
+        if (st > 0) stats[l.shoe_id].nonZeroDays += 1;
+        stats[l.shoe_id].steps += st;
+        stats[l.shoe_id].max = Math.max(stats[l.shoe_id].max, st);
+        if (l.insole_id) {
+          stats[l.shoe_id].insoles.add(insoleMap[l.insole_id] || l.insole_id);
+        }
+        const dl = Number(shoeMap[l.shoe_id]?.daily_steps_limit) || 0;
+        if (dl > 0 && st > dl) stats[l.shoe_id].exceed += 1;
+      });
+
+      const rows = Object.entries(stats).sort((a, b) => b[1].steps - a[1].steps);
+      const tbody = document.getElementById("shoeStatsTableBody");
+      tbody.innerHTML = rows.length ? rows.map(([sid, st]) => {
+        const meta = shoeMap[sid] || {};
+        const avg = st.nonZeroDays > 0 ? Math.round(st.steps / st.nonZeroDays) : 0;
+        const dl = Number(meta.daily_steps_limit) || 0;
+        const remainDays = sid !== "HOME" && meta.max_steps_limit > 0 && avg > 0
+          ? Math.max(0, Math.round((meta.max_steps_limit - (meta.total_steps || 0)) / avg)) + " 天"
+          : "-";
+        const insoleText = sid === "HOME"
+          ? "-"
+          : (st.insoles.size ? [...st.insoles].join(" / ") : (meta.insole || "-"));
+        const daysText = st.nonZeroDays < st.days ? `${st.days} <span style="font-size:0.7rem; color:var(--muted);">(${st.nonZeroDays}d&gt;0)</span>` : `${st.days}`;
+        return `
+          <tr>
+            <td><strong>${sid}</strong> ${meta.brand || ""} ${meta.model || ""}</td>
+            <td>${insoleText}</td>
+            <td>${daysText}</td>
+            <td>${st.steps.toLocaleString()}</td>
+            <td>${avg.toLocaleString()}</td>
+            <td>${st.max.toLocaleString()}</td>
+            <td>${dl > 0 ? dl.toLocaleString() : "待測"}</td>
+            <td>${st.exceed > 0 ? `<span class="badge badge-amber">${st.exceed} 次</span>` : "0"}</td>
+            <td>${remainDays}</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="9" style="text-align:center; color:var(--muted);">此區間尚無穿鞋紀錄</td></tr>`;
+    }
+
+    function renderShoeCards() {
+      const filterEl = document.getElementById("shoeFilterPills");
+      const slotCounts = {};
+      state.shoes.forEach(s => {
+        const rawSlot = String(s.slot || "未分類").split("/")[0].trim() || "未分類";
+        slotCounts[rawSlot] = (slotCounts[rawSlot] || 0) + 1;
+      });
+      const categories = [
+        { key: "all", label: "所有鞋款", count: state.shoes.filter(s => s.shoe_id !== "HOME").length },
+        { key: "active", label: "現役鞋款", count: state.shoes.filter(s => s.status === "active" && s.shoe_id !== "HOME").length },
+        { key: "stock", label: "庫存品", count: state.shoes.filter(s => s.status === "stock" && s.shoe_id !== "HOME").length },
+        { key: "retired", label: "已退役", count: state.shoes.filter(s => s.status === "retired" && s.shoe_id !== "HOME").length },
+        ...Object.entries(slotCounts)
+          .filter(([slot]) => slot !== "居家未穿鞋")
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([slot, count]) => ({ key: `slot:${slot}`, label: slot, count }))
+      ];
+      if (!categories.some(c => c.key === state.shoeFilter)) state.shoeFilter = "all";
+
+      filterEl.innerHTML = categories.map(c => `
+        <button type="button" class="cat-item ${c.key === state.shoeFilter ? "active" : ""}" data-filter="${c.key}">
+          <span>${c.label}</span>
+          <span class="cat-count">${c.count}</span>
+        </button>
+      `).join("");
+      filterEl.querySelectorAll(".cat-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.shoeFilter = btn.dataset.filter;
+          renderShoeCards();
+        });
+      });
+
+      const container = document.getElementById("shoeCardsContainer");
+      const filtered = state.shoes.filter(s => {
+        if (s.shoe_id === "HOME") return false;
+        if (state.shoeFilter === "all") return true;
+        if (state.shoeFilter === "active") return s.status === "active";
+        if (state.shoeFilter === "stock") return s.status === "stock";
+        if (state.shoeFilter === "retired") return s.status === "retired";
+        if (state.shoeFilter.startsWith("slot:")) {
+          const targetSlot = state.shoeFilter.slice(5);
+          return (String(s.slot || "未分類").split("/")[0].trim() || "未分類") === targetSlot;
+        }
+        return true;
+      });
+      const realShoesCount = state.shoes.filter(s => s.shoe_id !== "HOME").length;
+      document.getElementById("shoeCountSummary").textContent = `顯示 ${filtered.length} / ${realShoesCount} 雙`;
+
+      const sortList = (arr) => {
+        const copy = [...arr];
+        if (state.shoeSort === "steps_desc") {
+          copy.sort((a, b) => Number(b.total_steps || 0) - Number(a.total_steps || 0) || a.shoe_id.localeCompare(b.shoe_id));
+        } else if (state.shoeSort === "pct_desc") {
+          const pctOf = (x) => (Number(x.max_steps_limit) > 0 ? Number(x.total_steps || 0) / Number(x.max_steps_limit) : -1);
+          copy.sort((a, b) => pctOf(b) - pctOf(a) || a.shoe_id.localeCompare(b.shoe_id));
+        } else if (state.shoeSort === "daily_desc") {
+          copy.sort((a, b) => Number(b.daily_steps_limit || 0) - Number(a.daily_steps_limit || 0) || a.shoe_id.localeCompare(b.shoe_id));
+        } else {
+          copy.sort((a, b) => a.shoe_id.localeCompare(b.shoe_id));
+        }
+        return copy;
+      };
+
+      const renderCard = (s) => {
+        const limit = Math.max(1, Number(s.max_steps_limit) || 1);
+        const curr = Math.max(0, Number(s.total_steps) || 0);
+        const pct = (curr / limit) * 100;
+        const estKm = (curr * 0.00075).toFixed(1);
+
+        const isHome = s.shoe_id === "HOME";
+        const isStock = s.status === "stock" && !isHome;
+        const isRetired = s.status === "retired" && !isHome;
+        let statusHtml = `<span class="spec-check"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--garmin-check)"/><polyline points="6 10.2 8.8 13 14.2 7.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${pct.toFixed(1)}%</span></span>`, fillColor = "var(--garmin-blue)";
+        if (isHome) {
+          statusHtml = `<span class="badge badge-slate">未穿鞋</span>`;
+        } else if (isStock) {
+          statusHtml = `<span class="badge badge-sky">庫存品</span>`;
+          fillColor = "var(--muted)";
+        } else if (isRetired) {
+          statusHtml = `<span class="badge badge-slate">已退役 ${pct.toFixed(1)}%</span>`;
+          fillColor = "var(--muted)";
+        } else if (pct >= 100) {
+          statusHtml = `<span class="badge badge-red">已達上限 ${pct.toFixed(1)}%</span>`;
+          fillColor = "var(--red)";
+        } else if (pct >= WARN_PCT) {
+          statusHtml = `<span class="badge badge-amber">接近上限 ${pct.toFixed(1)}%</span>`;
+          fillColor = "var(--amber)";
+        }
+
+        const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
+        const defaultInsoleId = s.default_insole_id || "I00";
+        const defaultInsoleName = insoleMap[defaultInsoleId] || s.insole || "原廠鞋墊";
+        const cardCls = isHome ? "shoe-card is-home" : (isStock ? "shoe-card is-stock" : (isRetired ? "shoe-card is-retired" : "shoe-card"));
+        const metaText = isHome
+          ? `${s.shoe_id} · 居家未穿鞋 · 不計入鞋款壽命`
+          : `${s.shoe_id} · ${s.slot} · 預設墊：${defaultInsoleName}${Number(s.daily_steps_limit) > 0 ? " · 單日上限 " + Number(s.daily_steps_limit).toLocaleString() : ""}${s.waterproof ? " · " + s.waterproof : ""}`;
+        const metricHtml = isHome
+          ? `<span>累積 ${curr.toLocaleString()} 步（估 ${estKm} km）</span>`
+          : `<span>${curr.toLocaleString()} / ${limit.toLocaleString()} 步（估 ${estKm} km）</span>`;
+        const statusSelectHtml = isHome ? "" : `
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-light btn-sm edit-shoe-btn" data-id="${s.shoe_id}">編輯</button>
+            <select class="status-select" data-id="${s.shoe_id}" style="padding:3px 6px; font-size:0.72rem; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+              <option value="active" ${s.status === "active" ? "selected" : ""}>現役</option>
+              <option value="stock" ${s.status === "stock" ? "selected" : ""}>庫存</option>
+              <option value="retired" ${s.status === "retired" ? "selected" : ""}>退役</option>
+            </select>
+          </div>
+        `;
+        return `
+          <div class="${cardCls}">
+            <div class="shoe-thumb">
+              <svg viewBox="0 0 48 48">
+                <path d="M6 31h36l-2-7-8-2-6-6-7 4-7 3-6 8z"/>
+                <line x1="6" y1="31" x2="42" y2="31"/>
+              </svg>
+              <span class="shoe-thumb-code">${s.shoe_id}</span>
+            </div>
+            <div class="shoe-info">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div class="shoe-name">${s.brand} ${s.model}</div>
+                ${statusHtml}
+              </div>
+              <div class="shoe-sku">${metaText}</div>
+              <div class="shoe-metric">
+                ${metricHtml}
+                ${statusSelectHtml}
+              </div>
+              ${isHome ? "" : `<div class="progress-track"><div class="progress-fill" style="width:${Math.min(pct, 100)}%; background:${fillColor};"></div></div>`}
+            </div>
+          </div>
+        `;
+      };
+
+      const activeGroup = sortList(filtered.filter(s => s.status === "active"));
+      const stockGroup = sortList(filtered.filter(s => s.status === "stock"));
+      const retiredGroup = sortList(filtered.filter(s => s.status === "retired"));
+
+      const sections = [];
+      if (activeGroup.length) {
+        sections.push(`<div><div class="section-head" style="margin-bottom:8px;"><h3 class="card-title">現役鞋款</h3><span class="section-meta">${activeGroup.length} 雙</span></div><div class="shoe-grid">${activeGroup.map(renderCard).join("")}</div></div>`);
+      }
+      if (stockGroup.length) {
+        sections.push(`<div><div class="section-head" style="margin-bottom:8px;"><h3 class="card-title">庫存品</h3><span class="section-meta">${stockGroup.length} 雙</span></div><div class="shoe-grid">${stockGroup.map(renderCard).join("")}</div></div>`);
+      }
+      if (retiredGroup.length) {
+        sections.push(`<div><div class="section-head" style="margin-bottom:8px;"><h3 class="card-title">已退役鞋款</h3><span class="section-meta">${retiredGroup.length} 雙</span></div><div class="shoe-grid">${retiredGroup.map(renderCard).join("")}</div></div>`);
+      }
+      container.innerHTML = sections.length
+        ? sections.join("")
+        : `<div style="padding:20px; text-align:center; color:var(--muted);">此分類尚無鞋款資料</div>`;
+
+      container.querySelectorAll(".edit-shoe-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = state.shoes.find(s => s.shoe_id === btn.dataset.id);
+          if (target && typeof window.openShoeModal === "function") {
+            window.openShoeModal(target);
+          }
+        });
+      });
+
+      container.querySelectorAll(".status-select").forEach(sel => {
+        sel.addEventListener("change", async () => {
+          try {
+            const data = await apiRequest("/api/toggle-status", {
+              method: "POST",
+              body: JSON.stringify({ shoe_id: sel.dataset.id, status: sel.value })
+            });
+            applyServerState(data);
+            showToast(`${sel.dataset.id} 狀態已更新為 ${sel.value}`);
+          } catch (err) {
+            showToast(err.message);
+          }
+        });
+      });
+
+      const insoleTbody = document.getElementById("insolesTableBody");
+      const insoleSummary = document.getElementById("insoleCountSummary");
+      if (insoleTbody) {
+        if (insoleSummary) insoleSummary.textContent = `${state.insoles.length} 副`;
+        insoleTbody.innerHTML = state.insoles.length ? state.insoles.map(i => `
+          <tr style="${i.status !== "active" ? "opacity:0.6;" : ""}">
+            <td><strong>${i.insole_id}</strong></td>
+            <td style="${i.status !== "active" ? "text-decoration:line-through; color:var(--muted);" : ""}">${i.insole_name}</td>
+            <td>${i.insole_id === "I00" ? `<span style="color:var(--muted);">隨各鞋累計</span>` : Number(i.total_steps || 0).toLocaleString()}</td>
+            <td>
+              ${i.insole_id === "I00"
+                ? checkIconText("預設保留")
+                : `<select class="insole-status-select" data-id="${i.insole_id}" style="padding:3px 6px; font-size:0.72rem; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+                    <option value="active" ${i.status === "active" ? "selected" : ""}>現役</option>
+                    <option value="retired" ${i.status !== "active" ? "selected" : ""}>已淘汰</option>
+                  </select>`}
+            </td>
+            <td style="color:var(--muted);">${i.notes || ""}</td>
+          </tr>
+        `).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無鞋墊資料</td></tr>`;
+
+        insoleTbody.querySelectorAll(".insole-status-select").forEach(sel => {
+          sel.addEventListener("change", async () => {
+            try {
+              const data = await apiRequest("/api/insole/status", {
+                method: "POST",
+                body: JSON.stringify({ insole_id: sel.dataset.id, status: sel.value })
+              });
+              applyServerState(data);
+              showToast(`${sel.dataset.id} 狀態已更新為 ${sel.value}`);
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+        });
+      }
+    }
+
+    function renderLogTable() {
+      const tbody = document.getElementById("logTableBody");
+      let rows = [...state.logs].sort((a, b) => b.date.localeCompare(a.date));
+      if (state.logFilter === "overload") rows = rows.filter(r => r.is_overload);
+
+      tbody.innerHTML = rows.length ? rows.map(r => {
+        const steps = Number(r.steps) || 0;
+        const stepBadge = steps > OVERLOAD_STEPS
+          ? `<span class="badge badge-red">${steps.toLocaleString()} 超載</span>`
+          : `${steps.toLocaleString()}`;
+        const srcRaw = String(r.source || "").toLowerCase();
+        let srcBadge = `<span style="color:var(--muted);">-</span>`;
+        if (srcRaw.includes("android")) {
+          srcBadge = `<span class="badge badge-amber" title="${r.device_name || ""}">Android</span>`;
+        } else if (srcRaw.includes("garmin")) {
+          srcBadge = `<span class="badge badge-sky" title="${r.device_name || ""}">Garmin</span>`;
+        } else if (srcRaw === "demo") {
+          srcBadge = `<span class="badge badge-slate">Demo</span>`;
+        } else if (srcRaw) {
+          srcBadge = `<span class="badge badge-slate">${r.source}</span>`;
+        }
+        const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
+        const insoleTag = r.insole_id ? `<div style="font-size:0.72rem; color:var(--muted);">${r.insole_id} ${insoleMap[r.insole_id] || ""}</div>` : "";
+        const rainRaw = String(r.morning_rain_prob ?? "").trim();
+        let weatherHtml = `<span style="color:var(--muted);">-</span>`;
+        if (rainRaw !== "") {
+          const rainNum = Number(rainRaw);
+          if (!Number.isNaN(rainNum)) {
+            weatherHtml = rainNum >= 60
+              ? `<span class="badge badge-sky">雨 ${rainNum}%</span>`
+              : `<span style="font-size:0.78rem; color:var(--muted);">${rainNum}%</span>`;
+          }
+        }
+        return `
+          <tr>
+            <td>${r.date}</td>
+            <td><strong>${r.shoe_id}</strong>${insoleTag}</td>
+            <td>${stepBadge}</td>
+            <td>${Number(r.distance_km || 0).toFixed(1)}</td>
+            <td>${r.floors_ascended || 0} / ${r.floors_descended || 0}</td>
+            <td>${weatherHtml}</td>
+            <td>${srcBadge}${r.device_name ? ` <span style="font-size:0.72rem; color:var(--muted);">${r.device_name}</span>` : ""}</td>
+            <td>${r.garmin_gear || "-"}</td>
+            <td>${r.notes || ""}</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="9" style="text-align:center; color:var(--muted);">尚無穿鞋紀錄</td></tr>`;
+    }
+
+    function checkIconText(label) {
+      return `<span class="spec-check"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="var(--garmin-check)"/><polyline points="6 10.2 8.8 13 14.2 7.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${label}</span></span>`;
+    }
+
+    function formatExternalLink(url, fallbackText) {
+      if (!url) return `<span style="color:var(--muted);">${fallbackText}</span>`;
+      const safe = String(url).replace(/"/g, "&quot;");
+      return `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:var(--garmin-blue); text-decoration:none; word-break:break-all;">${url}</a>`;
+    }
+
+    function renderSettings() {
+      const tbody = document.getElementById("settingsTableBody");
+      const s = state.settings;
+      if (!s) {
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:var(--muted);">尚未取得設定資訊</td></tr>`;
+        return;
+      }
+      const p = s.paths || {};
+      const st = s.sync_status || {};
+      const aDates = Object.keys(state.androidStepsByDate || {}).sort();
+      const aRange = aDates.length ? `${aDates[0]} ~ ${aDates[aDates.length - 1]}` : "-";
+      const rows = [
+        ["Garmin 同步狀態", `${st.garmin_count || 0} 天（${st.garmin_range || "-"}） · 最後同步：<strong>${st.garmin_last_sync || "-"}</strong>`],
+        ["Google Fit 本機狀態", `${aDates.length} 天（${aRange}） · 檔案更新：<strong>${st.android_last_sync || "-"}</strong>`],
+        ["鞋款 / 日誌最後更新", `鞋款主檔：${st.shoes_last_update || "-"} · 選鞋紀錄：${st.log_last_update || "-"}`],
+        ["Garmin 帳號", s.garmin_email_masked ? checkIconText(s.garmin_email_masked) : `<span style="color:var(--muted);">未設定</span>`],
+        ["Garmin 密碼", s.garmin_password_set ? checkIconText("已設定（已隱藏明文）") : `<span style="color:var(--muted);">未設定</span>`],
+        ["Garmin Token 快取", s.garmin_token_exists ? checkIconText(`已建立（${s.garmin_tokenstore}）`) : `<span style="color:var(--muted);">尚未建立（${s.garmin_tokenstore}）</span>`],
+        ["Android 備援步數連結", `${formatExternalLink(s.android_steps_url, "尚未設定 ANDROID_STEPS_URL")} <span style="color:var(--muted); font-size:0.74rem;">（工作表：${s.android_steps_sheet} · 本機檔案：${s.android_local_files} 份）</span>`],
+        ["單日超載門檻 / 鞋款警戒", `${Number(s.daily_overload_steps || 15000).toLocaleString()} 步 / ${s.shoe_limit_warn_pct || 80}%`],
+        ["預設天氣查詢地點", `${s.weather_location || "Hsinchu"}（${s.weather_lat || "24.8138"}, ${s.weather_lon || "120.9675"}）`],
+        ["本機伺服器連接埠", `http://localhost:${s.web_gui_port || 8502}`],
+        ["本機資料路徑", `<code>${p.shoes_csv || "data/shoes_master.csv"}</code> · <code>${p.daily_log_csv || "data/daily_log.csv"}</code> · <code>${p.garmin_dir || "data/garmin_data/"}</code> · <code>${p.android_dir || "data/android_data/"}</code>`],
+      ];
+      tbody.innerHTML = rows.map(([k, v]) => `<tr><td style="font-weight:500;">${k}</td><td>${v}</td></tr>`).join("");
+    }
+
+    function renderRecentSummary() {
+      const wrap = document.getElementById("garminRecentSummary");
+      if (!wrap) return;
+      const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+      const selectedDate = document.getElementById("inputDate").value;
+      const idx = dates.indexOf(selectedDate);
+      const yDate = idx >= 0 ? dates[idx + 1] : dates[0];
+      const ySum = yDate ? state.garminByDate[yDate]?.summary : null;
+
+      const startIdx = Math.max(0, idx);
+      const windows = [7, 14, 30, 90];
+      const avgOf = (field, daysCount, decimals = 0) => {
+        const slice = dates.slice(startIdx, startIdx + daysCount);
+        const vals = slice
+          .map(d => state.garminByDate[d]?.summary?.[field])
+          .filter(v => v != null && Number(v) > 0)
+          .map(Number);
+        if (!vals.length) return { val: "-", n: 0 };
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        return {
+          val: decimals > 0 ? avg.toFixed(decimals) : Math.round(avg).toLocaleString(),
+          n: vals.length
+        };
+      };
+
+      const metrics = [
+        { label: "步數", field: "total_steps", unit: " 步", decimals: 0 },
+        { label: "上樓層數", field: "floors_ascended", unit: " 層", decimals: 1 },
+        { label: "靜止心率", field: "resting_hr", unit: " bpm", decimals: 0 },
+        { label: "燃燒的卡路里", field: "total_kcal", unit: " kcal", decimals: 0 },
+        { label: "平均壓力", field: "avg_stress", unit: "", decimals: 0 },
+      ];
+
+      const fmtPrev = (m) => {
+        if (!ySum) return "-";
+        const v = ySum[m.field];
+        if (v == null || Number(v) <= 0) return "-";
+        return (m.decimals > 0 ? Number(v).toFixed(m.decimals) : Math.round(Number(v)).toLocaleString()) + m.unit;
+      };
+
+      const rowsHtml = metrics.map(m => {
+        const cols = windows.map(w => {
+          const r = avgOf(m.field, w, m.decimals);
+          return `<td>${r.val === "-" ? "-" : `${r.val}${m.unit} <span style="font-size:0.7rem; color:var(--muted);">(${r.n}d)</span>`}</td>`;
+        }).join("");
+        return `<tr><td style="font-weight:500;">${m.label}</td><td>${fmtPrev(m)}</td>${cols}</tr>`;
+      }).join("");
+
+      const iconFoot = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>`;
+      const iconHeart = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+      const iconFlame = `<svg class="icon-svg" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
+      const iconStress = `<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>`;
+      const row = (icon, label, value) => `<div class="summary-row"><span class="summary-row-label">${icon}<span>${label}</span></span><span class="summary-row-value">${value}</span></div>`;
+
+      const avg7Steps = avgOf("total_steps", 7, 0);
+      const avg7Hr = avgOf("resting_hr", 7, 0);
+      const avg7Kcal = avgOf("total_kcal", 7, 0);
+      const avg7Stress = avgOf("avg_stress", 7, 0);
+
+      wrap.innerHTML = `
+        <div class="grid-2">
+          <div>
+            <div class="section-head" style="margin-bottom:10px;">
+              <h3 class="card-title">前一日摘要${yDate ? `（${yDate.slice(5)}）` : ""}</h3>
+            </div>
+            <div class="summary-row-list">
+              ${row(iconFoot, "步數", ySum ? Number(ySum.total_steps || 0).toLocaleString() : "-")}
+              ${row(iconFlame, "燃燒的卡路里", ySum && ySum.total_kcal ? Number(ySum.total_kcal).toLocaleString() : "-")}
+              ${row(iconStress, "平均壓力", ySum && ySum.avg_stress != null && Number(ySum.avg_stress) >= 0 ? ySum.avg_stress : "-")}
+            </div>
+          </div>
+          <div>
+            <div class="section-head" style="margin-bottom:10px;">
+              <h3 class="card-title">過去 7 天平均</h3>
+              <span class="section-meta">${avg7Steps.n} 天有效步數</span>
+            </div>
+            <div class="summary-row-list">
+              ${row(iconFoot, "步數", avg7Steps.val !== "-" ? `平均 ${avg7Steps.val}` : "-")}
+              ${row(iconHeart, "靜止心率", avg7Hr.val !== "-" ? `${avg7Hr.val} 平均靜止` : "-")}
+              ${row(iconFlame, "燃燒的卡路里", avg7Kcal.val !== "-" ? `平均 ${avg7Kcal.val}` : "-")}
+              ${row(iconStress, "壓力", avg7Stress.val !== "-" ? `平均 ${avg7Stress.val}` : "-")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Render multi-period table + bar chart inside Data Trends tab
+      const mpWrap = document.getElementById("multiPeriodTableWrap");
+      if (mpWrap) {
+        mpWrap.innerHTML = `
+          <div class="table-wrap" style="max-height:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:150px;">指標</th>
+                  <th>前一日${yDate ? `（${yDate.slice(5)}）` : ""}</th>
+                  <th>過去 7 天平均</th>
+                  <th>過去 14 天平均</th>
+                  <th>過去 30 天平均</th>
+                  <th>過去 90 天平均</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const mpCanvas = document.getElementById("multiPeriodChart");
+      if (mpCanvas && typeof Chart !== "undefined") {
+        const c = getChartColors();
+        const prevStepNum = ySum && Number(ySum.total_steps || 0) > 0 ? Number(ySum.total_steps) : 0;
+        const avgNum = (daysCount) => {
+          const slice = dates.slice(startIdx, startIdx + daysCount);
+          const vals = slice
+            .map(d => state.garminByDate[d]?.summary?.total_steps)
+            .filter(v => v != null && Number(v) > 0)
+            .map(Number);
+          return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+        };
+        const mpVals = [prevStepNum, avgNum(7), avgNum(14), avgNum(30), avgNum(90)];
+        if (state.charts.multiPeriod) state.charts.multiPeriod.destroy();
+        state.charts.multiPeriod = new Chart(mpCanvas, {
+          type: "bar",
+          data: {
+            labels: ["前一日", "7 天平均", "14 天平均", "30 天平均", "90 天平均"],
+            datasets: [{
+              label: "平均步數",
+              data: mpVals,
+              backgroundColor: [c.strong, c.blue, "#3baad4", "#64748b", "#94a3b8"],
+              borderRadius: 2
+            }]
+          },
+          options: chartOptions()
+        });
+      }
+    }
+
+    function renderWeekGoalRings() {
+      const wrap = document.getElementById("googleFitWeekRings");
+      if (!wrap) return;
+      const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
+      const selectedDate = document.getElementById("inputDate").value;
+      const selIdx = dates.indexOf(selectedDate);
+      const startIdx = selIdx >= 0 ? selIdx : 0;
+      const recent7 = dates.slice(startIdx, startIdx + 7).reverse();
+      const wkLabels = ["日", "一", "二", "三", "四", "五", "六"];
+
+      if (!recent7.length) {
+        wrap.innerHTML = `<span style="font-size:0.82rem; color:var(--muted);">尚無足夠的 7 天數據顯示每日目標達成環。</span>`;
+        return;
+      }
+
+      let hitCount = 0;
+      const ringsHtml = recent7.map(d => {
+        const sum = state.garminByDate[d]?.summary || {};
+        const steps = Number(sum.total_steps || 0);
+        const goal = Math.max(1, Number(sum.daily_step_goal || 10000));
+        const pct = Math.min(100, Math.round((steps / goal) * 100));
+        const actMin = Number(sum.moderate_intensity_min || 0) + Number(sum.vigorous_intensity_min || 0) * 2;
+        const innerPct = Math.min(100, Math.round((actMin / 30) * 100));
+        if (steps >= goal) hitCount += 1;
+
+        const rOut = 15, cOut = 2 * Math.PI * rOut, offOut = cOut * (1 - pct / 100);
+        const rIn = 10, cIn = 2 * Math.PI * rIn, offIn = cIn * (1 - innerPct / 100);
+        const wk = wkLabels[new Date(d + "T00:00:00").getDay()];
+        const isAct = d === selectedDate;
+        const isAndroid = String(state.garminByDate[d]?.source || "").includes("android");
+        const outerColor = isAndroid ? "var(--amber)" : "var(--garmin-blue)";
+
+        return `
+          <button type="button" class="mini-goal-btn ${isAct ? "active" : ""}" data-date="${d}" title="${d}：${steps.toLocaleString()} / ${goal.toLocaleString()} 步（${isAndroid ? "Android" : "Garmin"}）">
+            <svg width="38" height="38" viewBox="0 0 38 38">
+              <circle cx="19" cy="19" r="${rOut}" fill="none" stroke="var(--ring-track)" stroke-width="2.6"/>
+              <circle cx="19" cy="19" r="${rOut}" fill="none" stroke="${outerColor}" stroke-width="2.6" stroke-linecap="round"
+                stroke-dasharray="${cOut.toFixed(1)}" stroke-dashoffset="${offOut.toFixed(1)}" transform="rotate(-90 19 19)"/>
+              <circle cx="19" cy="19" r="${rIn}" fill="none" stroke="var(--ring-track)" stroke-width="2.2"/>
+              <circle cx="19" cy="19" r="${rIn}" fill="none" stroke="var(--garmin-check)" stroke-width="2.2" stroke-linecap="round"
+                stroke-dasharray="${cIn.toFixed(1)}" stroke-dashoffset="${offIn.toFixed(1)}" transform="rotate(-90 19 19)"/>
+            </svg>
+            <span class="mini-goal-wk">${wk}</span>
+          </button>
+        `;
+      }).join("");
+
+      wrap.innerHTML = `
+        <div>
+          <div class="kpi-label">每日目標 · 過去 ${recent7.length} 天（${recent7[0].slice(5)} ~ ${recent7[recent7.length - 1].slice(5)}）</div>
+          <div style="font-size:1.35rem; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums;">${hitCount}/${recent7.length} <span style="font-size:0.78rem; font-weight:400; color:var(--muted);">達成目標</span></div>
+          <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">外環：步數（藍 Garmin / 橘 Android） · 內環：活動分鐘</div>
+        </div>
+        <div class="goal-week-rings">${ringsHtml}</div>
+      `;
+
+      wrap.querySelectorAll(".mini-goal-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("inputDate").value = btn.dataset.date;
+          renderAll();
+        });
+      });
+    }
+
+    async function ensureHolidaysForYear(year) {
+      if (state.holidaysByYear[year]) return;
+      state.holidaysByYear[year] = {};
+      try {
+        const data = await apiRequest(`/api/holidays?year=${year}`);
+        state.holidaysByYear[year] = data.holidays || {};
+        (data.makeup_workdays || []).forEach(d => state.makeupWorkdays.add(d));
+        renderMonthlyCalendar();
+      } catch (_err) {
+        // Keep calendar functional even if holiday API is unavailable
+      }
+    }
+
+    function renderMonthlyCalendar() {
+      const grid = document.getElementById("monthlyCalendarGrid");
+      const title = document.getElementById("calMonthTitle");
+      if (!grid || !title) return;
+
+      const selectedDate = document.getElementById("inputDate").value;
+      if (!state.calMonth && selectedDate) state.calMonth = selectedDate.slice(0, 7);
+      const [yrStr, moStr] = (state.calMonth || new Date().toISOString().slice(0, 7)).split("-");
+      const year = Number(yrStr);
+      const monthIdx = Number(moStr) - 1;
+      title.textContent = `${year} 年 ${String(monthIdx + 1).padStart(2, "0")} 月`;
+      const yrSel = document.getElementById("calYearSelect");
+      const moSel = document.getElementById("calMonthSelect");
+      if (yrSel && !yrSel.options.length) {
+        const maxYr = Math.max(new Date().getFullYear() + 1, year);
+        const minYr = Math.min(2020, year);
+        yrSel.innerHTML = Array.from({ length: maxYr - minYr + 1 }, (_, i) => {
+          const y = maxYr - i;
+          return `<option value="${y}">${y} 年</option>`;
+        }).join("");
+      }
+      if (moSel && !moSel.options.length) {
+        moSel.innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${String(i + 1).padStart(2, "0")} 月</option>`).join("");
+      }
+      if (yrSel) yrSel.value = String(year);
+      if (moSel) moSel.value = String(monthIdx + 1);
+      ensureHolidaysForYear(year);
+
+      const yearHolidays = state.holidaysByYear[year] || {};
+      const firstDay = new Date(year, monthIdx, 1);
+      const isSunStart = state.weekStart === "sun";
+      const startOffset = isSunStart ? firstDay.getDay() : (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const logByDate = Object.fromEntries(state.logs.map(l => [l.date, l]));
+
+      const headers = (isSunStart
+        ? ["週日", "週一", "週二", "週三", "週四", "週五", "週六"]
+        : ["週一", "週二", "週三", "週四", "週五", "週六", "週日"])
+        .map((w, idx) => {
+          const isOffCol = isSunStart ? (idx === 0 || idx === 6) : idx >= 5;
+          return `<div class="cal-weekday ${isOffCol ? "cal-weekday-off" : ""}">${w}</div>`;
+        }).join("");
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push(`<div class="cal-cell cal-empty"></div>`);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${year}-${String(monthIdx + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const gObj = state.garminByDate[dStr];
+        const aObj = state.androidStepsByDate[dStr];
+        const logObj = logByDate[dStr];
+        const isActive = dStr === selectedDate;
+        const isDone = Boolean(logObj);
+        const wkIdx = new Date(year, monthIdx, day).getDay();
+        const isWeekend = wkIdx === 0 || wkIdx === 6;
+        const isMakeup = state.makeupWorkdays.has(dStr);
+        const holidayName = yearHolidays[dStr] || "";
+        const isOffDay = !isMakeup && (isWeekend || Boolean(holidayName));
+        const gSteps = gObj ? Number(gObj.summary?.total_steps || 0) : null;
+        const aSteps = aObj ? Number(aObj.steps || 0) : null;
+        const steps = (gSteps != null && gSteps > 0)
+          ? gSteps
+          : (logObj ? Number(logObj.steps || 0) : (aSteps != null ? aSteps : gSteps));
+        const usingAndroidRef = (gSteps == null || gSteps === 0) && !logObj && aSteps != null;
+        const src = String(gObj?.source || logObj?.source || "").toLowerCase();
+        const dotHtml = (src.includes("android") || usingAndroidRef)
+          ? `<span class="cal-dot cal-dot-android" title="${usingAndroidRef ? "Google Fit 參考" : "Android 備援"}"></span>`
+          : (gObj ? `<span class="cal-dot cal-dot-garmin" title="Garmin"></span>` : "");
+
+        const rainRaw = logObj ? String(logObj.morning_rain_prob ?? "").trim() : "";
+        let calWeatherHtml = "";
+        if (rainRaw !== "") {
+          const rainNum = Number(rainRaw);
+          if (!Number.isNaN(rainNum) && rainNum >= 60) {
+            calWeatherHtml = `<span style="font-size:0.62rem; color:var(--garmin-blue); font-weight:500;">雨 ${rainNum}%</span>`;
+          }
+        }
+
+        const stepsHtml = steps != null
+          ? `<div class="cal-steps">${dotHtml}<span>${steps.toLocaleString()}</span></div>`
+          : `<div class="cal-steps cal-steps-empty">-</div>`;
+
+        cells.push(`
+          <button type="button" class="cal-cell ${isOffDay ? "cal-off" : ""} ${isDone ? "cal-done" : ""} ${isActive ? "cal-active" : ""}" data-date="${dStr}">
+            <div class="cal-day-row">
+              <span>${day}</span>
+              ${calWeatherHtml}
+            </div>
+            ${holidayName ? `<div class="cal-holiday-name" title="${holidayName}">${holidayName}</div>` : (isMakeup ? `<div class="cal-steps cal-steps-empty" style="font-size:0.62rem;">補班</div>` : "")}
+            ${stepsHtml}
+            ${isDone
+              ? `<div class="cal-shoe">${logObj.shoe_id}</div>`
+              : (steps != null && steps > 0 ? `<div class="cal-pending">未選</div>` : "")}
+          </button>
+        `);
+      }
+      const totalCells = startOffset + daysInMonth;
+      const tail = (7 - (totalCells % 7)) % 7;
+      for (let i = 0; i < tail; i++) {
+        cells.push(`<div class="cal-cell cal-empty"></div>`);
+      }
+
+      grid.innerHTML = headers + cells.join("");
+      grid.querySelectorAll("button.cal-cell").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("inputDate").value = btn.dataset.date;
+          renderAll();
+        });
+      });
+    }
+
+    function updateTimeRangeSpan() {
+      const span = document.getElementById("timeRangeDateSpan");
+      if (!span) return;
+      const filtered = getFilteredLogs();
+      if (!filtered.length) {
+        span.textContent = "（0 筆紀錄）";
+        return;
+      }
+      const dates = filtered.map(l => l.date).sort();
+      span.textContent = `${dates[0]} ~ ${dates[dates.length - 1]}（${filtered.length} 筆）`;
+    }
+
+    function renderAll() {
+      updateTimeRangeSpan();
+      renderGarminMyDay();
+      renderWeekGoalRings();
+      renderRecentSummary();
+      renderMonthlyCalendar();
+      renderKPIs();
+      renderInsights();
+      renderFormState();
+      renderCharts();
+      renderShoeStatsTable();
+      renderShoeCards();
+      renderLogTable();
+      renderSettings();
+    }
+
+    function bindEvents() {
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const curr = document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(curr === "dark" ? "light" : "dark");
+      });
+
+      document.getElementById("dismissSyncErrorBtn").addEventListener("click", clearSyncError);
+      const shiftCalMonth = (delta) => {
+        const [yr, mo] = (state.calMonth || new Date().toISOString().slice(0, 7)).split("-").map(Number);
+        const dt = new Date(yr, mo - 1 + delta, 1);
+        state.calMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+        renderMonthlyCalendar();
+      };
+      document.getElementById("calPrevBtn").addEventListener("click", () => shiftCalMonth(-1));
+      document.getElementById("calNextBtn").addEventListener("click", () => shiftCalMonth(1));
+      document.getElementById("calTodayBtn")?.addEventListener("click", () => {
+        const today = new Date().toISOString().slice(0, 10);
+        state.calMonth = today.slice(0, 7);
+        document.getElementById("inputDate").value = today;
+        renderAll();
+      });
+      const applyCalSelect = () => {
+        const y = document.getElementById("calYearSelect")?.value;
+        const m = document.getElementById("calMonthSelect")?.value;
+        if (y && m) {
+          state.calMonth = `${y}-${String(m).padStart(2, "0")}`;
+          renderMonthlyCalendar();
+        }
+      };
+      document.getElementById("calYearSelect")?.addEventListener("change", applyCalSelect);
+      document.getElementById("calMonthSelect")?.addEventListener("change", applyCalSelect);
+
+      document.getElementById("inputDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("inputDate").addEventListener("change", () => {
+        const d = document.getElementById("inputDate").value;
+        if (d) state.calMonth = d.slice(0, 7);
+        renderAll();
+      });
+      document.getElementById("inputShoe").addEventListener("change", () => renderFormState(true));
+
+      document.getElementById("refreshDataBtn").addEventListener("click", async () => {
+        clearSyncError();
+        await refreshData(false);
+        showToast("已重新整理本機資料");
+      });
+
+      document.getElementById("syncGarminBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("syncGarminBtn");
+        const label = btn.querySelector("span");
+        btn.disabled = true;
+        label.textContent = "同步中...";
+        try {
+          const data = await apiRequest("/api/sync-garmin", {
+            method: "POST",
+            body: JSON.stringify({ days: 7 })
+          });
+          clearSyncError();
+          applyServerState(data, true);
+          showToast(`已完成近 ${data.synced_days || 7} 天 Garmin 同步`);
+        } catch (err) {
+          showSyncError(err.message);
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          label.textContent = "同步 Garmin";
+        }
+      });
+
+      document.getElementById("syncDriveBtn")?.addEventListener("click", async () => {
+        const btn = document.getElementById("syncDriveBtn");
+        const label = btn.querySelector("span");
+        btn.disabled = true;
+        label.textContent = "同步中...";
+        try {
+          const data = await apiRequest("/api/sync-drive", { method: "POST", body: JSON.stringify({}) });
+          clearSyncError();
+          applyServerState(data, false);
+          showToast(`已同步 ${data.synced_shoes} 筆鞋款`);
+        } catch (err) {
+          showSyncError(err.message);
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          label.textContent = "同步鞋款";
+        }
+      });
+
+      document.getElementById("syncAndroidBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("syncAndroidBtn");
+        btn.disabled = true;
+        btn.textContent = "同步中...";
+        try {
+          const data = await apiRequest("/api/sync-android", { method: "POST", body: JSON.stringify({}) });
+          clearSyncError();
+          applyServerState(data, false);
+          showToast(`Android 備援完成：補齊 ${data.filled_count || 0} 天`);
+        } catch (err) {
+          showSyncError(err.message);
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "同步 Android 備援步數";
+        }
+      });
+
+      document.getElementById("backfillGarminBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("backfillGarminBtn");
+        const days = Number(document.getElementById("backfillDaysSelect").value) || 30;
+        btn.disabled = true;
+        btn.textContent = `補抓 ${days} 天中...`;
+        try {
+          const data = await apiRequest("/api/sync-garmin", {
+            method: "POST",
+            body: JSON.stringify({ days, skip_existing: true, delay: 1.0 })
+          });
+          clearSyncError();
+          applyServerState(data, true);
+          showToast(`補抓完成：新增 ${data.synced_days || 0} 天，跳過 ${data.skipped_days || 0} 天`);
+        } catch (err) {
+          showSyncError(err.message);
+          showToast(err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "補抓歷史 Garmin";
+        }
+      });
+
+      async function loadSystemLogs() {
+        const box = document.getElementById("systemLogBox");
+        if (!box) return;
+        try {
+          const data = await apiRequest("/api/logs");
+          box.textContent = data.lines && data.lines.length
+            ? data.lines.join("\n")
+            : "（日誌檔目前尚無內容）";
+        } catch (err) {
+          box.textContent = "讀取日誌失敗：" + err.message;
+        }
+      }
+
+      document.getElementById("reloadLogsBtn").addEventListener("click", loadSystemLogs);
+
+      const WEATHER_LOCATIONS = {
+        "台灣": [
+          ["新竹市", 24.8138, 120.9675, "Asia/Taipei"],
+          ["新竹縣", 24.8387, 121.0177, "Asia/Taipei"],
+          ["基隆市", 25.1276, 121.7392, "Asia/Taipei"],
+          ["台北市", 25.0330, 121.5654, "Asia/Taipei"],
+          ["新北市", 25.0120, 121.4657, "Asia/Taipei"],
+          ["桃園市", 24.9936, 121.3010, "Asia/Taipei"],
+          ["苗栗縣", 24.5602, 120.8214, "Asia/Taipei"],
+          ["台中市", 24.1477, 120.6736, "Asia/Taipei"],
+          ["彰化縣", 24.0518, 120.5161, "Asia/Taipei"],
+          ["南投縣", 23.9610, 120.9719, "Asia/Taipei"],
+          ["雲林縣", 23.7092, 120.4313, "Asia/Taipei"],
+          ["嘉義市", 23.4801, 120.4491, "Asia/Taipei"],
+          ["嘉義縣", 23.4518, 120.2555, "Asia/Taipei"],
+          ["台南市", 22.9999, 120.2269, "Asia/Taipei"],
+          ["高雄市", 22.6273, 120.3014, "Asia/Taipei"],
+          ["屏東縣", 22.5519, 120.5488, "Asia/Taipei"],
+          ["宜蘭縣", 24.7021, 121.7378, "Asia/Taipei"],
+          ["花蓮縣", 23.9872, 121.6016, "Asia/Taipei"],
+          ["台東縣", 22.7583, 121.1444, "Asia/Taipei"],
+          ["澎湖縣", 23.5712, 119.5793, "Asia/Taipei"],
+          ["金門縣", 24.4493, 118.3767, "Asia/Taipei"],
+          ["連江縣", 26.1505, 119.9499, "Asia/Taipei"]
+        ],
+        "日本": [
+          ["東京", 35.6762, 139.6503, "Asia/Tokyo"],
+          ["大阪", 34.6937, 135.5023, "Asia/Tokyo"],
+          ["京都", 35.0116, 135.7681, "Asia/Tokyo"],
+          ["神戶 (兵庫)", 34.6901, 135.1955, "Asia/Tokyo"],
+          ["奈良", 34.6851, 135.8048, "Asia/Tokyo"],
+          ["名古屋 (愛知)", 35.1815, 136.9066, "Asia/Tokyo"],
+          ["橫濱 (神奈川)", 35.4437, 139.6380, "Asia/Tokyo"],
+          ["札幌 (北海道)", 43.0618, 141.3545, "Asia/Tokyo"],
+          ["函館 (北海道)", 41.7687, 140.7288, "Asia/Tokyo"],
+          ["仙台 (宮城)", 38.2682, 140.8694, "Asia/Tokyo"],
+          ["金澤 (石川)", 36.5613, 136.6562, "Asia/Tokyo"],
+          ["廣島", 34.3853, 132.4553, "Asia/Tokyo"],
+          ["高松 (香川)", 34.3428, 134.0466, "Asia/Tokyo"],
+          ["福岡", 33.5902, 130.4017, "Asia/Tokyo"],
+          ["熊本", 32.8032, 130.7079, "Asia/Tokyo"],
+          ["鹿兒島", 31.5966, 130.5571, "Asia/Tokyo"],
+          ["那霸 (沖繩)", 26.2124, 127.6809, "Asia/Tokyo"]
+        ]
+      };
+      const wLocSel = document.getElementById("inputWeatherLocation");
+      if (wLocSel) {
+        wLocSel.innerHTML = Object.entries(WEATHER_LOCATIONS).map(([grp, items]) =>
+          `<optgroup label="${grp}">${items.map(([name, lat, lon, tz]) =>
+            `<option value="${lat},${lon},${tz},${name}">${name}</option>`
+          ).join("")}</optgroup>`
+        ).join("");
+        wLocSel.value = "24.8138,120.9675,Asia/Taipei,新竹市";
+      }
+
+      document.getElementById("saveLogBtn").addEventListener("click", async () => {
+        const date = document.getElementById("inputDate").value;
+        const shoe_id = document.getElementById("inputShoe").value;
+        const isHome = shoe_id === "HOME";
+        const insole_id = isHome ? "" : (document.getElementById("inputInsole")?.value || "I00");
+        const weatherVal = document.getElementById("inputWeather")?.value || "auto";
+        const locRaw = document.getElementById("inputWeatherLocation")?.value || "";
+        const [wLat, wLon, wTz, wName] = locRaw.split(",");
+        const notes = document.getElementById("inputNotes").value;
+        try {
+          const data = await apiRequest("/api/log", {
+            method: "POST",
+            body: JSON.stringify({
+              date,
+              shoe_id,
+              insole_id,
+              morning_rain_prob: weatherVal,
+              weather_lat: wLat ? Number(wLat) : null,
+              weather_lon: wLon ? Number(wLon) : null,
+              weather_tz: wTz || "Asia/Taipei",
+              weather_location: wName || "新竹市",
+              notes
+            })
+          });
+          clearSyncError();
+          applyServerState(data, false);
+          showToast(isHome ? `已儲存 ${date} 紀錄（HOME 居家）` : `已儲存 ${date} 紀錄（${shoe_id} + ${insole_id}）`);
+        } catch (err) {
+          showSyncError(err.message);
+          showToast(err.message);
+        }
+      });
+
+      document.getElementById("focusPeriodPills")?.querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("focusPeriodPills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.focusPeriod = btn.dataset.period;
+          renderGarminMyDay();
+        });
+      });
+
+      document.getElementById("timeRangePills").querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("timeRangePills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.timeRange = btn.dataset.range;
+          updateTimeRangeSpan();
+          renderKPIs();
+          renderInsights();
+          renderCharts();
+          renderShoeStatsTable();
+        });
+      });
+
+      const shoeModal = document.getElementById("shoeModal");
+      let editingShoeId = null;
+      let userEditedShoeId = false;
+
+      function suggestNextShoeId(brandRaw) {
+        const brand = String(brandRaw || "").trim();
+        if (!brand) return "";
+        const realShoes = state.shoes.filter(s => s.shoe_id && s.shoe_id !== "HOME");
+        const brandLower = brand.toLowerCase();
+        const usedPrefixes = new Set();
+        const prefixMaxNum = {};
+        let existingPrefix = "";
+
+        realShoes.forEach(s => {
+          const m = String(s.shoe_id).match(/^([A-Za-z]+)(\d+)$/);
+          if (!m) return;
+          const p = m[1].toUpperCase();
+          const num = Number(m[2]);
+          usedPrefixes.add(p);
+          const tens = Math.floor(num / 10) * 10;
+          prefixMaxNum[p] = Math.max(prefixMaxNum[p] || 0, tens);
+          if (String(s.brand || "").trim().toLowerCase() === brandLower) {
+            existingPrefix = p;
+          }
+        });
+
+        let prefix = existingPrefix;
+        if (!prefix) {
+          const firstAscii = (brand.match(/[A-Za-z]/) || [])[0];
+          const preferred = firstAscii ? firstAscii.toUpperCase() : "S";
+          if (!usedPrefixes.has(preferred)) {
+            prefix = preferred;
+          } else {
+            for (let code = 65; code <= 90; code++) {
+              const ch = String.fromCharCode(code);
+              if (!usedPrefixes.has(ch)) {
+                prefix = ch;
+                break;
+              }
+            }
+          }
+        }
+        const nextNum = (prefixMaxNum[prefix] || 0) + 10;
+        return `${prefix}${String(nextNum).padStart(3, "0")}`;
+      }
+
+      document.getElementById("mShoeId")?.addEventListener("input", () => {
+        userEditedShoeId = true;
+      });
+      document.getElementById("mShoeBrand")?.addEventListener("input", (ev) => {
+        if (editingShoeId || userEditedShoeId) return;
+        const suggested = suggestNextShoeId(ev.target.value);
+        if (suggested) document.getElementById("mShoeId").value = suggested;
+      });
+
+      window.openShoeModal = (shoe = null) => {
+        editingShoeId = shoe ? shoe.shoe_id : null;
+        userEditedShoeId = Boolean(shoe);
+        document.getElementById("shoeModalTitle").textContent = shoe ? `編輯鞋款：${shoe.shoe_id}` : "新增鞋款";
+        const idInput = document.getElementById("mShoeId");
+        idInput.value = shoe ? shoe.shoe_id : "";
+        idInput.disabled = Boolean(shoe);
+        document.getElementById("mShoeStatus").value = shoe ? (shoe.status || "active") : "stock";
+        document.getElementById("mShoeBrand").value = shoe ? (shoe.brand || "") : "";
+        document.getElementById("mShoeModel").value = shoe ? (shoe.model || "") : "";
+        document.getElementById("mShoeSlot").value = shoe ? (shoe.slot || "") : "";
+        document.getElementById("mShoeMaxLimit").value = shoe ? Number(shoe.max_steps_limit || 0) : 750000;
+        document.getElementById("mShoeDailyLimit").value = shoe ? Number(shoe.daily_steps_limit || 0) : 0;
+        document.getElementById("mShoeWaterproof").value = shoe ? (shoe.waterproof || "") : "";
+        document.getElementById("mShoeInitSteps").value = 0;
+        document.getElementById("mShoeInitStepsWrap").classList.toggle("hidden", Boolean(shoe));
+
+        const insoleSel = document.getElementById("mShoeDefaultInsole");
+        const list = state.insoles.length ? state.insoles : [{ insole_id: "I00", insole_name: "原廠鞋墊" }];
+        insoleSel.innerHTML = list.map(i => `<option value="${i.insole_id}">${i.insole_id} | ${i.insole_name}</option>`).join("");
+        const defId = shoe?.default_insole_id || "I00";
+        if (list.some(i => i.insole_id === defId)) insoleSel.value = defId;
+
+        shoeModal.classList.remove("hidden");
+      };
+
+      const closeShoeModal = () => shoeModal.classList.add("hidden");
+      document.getElementById("openAddShoeBtn")?.addEventListener("click", () => window.openShoeModal(null));
+      document.getElementById("closeShoeModalBtn")?.addEventListener("click", closeShoeModal);
+      document.getElementById("cancelShoeModalBtn")?.addEventListener("click", closeShoeModal);
+      shoeModal?.addEventListener("click", (ev) => { if (ev.target === shoeModal) closeShoeModal(); });
+
+      document.getElementById("saveShoeModalBtn")?.addEventListener("click", async () => {
+        const payload = {
+          shoe_id: editingShoeId || document.getElementById("mShoeId").value.trim(),
+          status: document.getElementById("mShoeStatus").value,
+          brand: document.getElementById("mShoeBrand").value.trim(),
+          model: document.getElementById("mShoeModel").value.trim(),
+          slot: document.getElementById("mShoeSlot").value.trim(),
+          default_insole_id: document.getElementById("mShoeDefaultInsole").value || "I00",
+          max_steps_limit: Number(document.getElementById("mShoeMaxLimit").value || 0),
+          daily_steps_limit: Number(document.getElementById("mShoeDailyLimit").value || 0),
+          waterproof: document.getElementById("mShoeWaterproof").value.trim(),
+          total_steps: Number(document.getElementById("mShoeInitSteps").value || 0),
+        };
+        if (!payload.shoe_id || !payload.brand || !payload.model) {
+          showToast("請至少填寫鞋款編號、品牌與型號");
+          return;
+        }
+        const endpoint = editingShoeId ? "/api/shoe/update" : "/api/shoe/add";
+        try {
+          const data = await apiRequest(endpoint, { method: "POST", body: JSON.stringify(payload) });
+          clearSyncError();
+          applyServerState(data, false);
+          closeShoeModal();
+          showToast(editingShoeId ? `已更新 ${payload.shoe_id}` : `已新增 ${payload.shoe_id}`);
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      const weekStartSel = document.getElementById("weekStartSelect");
+      if (weekStartSel) {
+        weekStartSel.value = state.weekStart || "mon";
+        weekStartSel.addEventListener("change", () => {
+          state.weekStart = weekStartSel.value;
+          localStorage.setItem(WEEK_START_KEY, state.weekStart);
+          renderMonthlyCalendar();
+          renderCharts();
+          showToast(state.weekStart === "sun" ? "已切換為週日起始" : "已切換為週一起始");
+        });
+      }
+
+      const sortSelect = document.getElementById("shoeSortSelect");
+      if (sortSelect) {
+        sortSelect.addEventListener("change", () => {
+          state.shoeSort = sortSelect.value;
+          renderShoeCards();
+        });
+      }
+
+      document.getElementById("logFilterPills").querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("logFilterPills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.logFilter = btn.dataset.filter;
+          renderLogTable();
+        });
+      });
+
+      const siteHeader = document.querySelector("header");
+      const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      const setMobileMenu = (open) => {
+        if (!siteHeader || !mobileMenuBtn) return;
+        siteHeader.classList.toggle("menu-open", open);
+        mobileMenuBtn.setAttribute("aria-expanded", String(open));
+        const icon = document.getElementById("mobileMenuIcon");
+        if (icon) {
+          icon.innerHTML = open
+            ? `<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>`
+            : `<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/>`;
+        }
+      };
+      mobileMenuBtn?.addEventListener("click", () => {
+        setMobileMenu(!siteHeader.classList.contains("menu-open"));
+      });
+
+      function switchTab(tabId, updateHash = true) {
+        setMobileMenu(false);
+        const validTabs = ["today", "log", "charts", "shoes", "history", "settings"];
+        const target = validTabs.includes(tabId) ? tabId : "today";
+        document.querySelectorAll(".top-nav-link").forEach(a => {
+          a.classList.toggle("active", a.dataset.tab === target);
+        });
+        document.querySelectorAll("main > section[data-tab]").forEach(sec => {
+          sec.classList.toggle("hidden", sec.dataset.tab !== target);
+        });
+        const showRangeBar = ["charts", "shoes"].includes(target);
+        document.getElementById("timeRangeBar").classList.toggle("hidden", !showRangeBar);
+        if (target === "charts") {
+          setTimeout(() => { renderCharts(); renderRecentSummary(); }, 0);
+        }
+        if (target === "log") {
+          setTimeout(() => { renderFormState(true); }, 0);
+        }
+        if (target === "settings") {
+          loadSystemLogs();
+        }
+        window.scrollTo({ top: 0 });
+        if (updateHash && window.location.hash !== `#${target}`) {
+          history.replaceState(null, "", `#${target}`);
+        }
+      }
+
+      const brandHomeLink = document.getElementById("brandHomeLink");
+      if (brandHomeLink) {
+        brandHomeLink.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          switchTab("today", true);
+        });
+      }
+
+      document.querySelectorAll(".top-nav-link").forEach(link => {
+        link.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          switchTab(link.dataset.tab, true);
+        });
+      });
+
+      window.addEventListener("hashchange", () => {
+        switchTab(window.location.hash.replace("#", ""), false);
+      });
+
+      switchTab(window.location.hash.replace("#", "") || "today", false);
+
+      const backBtn = document.getElementById("backToTopBtn");
+      window.addEventListener("scroll", () => {
+        backBtn.classList.toggle("visible", window.scrollY > 240);
+      });
+      backBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    initTheme();
+    bindEvents();
+    refreshData(true);
+  </script>
+</body>
+</html>

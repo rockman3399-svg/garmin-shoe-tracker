@@ -1,0 +1,79 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Web GUI Server (web_server.py)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/web_server.py",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Daily Job (Demo Dry-Run)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/daily_job.py",
+            "args": ["--demo", "--dry-run"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Daily Job (Live)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/daily_job.py",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Fetch Garmin (Demo 3 Days)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.fetch_garmin",
+            "args": ["--demo", "--days", "3", "--delay", "0.1", "--format", "both"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Fetch Garmin (Live Today)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.fetch_garmin",
+            "args": ["--format", "both"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Streamlit App (app.py)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "streamlit",
+            "args": ["run", "app.py"],
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Current Python File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}
