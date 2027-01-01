@@ -87,8 +87,27 @@ def _fmt_mtime(path: Path) -> str:
     return datetime.fromtimestamp(path.stat().st_mtime).strftime("%Y-%m-%d %H:%M:%S")
 
 
+SETTINGS_JSON = BASE_DIR / "data" / "settings.json"
+
+
+def _load_user_settings() -> dict[str, Any]:
+    if not SETTINGS_JSON.exists():
+        return {}
+    try:
+        raw = json.loads(SETTINGS_JSON.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_user_settings(data: dict[str, Any]) -> None:
+    SETTINGS_JSON.parent.mkdir(parents=True, exist_ok=True)
+    SETTINGS_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def _build_settings_summary() -> dict[str, Any]:
     load_dotenv(override=True)
+    user_cfg = _load_user_settings()
     raw_tokenstore = os.getenv("GARMIN_TOKENSTORE", "~/.garminconnect")
     tokenstore_path = Path(raw_tokenstore).expanduser()
     token_exists = tokenstore_path.exists() and any(tokenstore_path.iterdir())
@@ -132,8 +151,12 @@ def _build_settings_summary() -> dict[str, Any]:
         "android_steps_url": os.getenv("ANDROID_STEPS_URL", "").strip(),
         "android_steps_sheet": os.getenv("ANDROID_STEPS_SHEET", "0").strip() or "0",
         "android_local_files": android_files,
-        "daily_overload_steps": int(os.getenv("DAILY_OVERLOAD_STEPS", "15000")),
-        "shoe_limit_warn_pct": float(os.getenv("SHOE_LIMIT_WARN_PCT", "80")),
+        "daily_overload_steps": int(user_cfg.get("daily_overload_steps", os.getenv("DAILY_OVERLOAD_STEPS", "15000"))),
+        "shoe_limit_warn_pct": float(user_cfg.get("shoe_limit_warn_pct", os.getenv("SHOE_LIMIT_WARN_PCT", "80"))),
+        "load_low_steps": int(user_cfg.get("load_low_steps", 8000)),
+        "load_high_steps": int(user_cfg.get("load_high_steps", 15000)),
+        "sleep_good_hours": float(user_cfg.get("sleep_good_hours", 7.0)),
+        "sleep_warn_hours": float(user_cfg.get("sleep_warn_hours", 6.0)),
         "weather_location": os.getenv("WEATHER_LOCATION_NAME", "Hsinchu").strip() or "Hsinchu",
         "weather_lat": os.getenv("WEATHER_LAT", "24.8138").strip() or "24.8138",
         "weather_lon": os.getenv("WEATHER_LON", "120.9675").strip() or "120.9675",
@@ -385,6 +408,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             shoe_id = str(body.get("shoe_id") or "").strip()
             brand = str(body.get("brand") or "").strip()
             model = str(body.get("model") or "").strip()
+            variant = str(body.get("variant") or "").strip()
             slot = str(body.get("slot") or "").strip()
             default_insole_id = str(body.get("default_insole_id") or "I00").strip() or "I00"
             insole_df = load_insoles()
@@ -395,6 +419,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     shoe_id=shoe_id,
                     brand=brand,
                     model=model,
+                    variant=variant,
                     slot=slot,
                     insole=insole_label,
                     max_steps_limit=int(body.get("max_steps_limit") or 750000),
@@ -404,6 +429,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     daily_steps_limit=int(body.get("daily_steps_limit") or 0),
                     waterproof=str(body.get("waterproof") or "").strip(),
                     default_insole_id=default_insole_id,
+                    cost=int(body.get("cost") or 0),
                 )
                 WEB_LOGGER.info("新增鞋款 shoe=%s %s %s status=%s insole=%s", shoe_id, brand, model, body.get("status") or "stock", default_insole_id)
                 self._send_json(_build_state_payload())
@@ -423,18 +449,44 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     shoe_id=shoe_id,
                     brand=str(body.get("brand") or "").strip(),
                     model=str(body.get("model") or "").strip(),
+                    variant=str(body.get("variant") or "").strip(),
                     slot=str(body.get("slot") or "").strip(),
                     insole=insole_label,
                     max_steps_limit=int(body.get("max_steps_limit") or 0),
                     daily_steps_limit=int(body.get("daily_steps_limit") or 0),
                     waterproof=str(body.get("waterproof") or "").strip(),
                     status=str(body.get("status") or "").strip() or None,
+                    start_date=str(body.get("start_date") or "").strip() or None,
                     default_insole_id=default_insole_id,
+                    cost=int(body.get("cost") or 0),
                 )
                 WEB_LOGGER.info("編輯鞋款 shoe=%s status=%s insole=%s", shoe_id, body.get("status") or "-", default_insole_id)
                 self._send_json(_build_state_payload())
             except Exception as exc:
                 WEB_LOGGER.error("編輯鞋款失敗 shoe=%s: %s", shoe_id, exc)
+                self._send_json({"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if path == "/api/settings/save":
+            try:
+                cur = _load_user_settings()
+                if body.get("daily_overload_steps") is not None:
+                    cur["daily_overload_steps"] = max(1000, min(100000, int(body["daily_overload_steps"])))
+                if body.get("shoe_limit_warn_pct") is not None:
+                    cur["shoe_limit_warn_pct"] = max(10.0, min(100.0, float(body["shoe_limit_warn_pct"])))
+                if body.get("load_low_steps") is not None:
+                    cur["load_low_steps"] = max(1000, min(50000, int(body["load_low_steps"])))
+                if body.get("load_high_steps") is not None:
+                    cur["load_high_steps"] = max(2000, min(80000, int(body["load_high_steps"])))
+                if body.get("sleep_good_hours") is not None:
+                    cur["sleep_good_hours"] = max(4.0, min(12.0, float(body["sleep_good_hours"])))
+                if body.get("sleep_warn_hours") is not None:
+                    cur["sleep_warn_hours"] = max(3.0, min(10.0, float(body["sleep_warn_hours"])))
+                _save_user_settings(cur)
+                WEB_LOGGER.info("更新參數設定 %s", cur)
+                self._send_json(_build_state_payload())
+            except Exception as exc:
+                WEB_LOGGER.error("更新參數設定失敗: %s", exc)
                 self._send_json({"ok": False, "error": str(exc)}, HTTPStatus.BAD_REQUEST)
             return
 
@@ -513,7 +565,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 payload = _build_state_payload()
                 payload["filled_dates"] = filled_dates
                 payload["filled_count"] = len(filled_dates)
-                WEB_LOGGER.info("Android 備援補齊完成 count=%d dates=%s", len(filled_dates), ",".join(filled_dates))
+                if len(filled_dates) > 5:
+                    sd = sorted(filled_dates)
+                    dates_summary = f"{sd[0]} ~ {sd[-1]}"
+                else:
+                    dates_summary = ",".join(filled_dates)
+                WEB_LOGGER.info("Android 備援補齊完成 count=%d range=%s", len(filled_dates), dates_summary)
                 self._send_json(payload)
             except Exception as exc:
                 WEB_LOGGER.error("Android 備援同步失敗: %s", exc)

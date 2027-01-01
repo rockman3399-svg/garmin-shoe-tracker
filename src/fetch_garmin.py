@@ -188,6 +188,29 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
             }
         )
 
+    # Optional sleep data (gracefully ignored if unavailable)
+    sleep_hours: float | None = None
+    sleep_score: int | None = None
+    deep_sleep_hours: float | None = None
+    rem_sleep_hours: float | None = None
+    try:
+        sleep_raw = api.get_sleep_data(target_date) or {}
+        daily_sleep = sleep_raw.get("dailySleepDTO") or {} if isinstance(sleep_raw, dict) else {}
+        sleep_sec = float(daily_sleep.get("sleepTimeSeconds") or 0.0)
+        if sleep_sec > 0:
+            sleep_hours = round(sleep_sec / 3600.0, 2)
+        deep_sec = float(daily_sleep.get("deepSleepSeconds") or 0.0)
+        if deep_sec > 0:
+            deep_sleep_hours = round(deep_sec / 3600.0, 2)
+        rem_sec = float(daily_sleep.get("remSleepSeconds") or 0.0)
+        if rem_sec > 0:
+            rem_sleep_hours = round(rem_sec / 3600.0, 2)
+        overall_score = ((daily_sleep.get("sleepScores") or {}).get("overall") or {}).get("value")
+        if overall_score is not None:
+            sleep_score = int(overall_score)
+    except Exception:
+        pass
+
     return {
         "date": target_date,
         "fetched_at": datetime.now().isoformat(timespec="seconds"),
@@ -210,6 +233,10 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
             "body_battery_low": stats.get("bodyBatteryLowestValue"),
             "moderate_intensity_min": int(stats.get("moderateIntensityMinutes") or 0),
             "vigorous_intensity_min": int(stats.get("vigorousIntensityMinutes") or 0),
+            "sleep_hours": sleep_hours,
+            "sleep_score": sleep_score,
+            "deep_sleep_hours": deep_sleep_hours,
+            "rem_sleep_hours": rem_sleep_hours,
         },
         "activities": activities,
     }
@@ -240,6 +267,10 @@ def generate_demo_data(target_date: str) -> dict[str, Any]:
             "body_battery_low": 34,
             "moderate_intensity_min": 32,
             "vigorous_intensity_min": 18,
+            "sleep_hours": 7.25,
+            "sleep_score": 82,
+            "deep_sleep_hours": 1.35,
+            "rem_sleep_hours": 1.65,
         },
         "activities": [
             {

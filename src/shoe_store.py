@@ -19,6 +19,7 @@ SHOES_COLUMNS = [
     "shoe_id",
     "brand",
     "model",
+    "variant",
     "slot",
     "insole",
     "max_steps_limit",
@@ -28,6 +29,7 @@ SHOES_COLUMNS = [
     "daily_steps_limit",
     "waterproof",
     "default_insole_id",
+    "cost",
 ]
 
 LOG_COLUMNS = [
@@ -49,8 +51,8 @@ LOG_COLUMNS = [
     "notes",
 ]
 
-_SHOE_STR_COLS = ["shoe_id", "brand", "model", "slot", "insole", "start_date", "status", "waterproof", "default_insole_id"]
-_SHOE_INT_COLS = ["max_steps_limit", "total_steps", "daily_steps_limit"]
+_SHOE_STR_COLS = ["shoe_id", "brand", "model", "variant", "slot", "insole", "start_date", "status", "waterproof", "default_insole_id"]
+_SHOE_INT_COLS = ["max_steps_limit", "total_steps", "daily_steps_limit", "cost"]
 
 
 def load_shoes(path: Path = SHOES_CSV) -> pd.DataFrame:
@@ -279,6 +281,8 @@ def add_shoe(
     daily_steps_limit: int = 0,
     waterproof: str = "",
     default_insole_id: str = "I00",
+    variant: str = "",
+    cost: int = 0,
     shoes_path: Path = SHOES_CSV,
 ) -> None:
     """Append a new shoe to shoes_master.csv."""
@@ -296,6 +300,7 @@ def add_shoe(
                 "shoe_id": clean_id,
                 "brand": brand.strip(),
                 "model": model.strip(),
+                "variant": variant.strip(),
                 "slot": slot.strip(),
                 "insole": insole.strip(),
                 "max_steps_limit": max(0, int(max_steps_limit)),
@@ -305,6 +310,7 @@ def add_shoe(
                 "daily_steps_limit": max(0, int(daily_steps_limit)),
                 "waterproof": waterproof.strip(),
                 "default_insole_id": "" if clean_id == "HOME" else (default_insole_id.strip() or "I00"),
+                "cost": max(0, int(cost)),
             }
         ]
     )
@@ -316,6 +322,7 @@ def update_shoe(
     shoe_id: str,
     brand: str | None = None,
     model: str | None = None,
+    variant: str | None = None,
     slot: str | None = None,
     insole: str | None = None,
     max_steps_limit: int | None = None,
@@ -324,6 +331,7 @@ def update_shoe(
     daily_steps_limit: int | None = None,
     waterproof: str | None = None,
     default_insole_id: str | None = None,
+    cost: int | None = None,
     shoes_path: Path = SHOES_CSV,
 ) -> None:
     """Update editable fields for an existing shoe without losing total_steps."""
@@ -337,6 +345,8 @@ def update_shoe(
         shoes_df.loc[mask, "brand"] = brand.strip()
     if model is not None:
         shoes_df.loc[mask, "model"] = model.strip()
+    if variant is not None:
+        shoes_df.loc[mask, "variant"] = variant.strip()
     if slot is not None:
         shoes_df.loc[mask, "slot"] = slot.strip()
     if insole is not None:
@@ -355,6 +365,8 @@ def update_shoe(
         shoes_df.loc[mask, "default_insole_id"] = (
             "" if clean_id == "HOME" else (default_insole_id.strip() or "I00")
         )
+    if cost is not None:
+        shoes_df.loc[mask, "cost"] = max(0, int(cost))
     save_shoes(shoes_df, shoes_path)
 
 
