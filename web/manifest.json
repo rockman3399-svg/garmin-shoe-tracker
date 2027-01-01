@@ -1,0 +1,17 @@
+{
+  "name": "GaGo · 個人鞋履里程追蹤",
+  "short_name": "GaGo",
+  "description": "Garmin + Google Fit 個人用鞋與恢復度追蹤儀表板",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1115",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

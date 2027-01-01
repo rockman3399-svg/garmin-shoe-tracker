@@ -238,6 +238,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(html_bytes)
             return
 
+        if path in ("/icon.svg", "/manifest.json"):
+            target_file = BASE_DIR / "web" / path.lstrip("/")
+            if not target_file.exists():
+                self.send_error(HTTPStatus.NOT_FOUND, f"{path} not found")
+                return
+            raw_bytes = target_file.read_bytes()
+            ctype = "image/svg+xml" if path.endswith(".svg") else "application/manifest+json; charset=utf-8"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(raw_bytes)))
+            self.end_headers()
+            self.wfile.write(raw_bytes)
+            return
+
         if path == "/api/data":
             try:
                 self._send_json(_build_state_payload())

@@ -1,6 +1,7 @@
-# 系統規格書 (SPEC.md) — Garmin 用鞋分析系統
+# 系統規格書 (SPEC.md) — GaGo（`garmin-shoe-tracker`）
 
-- **專案名稱**：Garmin Shoe Tracker（Garmin 數據收集與個人鞋款追蹤系統）
+- **品牌顯示名稱**：GaGo（`GA`rmin + `GO`ogle）
+- **專案／倉庫名稱**：`garmin-shoe-tracker`
 - **專案路徑**：`C:\Users\Figno\.gemini\antigravity\scratch\garmin-shoe-tracker`
 - **最後更新**：2027-01-01
 
@@ -79,7 +80,7 @@ sequenceDiagram
 | `scripts/register_windows_task.ps1` | 排程腳本 | 透過 `schtasks` 註冊每日定時執行 `daily_job.py` |
 
 ### `web_server.py` API 端點
-- `GET`：`/api/data`、`/api/logs`（最後 200 行）、`/api/holidays?year=YYYY`
+- `GET`：`/`、`/index.html`、`/icon.svg`、`/manifest.json`、`/api/data`、`/api/logs`（最後 200 行）、`/api/holidays?year=YYYY`
 - `POST`：`/api/log`（Garmin 缺檔時可採 Google Fit 記帳）、`/api/toggle-status`、`/api/shoe/add`、`/api/shoe/update`、`/api/insole/status`、`/api/settings/save`（更新 `data/settings.json` 非機密參數）、`/api/sync-garmin`（上限 180 天 + `skip_existing`）、`/api/sync-android`、`POST /api/sync-drive`（備用）
 
 ---

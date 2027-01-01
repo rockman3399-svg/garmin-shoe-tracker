@@ -1,6 +1,6 @@
-# Garmin 用鞋分析系統 (Garmin Shoe Tracker)
+# GaGo · Garmin 用鞋分析系統 (`garmin-shoe-tracker`)
 
-個人運動鞋履里程追蹤與分析工具，整合 **Garmin Connect（含睡眠）**、**Google Fit (Android) 歷史與備援**、**鞋款 × 鞋墊雙主檔** 與 **Garmin 風格 Web GUI**（支援手機瀏覽與 Synology NAS Docker 部署）。
+個人運動鞋履里程追蹤與分析工具，整合 **Garmin Connect（含睡眠）**、**Google Fit (Android) 歷史與備援**、**鞋款 × 鞋墊雙主檔** 與 **GaGo Web GUI**（支援手機主畫面 PWA 圖示與 Synology NAS Docker 部署）。
 
 > 完整架構圖、欄位規格、API 端點與演算法公式請見 [SPEC.md](SPEC.md)。
 
@@ -37,6 +37,19 @@ copy data\daily_log.example.csv data\daily_log.csv
 # 啟動 Web GUI（預設 http://localhost:8502；.env 設 WEB_GUI_HOST=0.0.0.0 可供手機同 Wi-Fi 瀏覽）
 .venv\Scripts\python.exe web_server.py
 ```
+
+### 本機開發與快速預覽
+
+1. **啟動本機伺服器**（擇一）：
+   - **終端機**：`.venv\Scripts\python.exe web_server.py`（或雙擊 `open_web_gui.bat`）
+   - **VS Code 除錯**：直接按 **F5** 選擇 `Web GUI Server`（支援中斷點除錯）
+2. **瀏覽網址**：`http://localhost:8502`
+3. **預覽速度**：
+   - 修改 **`web/index.html`、`web/icon.svg`、`web/manifest.json`**：存檔後瀏覽器按 **F5** 立即生效。
+   - 修改 **`web_server.py` 或 `src/*.py`**：重啟一次 `web_server.py`（或按 VS Code 重啟按鈕）。
+4. **同步更新到 NAS**：
+   - 本機測試完成後執行 **`scripts/deploy_nas.bat`**（只同步程式碼，**不覆蓋** NAS 上的 `data/`、`logs/`、`.env`、`garmin_tokens/`）。
+   - 啟用 `./web:/app/web:ro` 掛載後，只改介面重新整理網頁即可；有改 Python 才需在 Container Manager 按一次「重建」。
 
 ### 常用 CLI 指令
 
