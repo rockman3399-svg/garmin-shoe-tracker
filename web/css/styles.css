@@ -350,26 +350,31 @@
       .card { padding: 14px; }
       #kpiSection,
       #garminEffKpis,
-      #ownershipCostKpis {
+      #ownershipCostKpis,
+      #homeRecoveryKpis {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
       #kpiSection .kpi-card, #kpiSection .card,
       #garminEffKpis .kpi-card, #garminEffKpis .card,
-      #ownershipCostKpis .kpi-card, #ownershipCostKpis .card {
+      #ownershipCostKpis .kpi-card, #ownershipCostKpis .card,
+      #homeRecoveryKpis .kpi-card, #homeRecoveryKpis .card {
         padding: 12px 12px;
       }
       #kpiSection .kpi-value,
       #garminEffKpis .kpi-value,
-      #ownershipCostKpis .kpi-value {
+      #ownershipCostKpis .kpi-value,
+      #homeRecoveryKpis .kpi-value {
         font-size: 1.24rem;
       }
-      #ownershipCostKpis .kpi-value {
+      #ownershipCostKpis .kpi-value,
+      #homeRecoveryKpis .kpi-value {
         font-size: 1.12rem;
       }
       #kpiSection .kpi-label,
       #garminEffKpis .kpi-label,
-      #ownershipCostKpis .kpi-label {
+      #ownershipCostKpis .kpi-label,
+      #homeRecoveryKpis .kpi-label {
         font-size: 0.72rem;
       }
       .sc-table-wrap th,
@@ -524,15 +529,20 @@
     }
     .settings-grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 260px));
       gap: 12px;
     }
     .settings-grid-4 {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 240px));
       gap: 12px;
     }
+    .settings-group input {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+    }
     @media (max-width: 900px) {
+      .settings-grid-2,
       .settings-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 560px) {
@@ -832,6 +842,26 @@
     .shoe-card.is-stock { background: var(--surface-alt); border-bottom-style: dashed; }
     .shoe-card.is-stock .shoe-name { color: var(--text); }
     .shoe-card.is-home { background: var(--surface-alt); }
+    .shoe-card-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .shoe-card-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      line-height: 1.4;
+    }
+    .shoe-card-actions {
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
     .shoe-card.is-home .shoe-name { color: var(--text); }
     .shoe-thumb {
       width: 60px;
@@ -1396,19 +1426,19 @@
       grid-column: 2;
       display: grid;
       grid-auto-flow: column;
-      gap: 3px;
-      font-size: 0.65rem;
+      gap: 4px;
+      font-size: 0.68rem;
       color: var(--muted);
     }
-    .heatmap-months span { width: 11px; white-space: nowrap; }
+    .heatmap-months span { width: 16px; white-space: nowrap; }
     .heatmap-wklabels {
       grid-row: 2;
       display: grid;
-      grid-template-rows: repeat(7, 11px);
-      gap: 3px;
-      font-size: 0.62rem;
+      grid-template-rows: repeat(7, 16px);
+      gap: 4px;
+      font-size: 0.64rem;
       color: var(--muted);
-      line-height: 11px;
+      line-height: 16px;
       text-align: right;
     }
     .heatmap-grid {
@@ -1416,17 +1446,24 @@
       grid-row: 2;
       display: grid;
       grid-auto-flow: column;
-      grid-template-rows: repeat(7, 11px);
-      gap: 3px;
+      grid-template-rows: repeat(7, 16px);
+      gap: 4px;
     }
     .hm-cell {
-      width: 11px;
-      height: 11px;
-      border-radius: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
       background: #e2e8f0;
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
       opacity: 1;
       transition: transform 0.1s ease;
+    }
+    @media (max-width: 1100px) {
+      .heatmap-months { gap: 3px; font-size: 0.65rem; }
+      .heatmap-months span { width: 11px; }
+      .heatmap-wklabels { grid-template-rows: repeat(7, 11px); gap: 3px; font-size: 0.62rem; line-height: 11px; }
+      .heatmap-grid { grid-template-rows: repeat(7, 11px); gap: 3px; }
+      .hm-cell { width: 11px; height: 11px; border-radius: 2px; }
     }
     [data-theme="dark"] .hm-cell {
       background: var(--ring-track);
@@ -1476,6 +1513,426 @@
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
+    /* GitHub Languages 風格分段水平比例條 */
+    .gh-seg-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .gh-seg-bar {
+      display: flex;
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      background: var(--ring-track);
+      gap: 2px;
+    }
+    .gh-seg-slice {
+      height: 100%;
+      min-width: 2px;
+      transition: width 0.2s ease;
+    }
+    .gh-seg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 7px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .gh-seg-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    /* GitHub Contribution Activity 風格時間軸 + 佔比長條 */
+    .gh-timeline {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .gh-timeline-head {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .gh-timeline-list {
+      border-left: 2px solid var(--border);
+      padding-left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .gh-tl-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 240px) minmax(110px, 150px) minmax(0, 1fr);
+      align-items: center;
+      gap: 8px 16px;
+      font-size: 0.76rem;
+    }
+    .gh-tl-name {
+      color: var(--garmin-blue);
+      font-weight: 600;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: inherit;
+      font-size: 0.76rem;
+    }
+    .gh-tl-name:hover { text-decoration: underline; }
+    .gh-tl-meta {
+      color: var(--muted);
+      font-size: 0.72rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-tl-bar-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .gh-tl-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--garmin-check);
+    }
+    @media (max-width: 600px) {
+      .gh-tl-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .gh-tl-bar-track {
+        grid-column: 1 / -1;
+        height: 6px;
+      }
+    }
+    /* GitHub Repo 風格緊湊無格線清單列 */
+    .table-clean table { border-collapse: collapse; }
+    .table-clean th,
+    .table-clean td {
+      border-left: none !important;
+      border-right: none !important;
+      padding: 7px 10px;
+    }
+    .table-clean th {
+      background: var(--surface-alt);
+      font-size: 0.72rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-clean td {
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .table-clean tbody tr:last-child td { border-bottom: none; }
+    .table-clean tbody tr:hover td { background: var(--surface-alt); }
+    /* GitHub 風格年份直式快捷欄 */
+    .heatmap-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .heatmap-body .heatmap-scroll {
+      flex: 1;
+      min-width: 0;
+    }
+    .hm-year-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      width: 96px;
+      max-height: 180px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .hm-year-rail::-webkit-scrollbar { display: none; }
+    .hm-year-btn {
+      width: 100%;
+      padding: 7px 14px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .hm-year-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .hm-year-btn.active {
+      background: #0969da;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .hm-year-btn.active {
+      background: #1f6feb;
+      color: #ffffff;
+    }
+    @media (max-width: 760px) {
+      .heatmap-body {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .heatmap-body .heatmap-scroll { width: 100%; }
+      .hm-year-rail {
+        flex-direction: row;
+        width: 100%;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .hm-year-rail::-webkit-scrollbar { display: none; }
+      .hm-year-btn {
+        width: auto;
+        flex-shrink: 0;
+        padding: 4px 10px;
+      }
+    }
+    /* GitHub Repo 風格 32px 等高工具列 */
+    .toolbar-uniform select,
+    .toolbar-uniform input[type="text"],
+    .toolbar-uniform input[type="search"],
+    .toolbar-uniform .btn,
+    .toolbar-uniform .pill {
+      height: 32px;
+      padding-top: 0;
+      padding-bottom: 0;
+      font-size: 0.78rem;
+      border-radius: var(--radius);
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+    }
+    .toolbar-uniform .pill-group {
+      display: inline-flex;
+      align-items: center;
+    }
+    /* GitHub Insights Pulse 風格區間總覽盒 + 摘要 + Top 鞋款直條卡 */
+    .pulse-overview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pulse-head {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pulse-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pulse-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-bar-label strong { color: var(--text); }
+    .pulse-bar-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .pulse-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.2s ease;
+    }
+    .pulse-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .pulse-stat-cell {
+      padding: 12px 14px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .pulse-stat-cell:last-child { border-right: none; }
+    .pulse-stat-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-stat-lbl {
+      font-size: 0.70rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .pulse-bottom {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .pulse-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .pulse-card-title {
+      font-size: 0.80rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .pulse-summary-text {
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    .pulse-top-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      gap: 8px;
+      height: 92px;
+      padding-top: 8px;
+    }
+    .pulse-vbar-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 3px;
+    }
+    .pulse-vbar-val {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-vbar-fill {
+      width: 22px;
+      max-width: 100%;
+      border-radius: 3px 3px 0 0;
+      background: var(--garmin-check);
+      min-height: 4px;
+    }
+    .pulse-vbar-lbl {
+      font-size: 0.64rem;
+      color: var(--muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 700px) {
+      .pulse-bars { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .pulse-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pulse-stat-cell:nth-child(2) { border-right: none; }
+      .pulse-stat-cell:nth-child(1),
+      .pulse-stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .pulse-bottom { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    }
+    /* 首頁跨分頁傳送門連結列 */
+    .home-jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .jump-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--garmin-blue);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .jump-link-btn:hover { text-decoration: underline; }
+    /* GitHub Community Standards 風格健檢清單 */
+    .gh-checklist {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .gh-checklist-bar {
+      height: 6px;
+      background: var(--ring-track);
+      width: 100%;
+    }
+    .gh-checklist-bar-fill {
+      height: 100%;
+      background: var(--garmin-check);
+      transition: width 0.25s ease;
+    }
+    .gh-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.80rem;
+    }
+    .gh-check-row:first-of-type { border-top: none; }
+    .gh-check-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .gh-check-dot.ok { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green); }
+    .gh-check-dot.todo { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber); }
+    .gh-check-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .gh-check-info strong { color: var(--text); font-weight: 600; display: block; }
+    .gh-check-info span { color: var(--muted); font-size: 0.72rem; }
     .lineage-tree {
       display: flex;
       flex-direction: column;
@@ -1501,8 +1958,9 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px 10px;
-      padding: 8px 10px;
+      gap: 6px 14px;
+      max-width: 560px;
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1869,12 +2327,40 @@
     .cal-cell.cal-done { background: var(--surface); }
     .cal-day-row {
       width: 100%;
+      min-height: 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
       font-size: 0.78rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+    }
+    .cal-day-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .cal-holiday-inline {
+      font-size: 0.58rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #0d9488;
+      border-radius: 3px;
+      padding: 1px 4px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .cal-makeup-inline {
+      font-size: 0.56rem;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
     }
     .cal-dot {
       width: 6px;
@@ -1902,6 +2388,7 @@
     .cal-steps-empty { color: var(--muted); }
     .cal-shoe {
       width: 100%;
+      margin-top: auto;
       font-size: 0.66rem;
       font-weight: 600;
       color: var(--green-text);
@@ -1915,27 +2402,14 @@
     }
     .cal-weekday-off { color: var(--red); }
     .cal-cell.cal-off { background: var(--surface); }
-    .cal-cell.cal-off .cal-day-row > span:first-child { color: var(--red); }
+    .cal-cell.cal-off .cal-day-row .cal-day-left > span:first-child { color: var(--red); }
     .cal-cell.cal-done.cal-off { background: var(--surface); }
-    .cal-holiday-name {
-      width: 100%;
-      font-size: 0.60rem;
-      font-weight: 600;
-      color: #ffffff;
-      background: #0d9488;
-      border-radius: 4px;
-      padding: 1px 4px;
-      line-height: 1.25;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .cal-pending { font-size: 0.62rem; color: var(--muted); padding: 0 2px; }
+    .cal-pending { margin-top: auto; font-size: 0.62rem; color: var(--muted); padding: 0 2px; line-height: 1.4; }
+    .cal-pending-empty { margin-top: auto; height: 16px; }
     @media (max-width: 640px) {
       .cal-today-num { min-width: 19px; height: 19px; font-size: 0.68rem; }
       .cal-shoe { font-size: 0.58rem; padding: 1px 2px; }
-      .cal-holiday-name { font-size: 0.56rem; padding: 1px 3px; }
+      .cal-holiday-inline { font-size: 0.50rem; padding: 0 2px; }
     }
 
     /* Google Fit 風格「過去 7 天達成目標」迷你雙環列 */

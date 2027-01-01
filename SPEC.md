@@ -16,6 +16,8 @@
 
 ---
 
+- 2027-01-01：首頁保留精華快覽（恢復度／每日目標 30 天滑動環／`Pulse` 總覽盒與傳送門超連結／8 張關鍵分析指標／活動熱力圖與 `#heatmapYearRail`）；`#analysis` 納入「指標相關係數矩陣（Pearson r）」與「`HOME` 居家舒緩與恢復效果」卡片（比較居家日前後之身體電量、平均壓力與靜止心率變化，並內建「居家恢復（+）vs 連續出國／旅遊／超載疲勞（−）」雙向時間軸 `#homeBalanceChart`；`shoeStatsTable` 同步排除 `HOME`），並附 `<details>` 白話解讀；`#charts` 整合「上樓 vs 下樓雙向對比圖」（`Code frequency`）、來源分段比例條、穿鞋時間軸與 `Traffic` 雙欄排行表；`#settings` 新增 `Community standards` 資料完整度健檢清單。
+
 ## 2. 系統架構與資料流
 
 ```mermaid
@@ -75,7 +77,7 @@ sequenceDiagram
 | `src/drive_shoes_loader.py` | 備用工具 | 舊版 Google Drive 鞋款匯入工具 |
 | `daily_job.py` | 排程入口 | 每日抓昨日 Garmin 數據，遇 0 步自動嘗試 Android 備援 |
 | `web_server.py` | 表現層（API） | HTTP 伺服器（`WEB_GUI_HOST` 預設 `127.0.0.1`、`WEB_GUI_PORT` 預設 `8502`）；內建 `garmin_data/` 與 `android_data/` 記憶體簽章快取（採單次目錄 `stat().st_mtime_ns` 並快取 `garmin_meta`，免每次掃描 2,300+ 檔；寫入 API 透過 `_invalidate_data_caches()` 主動失效）與 HTTP `gzip` 壓縮回應；管理 `data/settings.json`；日誌採 `RotatingFileHandler` 寫入 `logs/daily_job.log`（大量補齊僅寫 `range=` 摘要） |
-| `web/index.html` | 表現層（UI） | Garmin 原廠風格 RWD 單頁儀表板（7 分頁、共用語意圖表色譜、統一 `--radius-sm / --radius / --radius-pill` 圓角變數、3 級提示排版系統（`.hint-text` 靜態說明／`.callout-info` 左藍條引導／`.callout-warn` 左橘條警示／`.manual-steps-box` 左強調邊框）與 `renderSourceBadge()` 來源標籤元件、深／亮色高對比模式且圖表採 Lazy render 切換無 lag、零 Emoji、`minmax(0, 1fr)` 手機版排版）；左上角顯示 `web/icon.svg`（智慧手錶置中跑鞋 Logo）＋`GARGO`（`GAR` 取 Garmin 藍、`GO` 取 Google 藍 `#4285F4`／紅 `#EA4335`）；首頁拆分為固定「今日聚焦」（恢復度／7 日目標環／前日摘要／7 日平均／GitHub 風格近一年滾動活動熱力圖，支援點擊格子檢視當日摘要並一鍵「前往編輯」跳轉至 `#log`）與聯動「區間統計總覽」（`日 / 週 / 月` 切換環狀指標、KPI 總覽與 8 張 4×2 關鍵分析指標，預設 `週（7 天）`，含鞋款輪換度與累積上/下樓）；全域統計區間預設 `7d`（近 7 天，避免一次繪製數千天圖表吃資源），且 `#charts` 與 `#analysis` 明確以徽章區分 `隨區間聯動`、`全期累積` 與 `固定週期對照`；全域 `.pill-group` 於手機版採單排橫滑不換行，`#trendGroupPills` 參考 Garmin 官網改為底線分頁列；今日聚焦標題列（`.focus-head-controls`）於手機版改為上下堆疊並維持 `日 / 週 / 月` 單排等寬，每日目標環（`.goal-week-rings`）改為支援**左右滑動的近 30 天橫向捲動列**（手機版可視區固定顯示 7 顆、桌機可橫滑／觸控板瀏覽，附 `MM/DD` 短日期且點選日期不再跳動視窗），並支援 `manual_google_fit.csv` 備援回填（藍 Garmin／綠 手動／橘 Android），區間 KPI 卡（`#kpiSection`）於手機版採緊湊 2×2 排版；月曆參考 Google 日曆風格（今日圓形藍底、假日青綠膠囊、鞋款圓角膠囊標籤與 3 色來源圓點），手機版改用單字星期、`k` 千步縮寫、小水滴雨天圖示與放寬卡片寬度（`.cal-card`）；待選鞋日期清單內建範圍篩選器（`近 30 天 / 近 90 天 / 全部`，預設 `近 30 天`）；鞋款累積里程採 6 階段生命週期色階（庫存虛線靛紫／磨合 0-10% 藍／成熟 10-65% 綠／衰敗 65-85% 橘黃／警戒過期 ≥85% 紅／淘汰淡灰）並附色票圖例；分類篩選 `#shoeFilterPills` 於手機版參考 Garmin 官網風格改為「圖示上／文字下＋藍底線」滿版橫滑列；鞋墊總覽（`.insoles-table-wrap`）於手機版自動轉為卡片式排版避免欄位裁切；表單 `.form-grid` 於窄螢幕改為單欄避免下拉截斷；裝備分析頂部 4 張洞察卡顯示 Top 3 排行，並新增「上下樓與鞋款負荷分析」（`stairsByShoeChart` + 含鞋底特性／每萬步爬升表格）；`.stairs-table-wrap` 與 `.shoe-stats-wrap` 於手機版自動轉為雙欄卡片式排版避免欄位裁切；支援過去日期手動補登／修改 Google Fit 5 欄位（`.manual-steps-grid` 桌機 5 欄／手機 3 欄緊湊排版，並明確標示來源為 `手動補登`、`Takeout 匯入` 或 `尚未建檔`）；雙來源比較表（`.sc-table-wrap`）手機版緊湊不裁切，僅於兩邊皆 `> 0` 時計算差值，並統一來源標籤（`Garmin` / `手動補登` / `Google Fit` / `待補`）；歷史紀錄表（`.history-table-wrap`）同步使用 `renderSourceBadge()`，於手機版自動轉為卡片式排版並將篩選列整齊排成 3 列，內建日期範圍（預設 `30d`）、來源與鞋款篩選器，超載篩選按鈕文字隨 `daily_overload_steps` 動態更新；頁尾採 Garmin 風格深黑導覽列（`.site-footer`） |
+| `web/index.html` | 表現層（UI） | Garmin 原廠風格 RWD 單頁儀表板（7 分頁、共用語意圖表色譜、統一 `--radius-sm / --radius / --radius-pill` 圓角變數、3 級提示排版系統（`.hint-text` 靜態說明／`.callout-info` 左藍條引導／`.callout-warn` 左橘條警示／`.manual-steps-box` 左強調邊框）與 `renderSourceBadge()` 來源標籤元件、深／亮色高對比模式且圖表採 Lazy render 切換無 lag、零 Emoji、`minmax(0, 1fr)` 手機版排版）；左上角顯示 `web/icon.svg`（智慧手錶置中跑鞋 Logo）＋`GARGO`（`GAR` 取 Garmin 藍、`GO` 取 Google 藍 `#4285F4`／紅 `#EA4335`）；首頁拆分為固定「今日聚焦」（恢復度／7 日目標環／前日摘要／7 日平均／GitHub 風格近一年滾動活動熱力圖（右側直式年份快捷欄 `#heatmapYearRail`，手機自動改橫排滑動），支援點擊格子檢視當日摘要並一鍵「前往編輯」跳轉至 `#log`，下方附 `Languages` 風格資料來源**分段水平比例條**（`#heatmapSourceBar`）與 `Contribution activity` 風格**穿鞋時間軸＋佔比長條**（`#heatmapActivityTimeline`，點擊鞋名可直接編輯））與動態「區間統計總覽」（`日 / 週 / 月` 切換，頂部整合 GitHub `Insights Pulse` 風格 `#focusPulseWrap` 一體成型總覽盒＋雙進度條＋4 等分數字格＋一句話區間摘要與 Top 5 穿鞋直條卡，下方接環狀指標、KPI 總覽與 8 張 4×2 關鍵分析指標，預設 `週（7 天）`）；全域統計區間預設 `7d`（近 7 天，避免一次繪製數千天圖表吃資源），且 `#charts` 與 `#analysis` 明確以徽章區分 `隨區間聯動`、`全期累積` 與 `固定週期對照`；全域 `.pill-group` 於手機版採單排橫滑不換行，`#trendGroupPills` 參考 Garmin 官網改為底線分頁列；今日聚焦標題列（`.focus-head-controls`）於手機版改為上下堆疊並維持 `日 / 週 / 月` 單排等寬，每日目標環（`.goal-week-rings`）改為支援**左右滑動的近 30 天橫向捲動列**（手機版可視區固定顯示 7 顆、桌機可橫滑／觸控板瀏覽，附 `MM/DD` 短日期且點選日期不再跳動視窗），並支援 `manual_google_fit.csv` 備援回填（藍 Garmin／綠 手動／橘 Android），區間 KPI 卡（`#kpiSection`）於手機版採緊湊 2×2 排版；月曆參考 Google 日曆風格（今日圓形藍底、假日青綠膠囊、鞋款圓角膠囊標籤與 3 色來源圓點），手機版改用單字星期、`k` 千步縮寫、小水滴雨天圖示與放寬卡片寬度（`.cal-card`）；待選鞋日期清單內建範圍篩選器（`近 30 天 / 近 90 天 / 全部`，預設 `近 30 天`）；鞋款累積里程採細分生命週期色階（庫存虛線靛紫／磨合 0-10% 藍／黃金 10-40% 翠綠／穩定 40-65% 青綠／衰敗 65-85% 橘黃／警戒過期 ≥85% 紅／淘汰淡灰）並附色票圖例；分類篩選 `#shoeFilterPills` 於手機版參考 Garmin 官網風格改為「圖示上／文字下＋藍底線」滿版橫滑列；鞋墊總覽（`.insoles-table-wrap`）於手機版自動轉為卡片式排版避免欄位裁切；表單 `.form-grid` 於窄螢幕改為單欄避免下拉截斷；裝備分析頂部 4 張洞察卡顯示 Top 3 排行，並新增「上下樓與鞋款負荷分析」（`stairsByShoeChart` + 含鞋底特性／每萬步爬升表格）；`.stairs-table-wrap` 與 `.shoe-stats-wrap` 於手機版自動轉為雙欄卡片式排版避免欄位裁切；支援過去日期手動補登／修改 Google Fit 5 欄位（`.manual-steps-grid` 桌機 5 欄／手機 3 欄緊湊排版，並明確標示來源為 `手動補登`、`Takeout 匯入` 或 `尚未建檔`）；雙來源比較表（`.sc-table-wrap`）手機版緊湊不裁切，僅於兩邊皆 `> 0` 時計算差值，並統一來源標籤（`Garmin` / `手動補登` / `Google Fit` / `待補`）；歷史紀錄表（`.history-table-wrap`）同步使用 `renderSourceBadge()`，於手機版自動轉為卡片式排版並將篩選列整齊排成 3 列，內建日期範圍（預設 `30d`）、來源與鞋款篩選器，超載篩選按鈕文字隨 `daily_overload_steps` 動態更新；頁尾採 Garmin 風格深黑導覽列（`.site-footer`） |
 | `web/css/styles.css` | 表現層（樣式） | 由 `web/index.html` 抽離之獨立樣式表（1,946 行，含深／亮色變數、RWD、雙欄篩選抽屜、價格階梯圖、Garmin 頁尾與手機版卡片式表格，由 `web_server.py` 支援 `gzip` 輸出） |
 | `web/icon.svg` / `web/manifest.json` | PWA 資源 | 智慧手錶（彩虹 7 色漸層錶環）置中天藍跑鞋向量圖示與 Web App Manifest（名稱 `GarGo · Gear Analytics`、`standalone`） |
 | `Dockerfile` / `docker-compose.yml` | 部署層 | Synology NAS Container Manager 輕量映像（採用不含 `streamlit` 的 `requirements-web.txt`），掛載 `data/`、`logs/`、`.env:ro`、`garmin_tokens/` 與 `./web:/app/web:ro` |
@@ -90,10 +92,12 @@ sequenceDiagram
 
 ## 5. 資料模型規格
 
-### 5.1 `data/shoes_master.csv`（15 欄位）
-- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost, replaces_shoe_id`
+### 5.1 `data/shoes_master.csv`（16 欄位）
+- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost, replaces_shoe_id, retired_date`
 - `shoe_id` 採 **4 碼**內部主鍵（`A010`、`B010`…，`HOME` 維持不變）；介面優先顯示 `brand model variant`。
-- `replaces_shoe_id`：選填，記錄此雙接替之前代 `shoe_id`；鞋款卡片自動顯示 `前代 / 後繼` 標籤，且「鞋款總覽」支援雙欄多條件篩選抽屜（`hasSoleTrait()` 自動忽略 `無/非/沒` 否定詞如 `無緩震與足弓支撐`）、底部同時提供樹狀「世代接替族譜」、`BASIC → HIGH`「價格定位階梯圖」、ASICS 風格「鞋底特性 → `└` 子系列」分類樹，以及自動偵測之「同品牌系列家族」（可透過 `#lineageSortSelect` 切換 `狀態 / 日期 / 步數 / 價格 / 編號` 排序，點擊節點可直接編輯）；支援 `列表 / 格狀` 切換（預設 `列表`；有補本機鞋照時可切 `格狀` 雙欄瀏覽）與選填本機鞋照 `data/shoes_images/<shoe_id>.png|jpg|webp`（已列入 `.gitignore`）。
+- `retired_date`：選填，退役／報廢日期；「每日選鞋」下拉會直接隱藏 `date < start_date` 或 `date > retired_date` 之鞋款（保留 `HOME` 與該日既有紀錄），且 `/api/log` 後端同步卡控回傳 HTTP `400`。
+- 陳化健康度折算：現役鞋款健康度（`remainPct`）以里程為主，並對持有超過 2 年之鞋款加入低權重陳化扣減：`agePenalty = min(20, (ageYears - 2) / 8 × 20)`（滿 3 年 `−2.5%`、滿 5 年 `−7.5%`、滿 10 年封頂 `−20%`），同步反映於電池格水位與生命週期色階。
+- `replaces_shoe_id`：選填，記錄此雙接替之前代 `shoe_id`；鞋款卡片自動顯示 `前代 / 後繼` 標籤與**陳化風險徽章**（非退役且距 `start_date` 滿 `3–4.9` 年標橘、`≥ 5` 年標紅，提醒檢查中底硬化／脫膠），且「鞋款總覽」支援雙欄多條件篩選抽屜（`hasSoleTrait()` 自動忽略 `無/非/沒` 否定詞如 `無緩震與足弓支撐`）、底部同時提供樹狀「世代接替族譜」、`BASIC → HIGH`「價格定位階梯圖」、ASICS 風格「鞋底特性 → `└` 子系列」分類樹，以及自動偵測之「同品牌系列家族」（可透過 `#lineageSortSelect` 切換 `狀態 / 日期 / 步數 / 價格 / 編號` 排序，點擊節點可直接編輯）；支援 `列表 / 格狀` 切換（預設 `列表`；有補本機鞋照時可切 `格狀` 雙欄瀏覽）與選填本機鞋照 `data/shoes_images/<shoe_id>.png|jpg|webp`（已列入 `.gitignore`）。
 - `variant`：分支／版本（如 `ATC`、`PLATINUM`、`Gore-tex`、`Sportswear`、`奧運限定版`）。
 - `cost`：購入價格（NT$，遺忘舊鞋填 `0` 不參與平均與每萬步成本計算）。
 - `slot`：統一為 **`主分類 / 輔助說明`**；主分類精簡為 5 大類（`運動跑鞋 / 越野跑鞋 / 休閒板鞋 / 重機車靴 / 休閒皮靴`），退役原因為 `光榮除役 / 久穿不合捐出 / 試穿退貨`；輔助特性（`支撐 / 緩震 / 彈力 / 越野 / 防碾`、`真皮/皮革 / 麂皮 / 假皮`、`關節保護 / 打檔片`）與 `/` 後備註並存，不增開稀疏欄位。
@@ -104,7 +108,7 @@ sequenceDiagram
 
 ### 5.3 `data/daily_log.csv`（16 欄位）
 - `date, shoe_id, insole_id, steps, distance_km, floors_ascended, floors_descended, activities_count, garmin_gear, is_overload, decision_rule, morning_rain_prob, confirmed, source, device_name, notes`
-- 同日更新時先扣回舊紀錄步數（實體鞋與非 `I00` 鞋墊）再重新累加；`notes` 支援情境與體感快選標籤（`輕鬆 / 剛好 / 痠痛 / 出國 / 國內旅遊 / 展覽久站 / 重機騎乘 / 跑步比賽 / 商務出差`）。
+- 同日更新時先扣回舊紀錄步數（實體鞋與非 `I00` 鞋墊）再重新累加；`notes` 支援情境與體感快選標籤（`輕鬆 / 剛好 / 痠痛 / 出國 / 國內旅遊 / 出差 / 展覽 / 重機騎乘 / 跑步比賽`；分析頁相容舊紀錄之 `商務出差`／`展覽久站` 自動歸入 `出差 / 展覽`）。
 
 ### 5.4 `data/settings.json`（非機密個人化參數）
 - 設定頁依語意分為三組排版：`警戒與超載`（2 欄）、`恢復度計算（前日負荷 × 睡眠）`（桌機 4 欄／平板 2×2／手機 1 欄）、`裝置顯示名稱`（獨立一列）；「系統執行日誌」（`.sys-log-table-wrap`）於手機版轉為雙列卡片式顯示，卡片副標（`.card-header .section-meta`）固定為 `block` 避免行內 `<code>` 垂直斷欄；頁面底部提供 GitHub 風格 **Danger Zone**（強制覆寫重抓近 7 天 Garmin、重設 `settings.json` 為預設值、清除瀏覽器 `garmin_shoe_*` 介面偏好，皆附二次確認）。

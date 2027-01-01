@@ -104,7 +104,6 @@
             <div class="section-meta" id="heatmapSummaryMeta" style="margin-top:2px;">點擊格子檢視摘要與前往編輯</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <select id="heatmapYearSelect" style="padding:4px 8px; font-size:0.78rem;"></select>
             <div class="pill-group" id="heatmapMetricPills">
               <button type="button" class="pill active" data-hm="steps">步數</button>
               <button type="button" class="pill" data-hm="sleep">睡眠</button>
@@ -112,8 +111,11 @@
             </div>
           </div>
         </div>
-        <div class="heatmap-scroll">
-          <div id="activityHeatmapWrap"></div>
+        <div class="heatmap-body">
+          <div class="heatmap-scroll">
+            <div id="activityHeatmapWrap"></div>
+          </div>
+          <div class="hm-year-rail" id="heatmapYearRail" aria-label="切換熱力圖年份"></div>
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px;">
           <span id="heatmapHint" class="hint-text">步數</span>
@@ -124,7 +126,7 @@
     </section>
 
     <!-- 2. 區間統計總覽（以下區塊皆隨 日 / 週 / 月 切換聯動更新） -->
-    <section data-tab="today" style="display:flex; flex-direction:column; gap:20px;">
+    <section data-tab="today" style="display:flex; flex-direction:column; gap:14px;">
       <div class="section-head" style="margin-bottom:0;">
         <h2 class="section-title">區間統計總覽</h2>
         <div class="focus-head-controls">
@@ -136,9 +138,9 @@
           </div>
         </div>
       </div>
+      <div id="focusPulseWrap"></div>
       <div class="grid-4" id="garminMyDaySection"></div>
-      <div class="grid-4" id="kpiSection"></div>
-      <div class="section-head" style="margin-top:8px;">
+      <div class="section-head" style="margin-top:4px;">
         <h2 class="section-title">關鍵分析指標</h2>
         <span class="section-meta">隨 日 / 週 / 月 切換</span>
       </div>
@@ -217,15 +219,24 @@
         </div>
 
         <div class="form-grid">
-          <div class="form-group">
+          <div class="form-group full">
             <label for="inputShoe">當天穿著鞋款</label>
             <select id="inputShoe"></select>
           </div>
+          <div class="form-group full hint-text" id="selectedShoeHint" style="margin-top:-4px;">-</div>
           <div class="form-group">
             <label for="inputInsole">搭配鞋墊</label>
             <select id="inputInsole"></select>
           </div>
-          <div class="form-group full hint-text" id="selectedShoeHint" style="margin-top:-4px;">-</div>
+          <div class="form-group">
+            <label for="inputWeather">當日天氣（降雨機率）</label>
+            <select id="inputWeather">
+              <option value="auto">自動查詢（Open-Meteo）</option>
+              <option value="0">晴天 / 無雨 (0%)</option>
+              <option value="50">陰天 / 偶陣雨 (50%)</option>
+              <option value="100">下雨 (100%)</option>
+            </select>
+          </div>
           <div class="form-group">
             <label for="inputWeatherScope">地區範圍</label>
             <select id="inputWeatherScope">
@@ -241,28 +252,18 @@
             <label for="inputWeatherLocation">天氣地點</label>
             <select id="inputWeatherLocation"></select>
           </div>
-          <div class="form-group">
-            <label for="inputWeather">當日天氣（降雨機率）</label>
-            <select id="inputWeather">
-              <option value="auto">自動查詢（Open-Meteo）</option>
-              <option value="0">晴天 / 無雨 (0%)</option>
-              <option value="50">陰天 / 偶陣雨 (50%)</option>
-              <option value="100">下雨 (100%)</option>
-            </select>
-          </div>
           <div class="form-group full">
             <label for="inputNotes">備註（選填）</label>
-            <input type="text" id="inputNotes" placeholder="例如：出國、展覽久站、重機騎乘 / 足感紀錄" />
+            <input type="text" id="inputNotes" placeholder="例如：出國、出差 / 展覽、重機騎乘 / 足感紀錄" />
             <div id="noteQuickPills" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
               <button type="button" class="pill" data-note="輕鬆">體感：輕鬆</button>
               <button type="button" class="pill" data-note="剛好">體感：剛好</button>
               <button type="button" class="pill" data-note="痠痛">體感：痠痛</button>
               <button type="button" class="pill" data-note="出國">出國</button>
               <button type="button" class="pill" data-note="國內旅遊">國內旅遊</button>
-              <button type="button" class="pill" data-note="展覽久站">展覽久站</button>
+              <button type="button" class="pill" data-note="出差 / 展覽">出差 / 展覽</button>
               <button type="button" class="pill" data-note="重機騎乘">重機騎乘</button>
               <button type="button" class="pill" data-note="跑步比賽">跑步比賽</button>
-              <button type="button" class="pill" data-note="商務出差">商務出差</button>
             </div>
           </div>
         </div>
@@ -284,7 +285,7 @@
             <span class="badge badge-slate" id="pendingCountBadge">0 天待選</span>
           </div>
         </div>
-        <div class="table-wrap" style="max-height:620px;">
+        <div class="table-wrap table-clean" style="max-height:620px;">
           <table>
             <thead>
               <tr>
@@ -348,6 +349,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">個人歷史步數分布</h2>
+          <span class="badge badge-slate">全期累積</span>
           <span class="section-meta" id="insightsPercentileBadge">-</span>
         </div>
         <div class="chart-wrap" style="height:220px;"><canvas id="insightsDistChart"></canvas></div>
@@ -414,25 +416,41 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">每日活動消耗 (kcal) vs 爬樓層 vs 熱血時間</h2>
+            <span class="badge badge-sky">隨區間</span>
           </div>
           <div class="chart-wrap" style="height:260px;"><canvas id="efficiencyCrossChart"></canvas></div>
         </div>
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title">指標相關係數矩陣（Pearson r）</h2>
-            <span class="section-meta">樣本 ≥ 3 天計算</span>
+            <div>
+              <h2 class="card-title">上樓 vs 下樓雙向對比</h2>
+              <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky">隨區間聯動</span> 上正（爬升）／下負（下降），一眼看出坡度負荷傾向</div>
+            </div>
           </div>
-          <div class="table-wrap" style="max-height:260px;">
+          <div class="chart-wrap" style="height:260px;"><canvas id="floorsBidirectionalChart"></canvas></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">資料來源比例與熱門鞋款排行</h2>
+            <div class="section-meta" style="margin-top:2px;">同步對照熱力圖所選區間之來源覆蓋率與穿鞋次數</div>
+          </div>
+        </div>
+        <div id="heatmapSourceBar" class="gh-seg-wrap hidden" style="margin-top:0; padding-top:0; border-top:none;"></div>
+        <div id="heatmapActivityTimeline" class="gh-timeline hidden"></div>
+        <div class="section-meta" style="margin:14px 0 6px;"><span class="badge badge-sky">隨區間</span> 下表依上方統計區間計算（與上方熱力圖近一年區間不同）</div>
+        <div class="grid-2">
+          <div class="table-wrap table-clean">
             <table>
-              <thead>
-                <tr>
-                  <th>交叉指標</th>
-                  <th style="text-align:right;">n</th>
-                  <th style="text-align:right;">r 值</th>
-                  <th>解讀</th>
-                </tr>
-              </thead>
-              <tbody id="garminCrossMatrixBody"></tbody>
+              <thead><tr><th>資料來源</th><th style="text-align:right;">天數</th><th style="text-align:right;">總步數</th></tr></thead>
+              <tbody id="trafficSourceBody"></tbody>
+            </table>
+          </div>
+          <div class="table-wrap table-clean">
+            <table>
+              <thead><tr><th>熱門鞋款</th><th style="text-align:right;">天數</th><th style="text-align:right;">總步數</th></tr></thead>
+              <tbody id="trafficShoesBody"></tbody>
             </table>
           </div>
         </div>
@@ -460,14 +478,14 @@
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">累積步數與總壽命上限（Top 10）</h2>
-            <span class="badge badge-slate">全期累積</span>
+            <span class="badge badge-sky">隨區間篩選</span>
           </div>
           <div class="chart-wrap"><canvas id="shoesLimitChart"></canvas></div>
         </div>
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">各品牌步數佔比</h2>
-            <span class="badge badge-slate">全期累積</span>
+            <span class="badge badge-sky">隨區間</span>
           </div>
           <div class="chart-wrap"><canvas id="brandShareChart"></canvas></div>
         </div>
@@ -522,6 +540,14 @@
             <span class="section-meta" id="ownershipCostMeta">-</span>
           </div>
         </div>
+        <details style="margin-bottom:12px;">
+          <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看判讀說明</summary>
+          <div class="callout-info" style="margin-top:6px;">
+            <strong>持有成本（日/週/月/季/年均）</strong>：<strong>越低越好</strong>，代表持有期間每日／每月攤提金額，穿得越久越划算。<br/>
+            <strong>每萬步成本（NT$/萬步）</strong>：<strong>越低越好</strong>，最真實的回本指標；買較貴的鞋只要願意常穿，每萬步成本就會快速下降。<br/>
+            <strong>剩餘帳面價值</strong>越高代表鞋越新；<strong>已消耗折舊</strong>越高代表確實穿回本（需留意「買很久但 0 步」的閒置資產）。
+          </div>
+        </details>
         <div class="grid-4" id="ownershipCostKpis" style="margin-bottom:16px;"></div>
         <div class="chart-wrap" style="height:260px; margin-bottom:16px;"><canvas id="ownershipCostChart"></canvas></div>
         <div class="table-wrap" style="max-height:none;">
@@ -555,6 +581,12 @@
               <div class="section-meta" style="margin-top:2px;"><span class="badge badge-slate" style="margin-right:4px;">全期累積</span>依壽命比例推估，僅含已填價且有上限鞋款</div>
             </div>
           </div>
+          <details style="margin-bottom:8px;">
+            <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看說明</summary>
+            <div class="callout-info" style="margin-top:6px;">
+              <strong>已消耗折舊</strong> = 購入價 × (累積步數 ÷ 總壽命上限)；剩餘部分即為<strong>剩餘帳面價值</strong>。未填價格（`cost = 0`）或無上限鞋款不列入計算。
+            </div>
+          </details>
           <div class="chart-wrap" style="height:310px;"><canvas id="costDepreciationChart"></canvas></div>
         </div>
         <div class="card">
@@ -564,22 +596,34 @@
               <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky" style="margin-right:4px;">隨區間</span>含體感標籤統計（輕鬆 / 剛好 / 痠痛）</div>
             </div>
           </div>
+          <details style="margin-bottom:8px;">
+            <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看說明</summary>
+            <div class="callout-info" style="margin-top:6px;">
+              比較各雙鞋「<strong>平均單日實走步數 ÷ 自覺單日上限</strong>」：接近 <strong>100%</strong> 代表常常頂到上限，若同時常出現「痠痛」標籤，建議調降上限或搭配支撐鞋墊。
+            </div>
+          </details>
           <div class="chart-wrap" style="height:260px;"><canvas id="comfortChart"></canvas></div>
         </div>
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">品牌忠誠度（持有結構與踩雷對照）</h2>
-              <div class="section-meta" style="margin-top:2px;">現役 / 庫存 / 光榮除役 / 捐出或退貨</div>
+              <div class="section-meta" style="margin-top:2px;"><span class="badge badge-slate" style="margin-right:4px;">全期累積</span>現役 / 庫存 / 光榮除役 / 捐出或退貨</div>
             </div>
           </div>
+          <details style="margin-bottom:8px;">
+            <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看說明</summary>
+            <div class="callout-info" style="margin-top:6px;">
+              依 <code>slot</code> 備註自動區分「光榮除役」與「捐出／退貨」：若某品牌「捐出／退貨」佔比偏高，代表楦頭或腳型可能較不合適。
+            </div>
+          </details>
           <div class="chart-wrap" style="height:260px;"><canvas id="brandLoyaltyChart"></canvas></div>
         </div>
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">場景適合度（天氣 / 平假日 / 情境標籤）</h2>
-              <div class="section-meta" style="margin-top:2px;">各場景平均日步數與代表鞋款</div>
+              <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky" style="margin-right:4px;">隨區間</span>各場景平均日步數與代表鞋款</div>
             </div>
           </div>
           <div class="chart-wrap" style="height:260px;"><canvas id="scenarioChart"></canvas></div>
@@ -600,11 +644,52 @@
         </table>
       </div>
 
+      <div class="card" style="margin-top:20px;" id="homeRecoveryCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">HOME 居家舒緩與恢復效果</h2>
+            <div class="section-meta" style="margin-top:2px;"><span class="badge badge-slate" style="margin-right:4px;">全期累積</span>比較居家日「前一天」vs「當天／隔天」之 Garmin 生理恢復變化（不計入鞋款統計）</div>
+          </div>
+          <span class="badge badge-slate" id="homeRecoveryBadge">-</span>
+        </div>
+        <div class="grid-4" id="homeRecoveryKpis"></div>
+        <div class="section-meta" style="margin:14px 0 6px;"><span class="badge badge-sky">隨區間</span> 居家恢復（正／綠）vs 連續出國／旅遊／超載疲勞（負／紅）雙向時間軸</div>
+        <div class="chart-wrap" style="height:220px;"><canvas id="homeBalanceChart"></canvas></div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-header">
+          <h2 class="card-title">指標相關係數矩陣（Pearson r）</h2>
+          <span class="section-meta"><span class="badge badge-sky">隨區間</span> 樣本 ≥ 3 天計算</span>
+        </div>
+        <details style="margin-bottom:10px;">
+          <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看解讀說明</summary>
+          <div class="callout-info" style="margin-top:6px;">
+            <strong>r 值（-1.00 ~ +1.00）</strong>衡量兩個指標是否同步變化：正值代表一起上升、負值代表一升一降、接近 0 代表關聯較弱。<br/>
+            門檻：<strong>|r| ≥ 0.60</strong> 明顯相關 · <strong>0.35 ~ 0.59</strong> 中度相關 · <strong>&lt; 0.35</strong> 較弱。<br/>
+            <strong>n</strong> 為兩者同時有紀錄的有效天數；建議切至 <strong>近 30 / 90 天</strong> 觀察較穩定（相關不代表因果）。
+          </div>
+        </details>
+        <div class="table-wrap table-clean" style="max-height:none;">
+          <table style="table-layout:fixed; width:100%;">
+            <thead>
+              <tr>
+                <th style="width:42%;">交叉指標</th>
+                <th style="width:14%; text-align:right;">n</th>
+                <th style="width:16%; text-align:right;">r 值</th>
+                <th style="width:28%; padding-left:20px;">解讀</th>
+              </tr>
+            </thead>
+            <tbody id="garminCrossMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card" style="margin-top:20px;">
         <div class="card-header">
           <div>
             <h2 class="card-title">上下樓與鞋款負荷分析</h2>
-            <div class="section-meta" style="margin-top:2px;">僅計 Garmin 氣壓樓層（不含 HOME）</div>
+            <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky" style="margin-right:4px;">隨區間</span>僅計 Garmin 氣壓樓層（不含 HOME）</div>
           </div>
           <span class="badge badge-sky" id="stairsByShoeBadge">-</span>
         </div>
@@ -658,9 +743,9 @@
     <section id="sec-shoes" data-tab="shoes" class="hidden">
       <div class="section-head" style="margin-bottom:20px;">
         <h2 class="section-title">鞋款累積里程</h2>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="toolbar-uniform" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span class="section-meta" id="shoeCountSummary">0 雙</span>
-          <select id="shoeSortSelect" style="padding:5px 10px; font-size:0.78rem;">
+          <select id="shoeSortSelect" style="padding:0 10px;">
             <option value="id">排序：編號</option>
             <option value="steps_desc">排序：累積步數（高→低）</option>
             <option value="pct_desc">排序：壽命使用率（高→低）</option>
@@ -676,9 +761,10 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:0.74rem; color:var(--muted); margin:-10px 0 16px;">
         <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; border:1px dashed var(--stock); background:var(--stock-bg);"></span>庫存</span>
-        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--garmin-blue);"></span>磨合期 0-10%</span>
-        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--garmin-check);"></span>成熟期 10-65%</span>
-        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--amber);"></span>衰敗期 65-85%</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--garmin-blue);"></span>磨合 0–10%</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--garmin-check);"></span>黃金 10–40%</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--green);"></span>穩定 40–65%</span>
+        <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--amber);"></span>衰敗 65–85%</span>
         <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--red);"></span>警戒 / 過期 ≥85%</span>
         <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--muted); opacity:0.45;"></span>淘汰</span>
       </div>
@@ -744,7 +830,7 @@
           <h2 class="section-title">每日用鞋紀錄明細</h2>
           <div class="section-meta" id="logTableSummary" style="margin-top:2px;">-</div>
         </div>
-        <div class="history-filters">
+        <div class="history-filters toolbar-uniform">
           <div class="pill-group" id="logRangePills">
             <button type="button" class="pill" data-log-range="7d">近 7 天</button>
             <button type="button" class="pill active" data-log-range="30d">近 30 天</button>
@@ -828,6 +914,16 @@
           </div>
           <button class="btn btn-primary btn-sm" id="saveUserSettingsBtn" type="button">儲存參數設定</button>
         </div>
+        <details style="margin-bottom:12px;">
+          <summary class="hint-text" style="cursor:pointer; user-select:none; color:var(--garmin-blue); font-weight:600;">點開查看各參數說明</summary>
+          <div class="callout-info" style="margin-top:6px;">
+            <strong>單日超載門檻</strong>：當日步數超過此值即標記為「超載」，連動首頁 Pulse、歷史紀錄超載篩選與熱力圖最高色階。<br/>
+            <strong>鞋款壽命警戒（%）</strong>：累積使用率超過此比例的現役鞋，列入首頁「接近上限」統計提醒。<br/>
+            <strong>前日負荷（微疲勞 / 高負荷）</strong>：依前一天步數套用恢復度係數（未達微疲勞 <code>×1.0</code>、介於兩者 <code>×0.8</code>、高於高負荷 <code>×0.5</code>）。<br/>
+            <strong>睡眠門檻（充足 / 偏短）</strong>：依 Garmin 睡眠時數調整建議步數上限（達充足 <code>×1.0</code>、介於兩者 <code>×0.85</code>、低於偏短 <code>×0.7</code>）。<br/>
+            <strong>Android 裝置名稱</strong>：顯示於 Google Fit 備援與手動補登紀錄的裝置欄（例如 <code>Pixel 10 Pro</code>）。
+          </div>
+        </details>
         <div class="settings-group">
           <div class="settings-group-title">警戒與超載</div>
           <div class="settings-grid-2">
@@ -920,6 +1016,16 @@
           <label for="batchAndroidInput">每行一筆：<code>日期, 步數, 距離km(選填), 卡路里(選填), 活動分(選填), 心肺分(選填)</code></label>
           <textarea id="batchAndroidInput" rows="4" placeholder="2026-12-20, 3053, 2.29, 2156, 56, 0&#10;2026-12-21, 1830" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--text); font-family:ui-monospace, monospace; font-size:0.8rem; resize:vertical;"></textarea>
         </div>
+      </div>
+
+      <div class="card" id="dataChecklistCard">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">資料完整度健檢清單</h2>
+            <div class="section-meta" id="dataChecklistMeta" style="margin-top:2px;">檢查同步狀態與主檔關鍵欄位是否齊全</div>
+          </div>
+        </div>
+        <div class="gh-checklist" id="dataChecklistBody"></div>
       </div>
 
       <div class="danger-zone-head">
@@ -1099,6 +1205,10 @@
         <div class="form-group">
           <label for="mShoeStartDate">購入 / 啟用日期</label>
           <input type="date" id="mShoeStartDate" />
+        </div>
+        <div class="form-group">
+          <label for="mShoeRetiredDate">退役 / 報廢日期（選填）</label>
+          <input type="date" id="mShoeRetiredDate" />
         </div>
         <div class="form-group full">
           <label for="mShoeReplaces">接替前代鞋款（選填，用於追蹤前後代系譜）</label>
@@ -1314,7 +1424,10 @@
         }
         const readinessPct = Math.round(restFactor * sleepFactor * 100);
         const badgeCls = readinessPct >= 85 ? "badge-sky" : (readinessPct >= 65 ? "badge-amber" : "badge-red");
-        const advice = readinessPct >= 85 ? "狀態佳 · 可穿主力長走鞋" : (readinessPct >= 65 ? "中度疲勞 · 留意腳感與上限" : "建議輕鬆走 · 優先選高緩震或休息");
+        const homeRestHint = (prevSteps > OVERLOAD_STEPS || readinessPct < 65)
+          ? " · 建議居家舒緩 1 天"
+          : (readinessPct < 80 ? " · 可斟酌居家放鬆 0.5–1 天" : "");
+        const advice = (readinessPct >= 85 ? "狀態佳 · 可穿主力長走鞋" : (readinessPct >= 65 ? "中度疲勞 · 留意腳感與上限" : "建議輕鬆走 · 優先選高緩震或休息")) + homeRestHint;
         const sleepDetail = (sleepH !== null && sleepH > 0) || (sleepS !== null && sleepS > 0)
           ? `${sleepLabel}${sleepH ? ` ${sleepH}h` : ""}${sleepS ? ` / ${sleepS}分` : ""}`
           : sleepLabel;
@@ -1595,28 +1708,169 @@
       const overloadDays = logs.filter(l => Number(l.steps) > OVERLOAD_STEPS).length;
       const nearLimitShoes = state.shoes.filter(s => s.status === "active" && (s.total_steps / Math.max(1, s.max_steps_limit)) >= WARN_PCT / 100).length;
 
-      document.getElementById("kpiSection").innerHTML = `
-        <div class="card">
-          <div class="kpi-label">區間總步數（${logs.length} 天）</div>
-          <div class="kpi-value kpi-value-blue">${totalSteps.toLocaleString()}</div>
-          <div class="kpi-sub">日均 ${avgSteps.toLocaleString()} 步</div>
+      const kpiSectionEl = document.getElementById("kpiSection");
+      if (kpiSectionEl) {
+        kpiSectionEl.innerHTML = `
+          <div class="card">
+            <div class="kpi-label">區間總步數（${logs.length} 天）</div>
+            <div class="kpi-value kpi-value-blue">${totalSteps.toLocaleString()}</div>
+            <div class="kpi-sub">日均 ${avgSteps.toLocaleString()} 步</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">累積距離 / 上樓</div>
+            <div class="kpi-value">${totalDist.toFixed(1)} km</div>
+            <div class="kpi-sub">總上樓 ${totalFloors.toFixed(0)} 層</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">單日超載天數</div>
+            <div class="kpi-value" style="color:${overloadDays > 0 ? "var(--red)" : "var(--text)"};">${overloadDays} 天</div>
+            <div class="kpi-sub">門檻 &gt; ${OVERLOAD_STEPS.toLocaleString()} 步</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">現役 / 接近上限</div>
+            <div class="kpi-value">${state.shoes.filter(s => s.status === "active").length} / ${nearLimitShoes} 雙</div>
+            <div class="kpi-sub">警戒比例 ≥ ${WARN_PCT}%</div>
+          </div>
+        `;
+      }
+      renderFocusPulse();
+    }
+
+    function renderFocusPulse() {
+      const host = document.getElementById("focusPulseWrap");
+      if (!host) return;
+      const period = state.focusPeriod || "week";
+      const daysCount = period === "day" ? 1 : (period === "month" ? 30 : 7);
+      const anchorStr = document.getElementById("inputDate")?.value || new Date().toISOString().slice(0, 10);
+      const anchorDt = new Date(anchorStr + "T00:00:00");
+      const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const startDt = new Date(anchorDt);
+      startDt.setDate(startDt.getDate() - (daysCount - 1));
+      const startStr = toIso(startDt);
+      const prevEndDt = new Date(startDt);
+      prevEndDt.setDate(prevEndDt.getDate() - 1);
+      const prevStartDt = new Date(prevEndDt);
+      prevStartDt.setDate(prevStartDt.getDate() - (daysCount - 1));
+      const prevStartStr = toIso(prevStartDt);
+      const prevEndStr = toIso(prevEndDt);
+
+      const logMap = Object.fromEntries((state.logs || []).map(l => [l.date, l]));
+      const shoeMap = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
+      const getStepsOf = (d) => {
+        const gObj = state.garminByDate[d];
+        const gSum = gObj?.summary || {};
+        const gSt = Number(gSum.total_steps || 0);
+        const gSrc = String(gObj?.source || "").toLowerCase();
+        const aSt = Number(state.androidStepsByDate?.[d]?.steps || 0);
+        const lSt = Number(logMap[d]?.steps || 0);
+        if (gSt > 0 && !gSrc.includes("android") && gSrc !== "manual") return { st: gSt, goal: Number(gSum.daily_step_goal || 10000) };
+        if (aSt > 0) return { st: aSt, goal: Number(gSum.daily_step_goal || 10000) };
+        return { st: lSt, goal: Number(gSum.daily_step_goal || 10000) };
+      };
+
+      let goalHit = 0, loggedDays = 0, pendingDays = 0, overloadDays = 0;
+      let totalSteps = 0, totalDist = 0;
+      const shoeCounts = {};
+      for (let i = 0; i < daysCount; i++) {
+        const dt = new Date(startDt);
+        dt.setDate(startDt.getDate() + i);
+        const dStr = toIso(dt);
+        const { st, goal } = getStepsOf(dStr);
+        totalSteps += st;
+        if (st >= goal && goal > 0) goalHit += 1;
+        if (st > OVERLOAD_STEPS) overloadDays += 1;
+        const lg = logMap[dStr];
+        if (lg) {
+          loggedDays += 1;
+          totalDist += Number(lg.distance_km || 0);
+          if (lg.shoe_id && lg.shoe_id !== "HOME") {
+            shoeCounts[lg.shoe_id] = (shoeCounts[lg.shoe_id] || 0) + 1;
+          }
+        } else if (st > 0) {
+          pendingDays += 1;
+        }
+      }
+      if (totalDist <= 0 && totalSteps > 0) totalDist = totalSteps * 0.00075;
+
+      let prevSteps = 0;
+      for (let i = 0; i < daysCount; i++) {
+        const dt = new Date(prevStartDt);
+        dt.setDate(prevStartDt.getDate() + i);
+        prevSteps += getStepsOf(toIso(dt)).st;
+      }
+      const diffPct = prevSteps > 0 ? Math.round(((totalSteps - prevSteps) / prevSteps) * 100) : null;
+      const goalPct = Math.round((goalHit / daysCount) * 100);
+      const logPct = Math.round((loggedDays / daysCount) * 100);
+      const topShoes = Object.entries(shoeCounts)
+        .map(([id, days]) => ({ id, days, name: shoeMap[id] ? `${shoeMap[id].model}`.trim() : id }))
+        .sort((a, b) => b.days - a.days)
+        .slice(0, 5);
+      const periodLbl = period === "day" ? "當日" : (period === "month" ? "近 30 天" : "近 7 天");
+      const diffHtml = diffPct === null
+        ? ""
+        : (diffPct >= 0
+            ? `，較前期 <strong style="color:var(--green-text);">+${diffPct}%</strong>`
+            : `，較前期 <strong style="color:var(--red-text);">${diffPct}%</strong>`);
+      const topSentence = topShoes.length
+        ? `最常穿 <strong>${topShoes[0].name}</strong>（${topShoes[0].days} 天）`
+        : `尚無外出鞋紀錄`;
+      const pendingSentence = pendingDays > 0 ? `，另有 <strong style="color:var(--amber-text);">${pendingDays} 天</strong> 待選鞋` : "";
+
+      const maxBar = topShoes.length ? Math.max(...topShoes.map(x => x.days), 1) : 1;
+      const barsHtml = topShoes.length
+        ? topShoes.map(x => `
+            <div class="pulse-vbar-col" title="${x.name}：${x.days} 天">
+              <span class="pulse-vbar-val">${x.days}</span>
+              <div class="pulse-vbar-fill" style="height:${Math.max(8, Math.round((x.days / maxBar) * 56))}px;"></div>
+              <span class="pulse-vbar-lbl">${x.name}</span>
+            </div>
+          `).join("")
+        : `<span class="hint-text" style="margin:auto;">此區間無外出鞋紀錄</span>`;
+
+      host.innerHTML = `
+        <div class="pulse-overview">
+          <div class="pulse-head">
+            <span>總覽（${startStr.slice(5)} ~ ${anchorStr.slice(5)}）</span>
+            <span class="hint-text">${periodLbl}</span>
+          </div>
+          <div class="pulse-bars">
+            <div>
+              <div class="pulse-bar-label"><span>步數目標達標率</span><strong>${goalHit} / ${daysCount} 天 (${goalPct}%)</strong></div>
+              <div class="pulse-bar-track"><div class="pulse-bar-fill" style="width:${goalPct}%; background:var(--garmin-blue);"></div></div>
+            </div>
+            <div>
+              <div class="pulse-bar-label"><span>選鞋紀錄完成率</span><strong>${loggedDays} / ${daysCount} 天 (${logPct}%)</strong></div>
+              <div class="pulse-bar-track"><div class="pulse-bar-fill" style="width:${logPct}%; background:var(--garmin-check);"></div></div>
+            </div>
+          </div>
+          <div class="pulse-stats">
+            <div class="pulse-stat-cell"><div class="pulse-stat-val">${totalSteps.toLocaleString()}</div><div class="pulse-stat-lbl">總步數</div></div>
+            <div class="pulse-stat-cell"><div class="pulse-stat-val">${totalDist.toFixed(1)} km</div><div class="pulse-stat-lbl">預估距離</div></div>
+            <div class="pulse-stat-cell"><div class="pulse-stat-val" style="color:${overloadDays > 0 ? "var(--red-text)" : "var(--text)"};">${overloadDays}</div><div class="pulse-stat-lbl">超載天數</div></div>
+            <div class="pulse-stat-cell"><div class="pulse-stat-val" style="color:${pendingDays > 0 ? "var(--amber-text)" : "var(--text)"};">${pendingDays}</div><div class="pulse-stat-lbl">待選鞋天數</div></div>
+          </div>
         </div>
-        <div class="card">
-          <div class="kpi-label">累積距離 / 上樓</div>
-          <div class="kpi-value">${totalDist.toFixed(1)} km</div>
-          <div class="kpi-sub">總上樓 ${totalFloors.toFixed(0)} 層</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">單日超載天數</div>
-          <div class="kpi-value" style="color:${overloadDays > 0 ? "var(--red)" : "var(--text)"};">${overloadDays} 天</div>
-          <div class="kpi-sub">門檻 &gt; ${OVERLOAD_STEPS.toLocaleString()} 步</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">現役 / 接近上限</div>
-          <div class="kpi-value">${state.shoes.filter(s => s.status === "active").length} / ${nearLimitShoes} 雙</div>
-          <div class="kpi-sub">警戒比例 ≥ ${WARN_PCT}%</div>
+        <div class="pulse-bottom">
+          <div class="pulse-card">
+            <div class="pulse-card-title">區間摘要</div>
+            <div class="pulse-summary-text">${periodLbl}累積 <strong>${totalSteps.toLocaleString()}</strong> 步（<strong>${totalDist.toFixed(1)} km</strong>），${topSentence}${pendingSentence}${diffHtml}。</div>
+            <div class="home-jump-links">
+              <button type="button" class="jump-link-btn" data-home-jump="log">前往每日選鞋 →</button>
+              <button type="button" class="jump-link-btn" data-home-jump="charts">查看趨勢與來源 →</button>
+              <button type="button" class="jump-link-btn" data-home-jump="analysis">前往裝備分析 →</button>
+            </div>
+          </div>
+          <div class="pulse-card">
+            <div class="pulse-card-title">Top 穿鞋天數</div>
+            <div class="pulse-top-bars">${barsHtml}</div>
+          </div>
         </div>
       `;
+      host.querySelectorAll("[data-home-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelector(`.top-nav-link[data-tab="${btn.dataset.homeJump}"]`)?.click();
+        });
+      });
     }
 
     function renderInsights() {
@@ -2122,11 +2376,20 @@
       const prev = preserveSelection
         ? selectEl.value
         : (existingLog ? existingLog.shoe_id : "");
-      const activeShoes = state.shoes.filter(s => s.status === "active" && s.shoe_id !== "HOME");
-      const homeShoes = state.shoes.filter(s => s.shoe_id === "HOME");
       const loggedShoeId = existingLog?.shoe_id || "";
+      const isInShoeDateRange = (s) => {
+        if (!s || s.shoe_id === "HOME") return true;
+        if (s.shoe_id === loggedShoeId) return true;
+        const sd = String(s.start_date || "").trim();
+        const rd = String(s.retired_date || "").trim();
+        if (sd && dateStr && dateStr < sd) return false;
+        if (rd && dateStr && dateStr > rd) return false;
+        return true;
+      };
+      const activeShoes = state.shoes.filter(s => s.status === "active" && s.shoe_id !== "HOME" && isInShoeDateRange(s));
+      const homeShoes = state.shoes.filter(s => s.shoe_id === "HOME");
       const pastRetired = isPastDate
-        ? state.shoes.filter(s => s.status === "retired" && s.shoe_id !== "HOME")
+        ? state.shoes.filter(s => s.status === "retired" && s.shoe_id !== "HOME" && isInShoeDateRange(s))
         : [];
       const keptOther = state.shoes.filter(
         s => s.shoe_id === loggedShoeId && s.shoe_id !== "HOME" && s.status !== "active" && !pastRetired.some(r => r.shoe_id === s.shoe_id)
@@ -2344,8 +2607,8 @@
           ? ["#60a5fa", "#38bdf8", "#2dd4bf", "#4ade80", "#fbbf24"]
           : ["#0c4a6e", "#0369a1", "#0f766e", "#15803d", "#b45309"],
         palette: isDark
-          ? ["#38bdf8", "#2dd4bf", "#a5b4fc", "#4ade80", "#fbbf24", "#cbd5e1", "#f472b6", "#94a3b8"]
-          : ["#0369a1", "#0f766e", "#4f46e5", "#15803d", "#b45309", "#475569", "#be185d", "#64748b"]
+          ? ["#38bdf8", "#fb923c", "#a78bfa", "#4ade80", "#facc15", "#f472b6", "#2dd4bf", "#e2e8f0"]
+          : ["#0284c7", "#ea580c", "#7c3aed", "#16a34a", "#ca8a04", "#db2777", "#0d9488", "#475569"]
       };
     }
 
@@ -2385,7 +2648,18 @@
         ...Object.keys(state.androidStepsByDate || {}),
         ...(state.logs || []).map(l => l.date).filter(Boolean),
       ]);
-      const years = [...new Set([...dateSet].map(d => d.slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort((a, b) => b.localeCompare(a));
+      const metric = state.hmMetric || "steps";
+      const allDates = [...dateSet];
+      const metricDates = allDates.filter(d => {
+        const gObj = state.garminByDate[d];
+        const gSum = gObj?.summary || {};
+        if (metric === "sleep") return gSum.sleep_hours != null && Number(gSum.sleep_hours) > 0;
+        if (metric === "stress") return gSum.avg_stress != null && Number(gSum.avg_stress) > 0;
+        const gSt = Number(gSum.total_steps || 0);
+        const aSt = Number(state.androidStepsByDate?.[d]?.steps || 0);
+        return gSt > 0 || aSt > 0;
+      });
+      const years = [...new Set(metricDates.map(d => d.slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort((a, b) => b.localeCompare(a));
       if (!years.length) {
         wrap.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">尚無足夠資料可繪製年度熱力圖。</div>`;
         return;
@@ -2393,20 +2667,18 @@
       if (!state.hmYear || (state.hmYear !== "rolling" && !years.includes(state.hmYear))) {
         state.hmYear = "rolling";
       }
-      if (yrSel) {
-        const optsKey = "rolling," + years.join(",");
-        if (yrSel.dataset.years !== optsKey) {
-          yrSel.innerHTML = `<option value="rolling">近一年（回推 365 天）</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join("");
-          yrSel.dataset.years = optsKey;
-        }
-        yrSel.value = state.hmYear;
-        if (!yrSel.dataset.bound) {
-          yrSel.dataset.bound = "1";
-          yrSel.addEventListener("change", () => {
-            state.hmYear = yrSel.value;
+      const yrRail = document.getElementById("heatmapYearRail");
+      if (yrRail) {
+        const railOpts = [{ value: "rolling", label: "近一年" }, ...years.map(y => ({ value: y, label: y }))];
+        yrRail.innerHTML = railOpts.map(o =>
+          `<button type="button" class="hm-year-btn${state.hmYear === o.value ? " active" : ""}" data-year="${o.value}">${o.label}</button>`
+        ).join("");
+        yrRail.querySelectorAll(".hm-year-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.hmYear = btn.dataset.year;
             renderActivityHeatmap();
           });
-        }
+        });
       }
       const pills = document.getElementById("heatmapMetricPills");
       if (pills && !pills.dataset.bound) {
@@ -2421,7 +2693,6 @@
         });
       }
 
-      const metric = state.hmMetric || "steps";
       const isRolling = state.hmYear === "rolling";
       const nowHm = new Date();
       const end = isRolling ? new Date(nowHm.getFullYear(), nowHm.getMonth(), nowHm.getDate()) : new Date(Number(state.hmYear), 11, 31);
@@ -2449,7 +2720,8 @@
 
       const shoeMap = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
       const logMap = Object.fromEntries((state.logs || []).map(l => [l.date, l]));
-      const padStart = start.getDay(); // 0=Sun..6=Sat
+      const isSunHm = state.weekStart === "sun";
+      const padStart = isSunHm ? start.getDay() : (start.getDay() + 6) % 7;
 
       const cells = [];
       for (let i = 0; i < padStart; i++) {
@@ -2468,7 +2740,7 @@
         const m = dt.getMonth() + 1;
         const d = dt.getDate();
         const dStr = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const rowPos = dt.getDay();
+        const rowPos = isSunHm ? dt.getDay() : (dt.getDay() + 6) % 7;
         if (rowPos === 0 && dt > start) colIdx += 1;
         if (m !== lastMonth) {
           monthColLabels[colIdx] = `${m}月`;
@@ -2527,10 +2799,17 @@
         <div class="heatmap-layout ${modeClass}">
           <div></div>
           <div class="heatmap-months">${monthSpans}</div>
-          <div class="heatmap-wklabels"><span>日</span><span></span><span>二</span><span></span><span>四</span><span></span><span>六</span></div>
+          <div class="heatmap-wklabels">${isSunHm ? "<span>日</span><span></span><span>二</span><span></span><span>四</span><span></span><span>六</span>" : "<span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span>"}</div>
           <div class="heatmap-grid">${cells.join("")}</div>
         </div>
       `;
+      const hmScroll = wrap.closest(".heatmap-scroll");
+      if (hmScroll) {
+        hmScroll.scrollLeft = hmScroll.scrollWidth;
+        requestAnimationFrame(() => {
+          hmScroll.scrollLeft = hmScroll.scrollWidth;
+        });
+      }
       const detailBox = document.getElementById("heatmapDayDetail");
       const showHmDayDetail = (dStr) => {
         if (!detailBox || !dStr) return;
@@ -2550,15 +2829,31 @@
               ? renderSourceBadge("android")
               : renderSourceBadge("");
         const stepsVal = (gSteps > 0 && !gSrc.includes("android")) ? gSteps : (aSteps > 0 ? aSteps : (logObj ? Number(logObj.steps || 0) : 0));
+        const distVal = Number((gSteps > 0 && !gSrc.includes("android") ? gSum.distance_km : (aObj?.distance_km ?? logObj?.distance_km ?? gSum.distance_km)) || 0);
+        const kcalVal = Number((gSteps > 0 && !gSrc.includes("android") ? gSum.total_kcal : (aObj?.total_kcal ?? gSum.total_kcal)) || 0);
+        const actMinVal = Number((gSteps > 0 && !gSrc.includes("android")
+          ? (Number(gSum.moderate_intensity_min || 0) + Number(gSum.vigorous_intensity_min || 0) * 2)
+          : (aObj?.active_min ?? gSum.moderate_intensity_min)) || 0);
+        const flUp = Number(gSum.floors_ascended || logObj?.floors_ascended || 0);
+        const flDown = Number(gSum.floors_descended || logObj?.floors_descended || 0);
         const parts = [];
         parts.push(`<strong>${stepsVal.toLocaleString()}</strong> 步`);
+        if (distVal > 0) parts.push(`${distVal.toFixed(1)} km`);
+        if (kcalVal > 0) parts.push(`${Math.round(kcalVal).toLocaleString()} kcal`);
+        if (actMinVal > 0) parts.push(`活動 ${Math.round(actMinVal)} 分`);
+        if (flUp > 0 || flDown > 0) parts.push(`上/下樓 ${flUp}/${flDown}`);
         if (gSum.sleep_hours != null && Number(gSum.sleep_hours) > 0) parts.push(`睡眠 ${Number(gSum.sleep_hours).toFixed(1)}h${gSum.sleep_score ? `（${gSum.sleep_score} 分）` : ""}`);
         if (gSum.avg_stress != null && Number(gSum.avg_stress) > 0) parts.push(`壓力 ${Math.round(gSum.avg_stress)}`);
         if (logObj) {
           const sName = logObj.shoe_id === "HOME"
             ? "居家未穿外出鞋"
             : (shoeMap[logObj.shoe_id] ? `${shoeMap[logObj.shoe_id].brand} ${shoeMap[logObj.shoe_id].model}`.trim() : logObj.shoe_id);
-          parts.push(`穿鞋：<strong>${sName}</strong>`);
+          const insoleTag = logObj.insole_id && logObj.insole_id !== "I00" && logObj.shoe_id !== "HOME" ? `（${logObj.insole_id}）` : "";
+          parts.push(`穿鞋：<strong>${sName}${insoleTag}</strong>`);
+          if (logObj.morning_rain_prob !== "" && logObj.morning_rain_prob != null && !Number.isNaN(Number(logObj.morning_rain_prob))) {
+            parts.push(`降雨 ${Math.round(Number(logObj.morning_rain_prob))}%`);
+          }
+          if (logObj.notes) parts.push(`<span class="badge badge-slate" style="font-size:0.64rem;">${String(logObj.notes).trim()}</span>`);
         } else {
           parts.push(`<span style="color:var(--muted);">尚未選鞋</span>`);
         }
@@ -2584,6 +2879,87 @@
         cell.addEventListener("click", () => showHmDayDetail(cell.dataset.hmDate));
       });
       if (state.hmSelectedDate) showHmDayDetail(state.hmSelectedDate);
+      const sourceBarEl = document.getElementById("heatmapSourceBar");
+      const timelineEl = document.getElementById("heatmapActivityTimeline");
+      if (sourceBarEl) {
+        const srcCounts = { garmin: 0, manual: 0, android: 0, none: 0 };
+        for (let dt = new Date(start); dt <= end; dt.setDate(dt.getDate() + 1)) {
+          const dStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+          const gObj = state.garminByDate[dStr];
+          const gSteps = Number((gObj?.summary || {}).total_steps || 0);
+          const gSrc = String(gObj?.source || "").toLowerCase();
+          const aObj = state.androidStepsByDate[dStr];
+          const aSteps = Number(aObj?.steps || 0);
+          if (gSteps > 0 && !gSrc.includes("android") && gSrc !== "manual") srcCounts.garmin += 1;
+          else if ((gSteps <= 0 && aObj?.source === "manual") || gSrc === "manual") srcCounts.manual += 1;
+          else if (aSteps > 0 || gSrc.includes("android")) srcCounts.android += 1;
+          else srcCounts.none += 1;
+        }
+        const totalSrcDays = srcCounts.garmin + srcCounts.manual + srcCounts.android + srcCounts.none;
+        const segDefs = [
+          { key: "garmin", label: "Garmin", color: "var(--garmin-blue)" },
+          { key: "manual", label: "手動補登", color: "var(--garmin-check)" },
+          { key: "android", label: "Google Fit", color: "var(--amber)" },
+          { key: "none", label: "無紀錄", color: "var(--ring-track)" },
+        ].filter(s => srcCounts[s.key] > 0);
+        if (totalSrcDays > 0 && segDefs.length) {
+          const barHtml = segDefs.map(s => `<span class="gh-seg-slice" style="width:${(srcCounts[s.key] / totalSrcDays * 100).toFixed(2)}%; background:${s.color};" title="${s.label}：${srcCounts[s.key]} 天"></span>`).join("");
+          const legHtml = segDefs.map(s => `<span class="hm-leg-item"><span class="gh-seg-dot" style="background:${s.color};"></span><strong style="color:var(--text);">${s.label}</strong> ${srcCounts[s.key]} 天 (${(srcCounts[s.key] / totalSrcDays * 100).toFixed(1)}%)</span>`).join("");
+          sourceBarEl.innerHTML = `<div class="gh-seg-bar">${barHtml}</div><div class="gh-seg-legend">${legHtml}</div>`;
+          sourceBarEl.classList.remove("hidden");
+        } else {
+          sourceBarEl.classList.add("hidden");
+        }
+      }
+      if (timelineEl) {
+        const startIso = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+        const endIso = `${end.getFullYear()}-${String(end.getMonth() + 1).padStart(2, "0")}-${String(end.getDate()).padStart(2, "0")}`;
+        const agg = {};
+        let loggedDays = 0;
+        (state.logs || []).forEach(l => {
+          if (!l.date || l.date < startIso || l.date > endIso) return;
+          if (!l.shoe_id || l.shoe_id === "HOME") return;
+          loggedDays += 1;
+          if (!agg[l.shoe_id]) agg[l.shoe_id] = { id: l.shoe_id, days: 0, steps: 0 };
+          agg[l.shoe_id].days += 1;
+          agg[l.shoe_id].steps += Number(l.steps || 0);
+        });
+        const ranked = Object.values(agg).sort((a, b) => b.days - a.days || b.steps - a.steps);
+        if (ranked.length) {
+          const topDays = ranked[0].days || 1;
+          const shown = ranked.slice(0, 6);
+          const rowsHtml = shown.map(r => {
+            const s = shoeMap[r.id];
+            const label = s ? `${s.brand} ${s.model}`.trim() : r.id;
+            const pct = Math.max(4, Math.round((r.days / topDays) * 100));
+            return `
+              <div class="gh-tl-row">
+                <button type="button" class="gh-tl-name" data-tl-shoe="${r.id}">${label}</button>
+                <span class="gh-tl-meta">${r.days} 天 · ${r.steps.toLocaleString()} 步</span>
+                <div class="gh-tl-bar-track"><div class="gh-tl-bar-fill" style="width:${pct}%;"></div></div>
+              </div>
+            `;
+          }).join("");
+          const extra = ranked.length > shown.length ? `<span class="hint-text">另 ${ranked.length - shown.length} 雙</span>` : "";
+          timelineEl.innerHTML = `
+            <div class="gh-timeline-head">
+              <span>${rangeLabel}穿鞋紀錄（${loggedDays} 天 · ${ranked.length} 雙）</span>
+              ${extra}
+            </div>
+            <div class="gh-timeline-list">${rowsHtml}</div>
+          `;
+          timelineEl.querySelectorAll("[data-tl-shoe]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const s = shoeMap[btn.dataset.tlShoe];
+              if (s && typeof openShoeModal === "function") openShoeModal(s);
+            });
+          });
+          timelineEl.classList.remove("hidden");
+        } else {
+          timelineEl.classList.add("hidden");
+        }
+      }
+
       if (metaEl) {
         if (!validDays) {
           metaEl.textContent = `${rangeLabel}尚無 ${metric === "sleep" ? "睡眠" : (metric === "stress" ? "壓力" : "步數")} 資料${metric === "sleep" ? "（請至設定 → 危險操作區 強制重抓，或執行 fetch_garmin 不加 --skip-existing 補抓）" : ""}`;
@@ -2705,9 +3081,16 @@
         })
       });
 
+      const rangeStepsByShoe = {};
+      getFilteredLogs().forEach(l => {
+        if (!l.shoe_id || l.shoe_id === "HOME") return;
+        const st = Number(l.steps) || 0;
+        if (st > 0) rangeStepsByShoe[l.shoe_id] = (rangeStepsByShoe[l.shoe_id] || 0) + st;
+      });
+      const wornInRangeSet = new Set(Object.keys(rangeStepsByShoe));
       const topLimitShoes = [...state.shoes]
-        .filter(s => s.shoe_id !== "HOME" && s.total_steps > 0 && s.max_steps_limit > 0)
-        .sort((a, b) => b.total_steps - a.total_steps)
+        .filter(s => s.shoe_id !== "HOME" && s.max_steps_limit > 0 && (state.timeRange === "all" ? s.total_steps > 0 : wornInRangeSet.has(s.shoe_id)))
+        .sort((a, b) => (rangeStepsByShoe[b.shoe_id] || b.total_steps) - (rangeStepsByShoe[a.shoe_id] || a.total_steps))
         .slice(0, 10);
       if (state.charts.limits) state.charts.limits.destroy();
       state.charts.limits = new Chart(document.getElementById("shoesLimitChart"), {
@@ -2739,18 +3122,22 @@
       });
 
       const brandTotals = {};
-      state.shoes.forEach(s => {
-        if (s.shoe_id !== "HOME" && s.total_steps > 0) {
-          brandTotals[s.brand] = (brandTotals[s.brand] || 0) + Number(s.total_steps);
-        }
+      const shMapBrand = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
+      getFilteredLogs().forEach(l => {
+        if (!l.shoe_id || l.shoe_id === "HOME") return;
+        const st = Number(l.steps) || 0;
+        if (st <= 0) return;
+        const br = shMapBrand[l.shoe_id]?.brand || l.shoe_id;
+        brandTotals[br] = (brandTotals[br] || 0) + st;
       });
+      const brandEntries = Object.entries(brandTotals).sort((a, b) => b[1] - a[1]);
       if (state.charts.brandShare) state.charts.brandShare.destroy();
       state.charts.brandShare = new Chart(document.getElementById("brandShareChart"), {
         type: "doughnut",
         data: {
-          labels: Object.keys(brandTotals),
+          labels: brandEntries.map(e => e[0]),
           datasets: [{
-            data: Object.values(brandTotals),
+            data: brandEntries.map(e => e[1]),
             borderColor: c.surface,
             borderWidth: 2,
             backgroundColor: c.palette
@@ -2969,6 +3356,78 @@
         }
       });
 
+      // 上樓（正）vs 下樓（負）雙向對比圖（GitHub Code frequency 風格）
+      const biCanvas = document.getElementById("floorsBidirectionalChart");
+      if (biCanvas) {
+        if (state.charts.floorsBi) state.charts.floorsBi.destroy();
+        state.charts.floorsBi = new Chart(biCanvas, {
+          type: "bar",
+          data: {
+            labels: validG.map(x => x.d.slice(5)),
+            datasets: [
+              { label: "上樓（層）", data: validG.map(x => Number(x.sum.floors_ascended || 0)), backgroundColor: c.positive, borderRadius: 2 },
+              { label: "下樓（層）", data: validG.map(x => -Math.abs(Number(x.sum.floors_descended || 0))), backgroundColor: c.danger, borderRadius: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom", labels: { color: c.text, boxWidth: 10, boxHeight: 10 } },
+              tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}：${Math.abs(Number(ctx.raw || 0)).toFixed(1)} 層` } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { color: c.text }, grid: { display: false } },
+              y: { stacked: true, ticks: { color: c.text, callback: v => Math.abs(v) }, grid: { color: c.grid } }
+            }
+          }
+        });
+      }
+
+      // 雙欄精簡排行表（GitHub Traffic 風格：資料來源 / 熱門鞋款）
+      const tSrcBody = document.getElementById("trafficSourceBody");
+      const tShoesBody = document.getElementById("trafficShoesBody");
+      if (tSrcBody || tShoesBody) {
+        const fLogs = getFilteredLogs();
+        if (tSrcBody) {
+          const srcAgg = { garmin: { lbl: "Garmin", days: 0, steps: 0 }, manual: { lbl: "手動補登", days: 0, steps: 0 }, android: { lbl: "Google Fit", days: 0, steps: 0 } };
+          fLogs.forEach(l => {
+            const d = l.date;
+            const gSrc = String(l.source || "").toLowerCase();
+            const isMan = state.androidStepsByDate?.[d]?.source === "manual" || gSrc === "manual";
+            const key = isMan ? "manual" : (gSrc.includes("android") ? "android" : "garmin");
+            srcAgg[key].days += 1;
+            srcAgg[key].steps += Number(l.steps || 0);
+          });
+          tSrcBody.innerHTML = Object.values(srcAgg).map(r =>
+            `<tr><td>${r.lbl}</td><td style="text-align:right; font-variant-numeric:tabular-nums;">${r.days}</td><td style="text-align:right; font-variant-numeric:tabular-nums;">${r.steps.toLocaleString()}</td></tr>`
+          ).join("");
+        }
+        if (tShoesBody) {
+          const shMap = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
+          const shAgg = {};
+          fLogs.filter(l => l.shoe_id && l.shoe_id !== "HOME").forEach(l => {
+            if (!shAgg[l.shoe_id]) shAgg[l.shoe_id] = { id: l.shoe_id, days: 0, steps: 0 };
+            shAgg[l.shoe_id].days += 1;
+            shAgg[l.shoe_id].steps += Number(l.steps || 0);
+          });
+          const rows = Object.values(shAgg).sort((a, b) => b.days - a.days || b.steps - a.steps).slice(0, 6);
+          tShoesBody.innerHTML = rows.length
+            ? rows.map(r => {
+                const s = shMap[r.id];
+                const nm = s ? `${s.brand} ${s.model}`.trim() : r.id;
+                return `<tr><td><button type="button" class="gh-tl-name" data-tf-shoe="${r.id}">${nm}</button></td><td style="text-align:right; font-variant-numeric:tabular-nums;">${r.days}</td><td style="text-align:right; font-variant-numeric:tabular-nums;">${r.steps.toLocaleString()}</td></tr>`;
+              }).join("")
+            : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">此區間無外出鞋紀錄</td></tr>`;
+          tShoesBody.querySelectorAll("[data-tf-shoe]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const s = shMap[btn.dataset.tfShoe];
+              if (s && typeof openShoeModal === "function") openShoeModal(s);
+            });
+          });
+        }
+      }
+
       // Pearson r 計算
       const pearson = pairs => {
         if (pairs.length < 3) return null;
@@ -3015,7 +3474,7 @@
       matrixBody.innerHTML = specs.map(([label, pairs]) => {
         const r = pearson(pairs);
         if (r === null) {
-          return `<tr><td>${label}</td><td style="text-align:right; color:var(--muted);">${pairs.length}</td><td style="text-align:right; color:var(--muted);">-</td><td style="color:var(--muted); font-size:0.75rem;">資料累積中</td></tr>`;
+          return `<tr><td>${label}</td><td style="text-align:right; color:var(--muted);">${pairs.length}</td><td style="text-align:right; color:var(--muted);">-</td><td style="color:var(--muted); font-size:0.75rem; padding-left:20px;">資料累積中</td></tr>`;
         }
         const absR = Math.abs(r);
         const cls = absR >= 0.6 ? (r > 0 ? "badge-sky" : "badge-red") : (absR >= 0.35 ? "badge-amber" : "badge-slate");
@@ -3027,7 +3486,7 @@
             <td><strong>${label}</strong></td>
             <td style="text-align:right; color:var(--muted);">${pairs.length}</td>
             <td style="text-align:right; font-variant-numeric:tabular-nums;"><strong>${r > 0 ? "+" : ""}${r.toFixed(2)}</strong></td>
-            <td><span class="badge ${cls}" style="font-size:0.66rem;">${desc}</span></td>
+            <td style="padding-left:20px;"><span class="badge ${cls}" style="font-size:0.66rem;">${desc}</span></td>
           </tr>`;
       }).join("");
     }
@@ -3198,7 +3657,13 @@
           b.max = Math.max(b.max, st);
           b.shoes[shoeLabel] = (b.shoes[shoeLabel] || 0) + 1;
         };
-        const scenarioTags = ["出國", "國內旅遊", "展覽久站", "重機騎乘", "跑步比賽", "商務出差"];
+        const scenarioGroups = [
+          { label: "出國", match: n => n.includes("出國") },
+          { label: "國內旅遊", match: n => n.includes("國內旅遊") },
+          { label: "出差 / 展覽", match: n => n.includes("出差") || n.includes("展覽") || n.includes("久站") },
+          { label: "重機騎乘", match: n => n.includes("重機騎乘") },
+          { label: "跑步比賽", match: n => n.includes("跑步比賽") },
+        ];
         getFilteredLogs().filter(l => l.shoe_id && l.shoe_id !== "HOME").forEach(l => {
           const st = Number(l.steps) || 0;
           const s = shoeMap[l.shoe_id];
@@ -3212,8 +3677,8 @@
             addBucket(wk === 0 || wk === 6 ? "週末假日" : "平日", st, shoeLabel);
           }
           const note = String(l.notes || "");
-          scenarioTags.forEach(t => {
-            if (note.includes(t)) addBucket(t, st, shoeLabel);
+          scenarioGroups.forEach(g => {
+            if (g.match(note)) addBucket(g.label, st, shoeLabel);
           });
         });
         const sRows = Object.values(sAgg)
@@ -3396,25 +3861,25 @@
 
       el.innerHTML = `
         <div class="kpi-card">
-          <div class="kpi-label">主力貢獻品牌（Top 3）</div>
+          <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center; gap:4px;"><span>主力貢獻品牌（Top 3）</span><span class="badge badge-sky" style="font-size:0.60rem; padding:1px 5px;">隨區間</span></div>
           <div class="kpi-value" style="font-size:1.25rem;">${topBrand ? topBrand[0] : "-"}</div>
           <div class="kpi-sub">${topBrand && totalSteps ? `${((topBrand[1] / totalSteps) * 100).toFixed(1)}% · ${topBrand[1].toLocaleString()} 步` : "此區間尚無紀錄"}</div>
           ${renderMiniTop(topBrands.slice(1).map(([b, st]) => ({ label: b, val: totalSteps ? `${((st / totalSteps) * 100).toFixed(1)}%` : st.toLocaleString() })))}
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">最能走組合（日均 Top 3）</div>
+          <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center; gap:4px;"><span>最能走組合（日均 Top 3）</span><span class="badge badge-sky" style="font-size:0.60rem; padding:1px 5px;">隨區間</span></div>
           <div class="kpi-value" style="font-size:1.05rem; line-height:1.3;">${topCombo ? topCombo.avg.toLocaleString() + " 步/日" : "-"}</div>
           <div class="kpi-sub" title="${topCombo ? topCombo.key : ""}">${topCombo ? topCombo.key : "此區間尚無紀錄"}</div>
           ${renderMiniTop(topCombos.slice(1).map(c => ({ label: c.key, val: `${c.avg.toLocaleString()} 步` })))}
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">最划算鞋款（Top 3）</div>
+          <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center; gap:4px;"><span>最划算鞋款（Top 3）</span><span class="badge badge-slate" style="font-size:0.60rem; padding:1px 5px;">全期累積</span></div>
           <div class="kpi-value" style="font-size:1.2rem;">${bestValue ? `NT$${bestValue.per10k.toLocaleString()} / 萬步` : "-"}</div>
           <div class="kpi-sub">${bestValue ? `${bestValue.s.brand} ${bestValue.s.model}` : "填入價格與步數後計算"}</div>
           ${renderMiniTop(valueShoes.slice(1, 3).map(v => ({ label: `${v.s.brand} ${v.s.model}`, val: `NT$${v.per10k.toLocaleString()}` })))}
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">最接近壽命現役鞋（Top 3）</div>
+          <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center; gap:4px;"><span>最接近壽命現役鞋（Top 3）</span><span class="badge badge-slate" style="font-size:0.60rem; padding:1px 5px;">全期累積</span></div>
           <div class="kpi-value" style="font-size:1.25rem;">${topWear ? `${topWear.pct.toFixed(1)}%` : "-"}</div>
           <div class="kpi-sub">${topWear ? `${topWear.s.brand} ${topWear.s.model}` : "-"}</div>
           ${renderMiniTop(wearCandidates.slice(1, 3).map(w => ({ label: `${w.s.brand} ${w.s.model}`, val: `${w.pct.toFixed(1)}%` })))}
@@ -3801,8 +4266,125 @@
       }).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無可比較之數據</td></tr>`;
     }
 
+    function renderHomeRecoveryCard() {
+      const kpisEl = document.getElementById("homeRecoveryKpis");
+      const badgeEl = document.getElementById("homeRecoveryBadge");
+      if (!kpisEl) return;
+      const homeDates = [...new Set((state.logs || []).filter(l => l.shoe_id === "HOME" && l.date).map(l => l.date))].sort();
+      const shiftIso = (dStr, delta) => {
+        const dt = new Date(dStr + "T00:00:00");
+        dt.setDate(dt.getDate() + delta);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      };
+      const bbDeltas = [], stressDeltas = [], rhrDeltas = [];
+      let prevLoadSum = 0, prevLoadCnt = 0;
+      homeDates.forEach(d => {
+        const prevD = shiftIso(d, -1);
+        const nextD = shiftIso(d, 1);
+        const pSum = state.garminByDate?.[prevD]?.summary || {};
+        const cSum = state.garminByDate?.[d]?.summary || {};
+        const nSum = state.garminByDate?.[nextD]?.summary || {};
+        if (Number(pSum.total_steps || 0) > 0) {
+          prevLoadSum += Number(pSum.total_steps);
+          prevLoadCnt += 1;
+        }
+        const afterBB = Number(nSum.body_battery_high || cSum.body_battery_high || 0);
+        const beforeBB = Number(pSum.body_battery_high || 0);
+        if (beforeBB > 0 && afterBB > 0) bbDeltas.push(afterBB - beforeBB);
+        const curStress = Number(cSum.avg_stress ?? -1);
+        const preStress = Number(pSum.avg_stress ?? -1);
+        if (preStress >= 0 && curStress >= 0) stressDeltas.push(curStress - preStress);
+        const afterRhr = Number(nSum.resting_hr || cSum.resting_hr || 0);
+        const beforeRhr = Number(pSum.resting_hr || 0);
+        if (beforeRhr > 0 && afterRhr > 0) rhrDeltas.push(afterRhr - beforeRhr);
+      });
+      const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+      const bbAvg = avg(bbDeltas), stAvg = avg(stressDeltas), rhrAvg = avg(rhrDeltas);
+      const fmtDelta = (v, unit, invertGood = false) => {
+        if (v === null) return { txt: "-", color: "var(--muted)" };
+        const sign = v > 0 ? "+" : "";
+        const good = invertGood ? v <= 0 : v >= 0;
+        return { txt: `${sign}${v.toFixed(unit === "bpm" ? 1 : 0)} ${unit}`, color: good ? "var(--green-text)" : "var(--red-text)" };
+      };
+      const bbF = fmtDelta(bbAvg, "點", false);
+      const stF = fmtDelta(stAvg, "", true);
+      const rhrF = fmtDelta(rhrAvg, "bpm", true);
+      if (badgeEl) badgeEl.textContent = `${homeDates.length} 天居家紀錄`;
+      const suggestHome = prevLoadCnt > 0 ? (Math.round(prevLoadSum / prevLoadCnt) > OVERLOAD_STEPS ? "建議 1–2 天" : "建議 1 天") : "資料累積中";
+      kpisEl.innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">居家前平均步數</div><div class="kpi-value">${prevLoadCnt ? Math.round(prevLoadSum / prevLoadCnt).toLocaleString() : "-"}</div><div class="kpi-sub">${suggestHome}（${prevLoadCnt} 天樣本）</div></div>
+        <div class="kpi-card"><div class="kpi-label">電量高點變化</div><div class="kpi-value" style="color:${bbF.color};">${bbF.txt}</div><div class="kpi-sub">正值代表充電提升（${bbDeltas.length} 天）</div></div>
+        <div class="kpi-card"><div class="kpi-label">平均壓力變化</div><div class="kpi-value" style="color:${stF.color};">${stF.txt}</div><div class="kpi-sub">負值代表壓力下降（${stressDeltas.length} 天）</div></div>
+        <div class="kpi-card"><div class="kpi-label">靜止心率變化</div><div class="kpi-value" style="color:${rhrF.color};">${rhrF.txt}</div><div class="kpi-sub">負值代表恢復較佳（${rhrDeltas.length} 天）</div></div>
+      `;
+
+      const balCanvas = document.getElementById("homeBalanceChart");
+      if (balCanvas) {
+        const c = getChartColors();
+        const balLogs = [...getFilteredLogs()].sort((a, b) => a.date.localeCompare(b.date));
+        const points = [];
+        let tripStreak = 0;
+        balLogs.forEach(l => {
+          const st = Number(l.steps) || 0;
+          const note = String(l.notes || "");
+          const isHome = l.shoe_id === "HOME";
+          const isTrip = note.includes("出國") || note.includes("國內旅遊") || note.includes("旅遊");
+          let score = 0;
+          let tag = "一般";
+          if (isHome) {
+            tripStreak = 0;
+            score = st <= 2000 ? 1.5 : 0.8;
+            tag = "居家恢復";
+          } else if (isTrip || st > OVERLOAD_STEPS) {
+            tripStreak += 1;
+            const base = isTrip ? -Math.max(1.0, st / Math.max(1, OVERLOAD_STEPS)) : -(st / Math.max(1, OVERLOAD_STEPS));
+            score = Number((base - (tripStreak > 1 ? 0.35 * (tripStreak - 1) : 0)).toFixed(2));
+            tag = isTrip ? (tripStreak > 1 ? `連續旅遊第 ${tripStreak} 天` : "出國 / 旅遊") : "單日超載";
+          } else {
+            tripStreak = 0;
+            score = Number((-Math.min(0.6, st / (Math.max(1, OVERLOAD_STEPS) * 2.5))).toFixed(2));
+          }
+          points.push({ d: l.date, score, tag, st });
+        });
+        if (state.charts.homeBalance) state.charts.homeBalance.destroy();
+        state.charts.homeBalance = new Chart(balCanvas, {
+          type: "bar",
+          data: {
+            labels: points.map(p => p.d.slice(5)),
+            datasets: [{
+              label: "恢復（+）/ 疲勞扣分（−）",
+              data: points.map(p => p.score),
+              backgroundColor: points.map(p => p.score >= 0 ? c.positive : c.danger),
+              borderRadius: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: items => points[items?.[0]?.dataIndex ?? 0]?.d || "",
+                  label: ctx => {
+                    const p = points[ctx.dataIndex];
+                    return p ? `${p.tag}：${p.score > 0 ? "+" : ""}${p.score} 分（${p.st.toLocaleString()} 步）` : "";
+                  }
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: c.text, maxRotation: 30, minRotation: 0 }, grid: { display: false } },
+              y: { ticks: { color: c.text }, grid: { color: c.grid } }
+            }
+          }
+        });
+      }
+    }
+
     function renderShoeStatsTable() {
-      const logs = getFilteredLogs();
+      renderHomeRecoveryCard();
+      const logs = getFilteredLogs().filter(l => l.shoe_id && l.shoe_id !== "HOME");
       const shoeMap = Object.fromEntries(state.shoes.map(s => [s.shoe_id, s]));
       const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
       const stats = {};
@@ -4389,11 +4971,36 @@
             ? `NT$${costVal.toLocaleString()} ($${Math.round(costVal / (curr / 10000)).toLocaleString()}/萬步)`
             : `NT$${costVal.toLocaleString()}`);
         }
+        let ageYears = 0;
+        let agePenalty = 0;
         if (!isHome && s.start_date && /^\d{4}-\d{2}-\d{2}$/.test(s.start_date)) {
-          const daysHeld = Math.floor((Date.now() - new Date(s.start_date + "T00:00:00").getTime()) / 86400000);
-          if (daysHeld >= 0) {
-            const months = daysHeld / 30.4375;
-            subFacts.push(months >= 12 ? `${(months / 12).toFixed(1)}年` : `${Math.max(1, Math.round(months))}個月`);
+          const sdMs = new Date(s.start_date + "T00:00:00").getTime();
+          const rdStr = String(s.retired_date || "").trim();
+          const hasRd = /^\d{4}-\d{2}-\d{2}$/.test(rdStr);
+          const endMs = (isRetired && hasRd) ? new Date(rdStr + "T00:00:00").getTime() : Date.now();
+          const daysSpan = Math.floor((endMs - sdMs) / 86400000);
+          const fmtSpan = (d) => {
+            const m = Math.max(0, d) / 30.4375;
+            return m >= 12 ? `${(m / 12).toFixed(1)}年` : `${Math.max(1, Math.round(m))}個月`;
+          };
+          if (isRetired) {
+            if (hasRd && daysSpan >= 0) {
+              subFacts.push(`${s.start_date} ~ ${rdStr}（服役 ${fmtSpan(daysSpan)}）`);
+            } else {
+              subFacts.push(`購入 ${s.start_date}（未填退役日）`);
+            }
+          } else if (daysSpan >= 0) {
+            const months = daysSpan / 30.4375;
+            ageYears = months / 12;
+            subFacts.push(`購入 ${s.start_date}（${fmtSpan(daysSpan)}）`);
+            if (ageYears > 2) {
+              agePenalty = Math.min(20, ((ageYears - 2) / 8) * 20);
+            }
+            if (ageYears >= 5) {
+              tagChips.push(`<span class="badge badge-red" style="font-size:0.62rem;" title="距購入／啟用已滿 ${ageYears.toFixed(1)} 年（健康度折算 −${agePenalty.toFixed(1)}%），建議檢查中底硬化與脫膠">陳化 ${ageYears.toFixed(1)}年</span>`);
+            } else if (ageYears >= 3) {
+              tagChips.push(`<span class="badge badge-amber" style="font-size:0.62rem;" title="距購入／啟用已滿 ${ageYears.toFixed(1)} 年（健康度折算 −${agePenalty.toFixed(1)}%），建議定期試穿檢查中底／環保膠狀態">陳化 ${ageYears.toFixed(1)}年</span>`);
+            }
           }
         }
 
@@ -4407,39 +5014,45 @@
             </select>
           </div>
         `;
-        const remainPct = isHome || isStock ? 100 : (isRetired ? 0 : Math.max(0, Math.min(100, Math.round(100 - pct))));
-        const lifeStage = isHome
-          ? "居家"
-          : (isStock
-              ? "庫存"
-              : (isRetired
-                  ? "淘汰"
-                  : (pct >= 100
-                      ? "已過期"
-                      : (pct >= 85
-                          ? "警戒期"
-                          : (pct >= 65
-                              ? "衰敗期"
-                              : (pct >= 10 ? "成熟期" : "磨合期"))))));
-        const thumbBg = isHome || isRetired
-          ? "var(--surface)"
-          : (isStock
-              ? "var(--stock-bg)"
-              : (pct >= 100
-                  ? "rgba(185, 28, 28, 0.18)"
-                  : (pct >= 85
-                      ? `linear-gradient(to top, rgba(220, 38, 38, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`
-                      : (pct >= 65
-                          ? `linear-gradient(to top, rgba(217, 119, 6, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`
-                          : (pct >= 10
-                              ? `linear-gradient(to top, rgba(16, 185, 129, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`
-                              : `linear-gradient(to top, rgba(14, 165, 233, 0.20) ${remainPct}%, var(--surface) ${remainPct}%)`)))));
+        const effectivePct = isHome || isStock ? 0 : (isRetired ? 100 : Math.min(100, pct + agePenalty));
+        const remainPct = isHome || isStock ? 100 : (isRetired ? 0 : Math.max(0, Math.min(100, Math.round(100 - effectivePct))));
+        let lifeStage = "磨合期";
+        let thumbBg = `linear-gradient(to top, rgba(14, 165, 233, 0.20) ${remainPct}%, var(--surface) ${remainPct}%)`;
+        let thumbColor = "var(--garmin-blue)";
+        if (isHome) {
+          lifeStage = "居家";
+          thumbBg = "var(--surface)";
+          thumbColor = "var(--muted)";
+        } else if (isStock) {
+          lifeStage = "庫存";
+          thumbBg = "var(--stock-bg)";
+          thumbColor = "var(--stock)";
+        } else if (isRetired) {
+          lifeStage = "淘汰";
+          thumbBg = "var(--surface)";
+          thumbColor = "var(--muted)";
+        } else if (effectivePct >= 100) {
+          lifeStage = "已過期";
+          thumbBg = "rgba(185, 28, 28, 0.18)";
+          thumbColor = "var(--red)";
+        } else if (effectivePct >= 85) {
+          lifeStage = "警戒期";
+          thumbBg = `linear-gradient(to top, rgba(220, 38, 38, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`;
+          thumbColor = "var(--red)";
+        } else if (effectivePct >= 65) {
+          lifeStage = "衰敗期";
+          thumbBg = `linear-gradient(to top, rgba(217, 119, 6, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`;
+          thumbColor = "var(--amber)";
+        } else if (effectivePct >= 40) {
+          lifeStage = "穩定期";
+          thumbBg = `linear-gradient(to top, rgba(13, 148, 136, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`;
+          thumbColor = "var(--green)";
+        } else if (effectivePct >= 10) {
+          lifeStage = "黃金期";
+          thumbBg = `linear-gradient(to top, rgba(132, 169, 34, 0.22) ${remainPct}%, var(--surface) ${remainPct}%)`;
+          thumbColor = "var(--garmin-check)";
+        }
         const thumbLabel = isHome ? "HOME" : (isStock ? "庫存" : (isRetired ? "淘汰" : `${remainPct}%`));
-        const thumbColor = isHome || isRetired
-          ? "var(--muted)"
-          : (isStock
-              ? "var(--stock)"
-              : (pct >= 85 ? "var(--red)" : (pct >= 65 ? "var(--amber)" : (pct >= 10 ? "var(--garmin-check)" : "var(--garmin-blue)"))));
         const thumbBorderStyle = isStock ? "dashed" : "solid";
         const barColor = isStock ? "var(--stock)" : thumbColor;
         const shoeImgUrl = (state.shoeImages || {})[s.shoe_id] || "";
@@ -4466,9 +5079,9 @@
                 <span style="white-space:nowrap;"><strong>${curr.toLocaleString()}</strong> / ${limit.toLocaleString()} 步</span>
                 <span style="font-size:0.71rem; color:var(--muted); white-space:nowrap;">${estKm} km</span>
               </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px dashed var(--border);">
-                <span style="font-size:0.7rem; color:var(--muted); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${subFacts.slice(1).join(" · ") || "原廠鞋墊"}</span>
-                ${statusSelectHtml}
+              <div class="shoe-card-footer">
+                <div class="shoe-card-meta">${(subFacts.slice(1).length ? subFacts.slice(1) : ["原廠鞋墊"]).map(item => `<span style="white-space:nowrap;">${item}</span>`).join(" · ")}</div>
+                <div class="shoe-card-actions">${statusSelectHtml}</div>
               </div>
             </div>
           </div>
@@ -4765,6 +5378,66 @@
       return `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:var(--garmin-blue); text-decoration:none; word-break:break-all;">${url}</a>`;
     }
 
+    function renderDataChecklist() {
+      const host = document.getElementById("dataChecklistBody");
+      const meta = document.getElementById("dataChecklistMeta");
+      if (!host) return;
+      const cfg = state.settings || {};
+      const realShoes = (state.shoes || []).filter(s => s.shoe_id !== "HOME");
+      const shoeMap = Object.fromEntries(realShoes.map(s => [s.shoe_id, s]));
+      const activeShoes = realShoes.filter(s => s.status === "active");
+      const retiredShoes = realShoes.filter(s => s.status === "retired");
+      const missingCostActive = activeShoes.filter(s => Number(s.cost || 0) <= 0).map(s => s.shoe_id);
+      const jan1Active = activeShoes.filter(s => String(s.start_date || "").endsWith("-01-01")).map(s => s.shoe_id);
+      const retiredNoDate = retiredShoes.filter(s => !String(s.retired_date || "").trim()).map(s => s.shoe_id);
+      const outOfRangeLogs = (state.logs || []).filter(l => {
+        if (!l.shoe_id || l.shoe_id === "HOME") return false;
+        const s = shoeMap[l.shoe_id];
+        if (!s) return false;
+        const sd = String(s.start_date || "").trim();
+        const rd = String(s.retired_date || "").trim();
+        return (sd && l.date < sd) || (rd && l.date > rd);
+      }).length;
+      const nowDt = new Date();
+      nowDt.setHours(0, 0, 0, 0);
+      const cutDt = new Date(nowDt);
+      cutDt.setDate(cutDt.getDate() - 29);
+      const cutIso = `${cutDt.getFullYear()}-${String(cutDt.getMonth() + 1).padStart(2, "0")}-${String(cutDt.getDate()).padStart(2, "0")}`;
+      const loggedSet = new Set((state.logs || []).map(l => l.date));
+      const pending30 = Object.keys(state.garminByDate || {}).filter(d => d >= cutIso && !loggedSet.has(d)).length;
+      const relFilled = realShoes.filter(s => String(s.replaces_shoe_id || "").trim() !== "").length;
+      const sleepDays = Object.values(state.garminByDate || {}).filter(g => Number((g.summary || {}).sleep_hours || 0) > 0).length;
+      const androidDays = Object.keys(state.androidStepsByDate || {}).length;
+      const fmtIds = (ids, max = 6) => ids.length > max ? `${ids.slice(0, max).join("、")} 等 ${ids.length} 雙` : ids.join("、");
+      const items = [
+        { ok: Boolean(cfg.garmin_token_exists), title: "Garmin Token 快取", desc: cfg.garmin_token_exists ? "已完成登入授權，可自動同步" : "尚未建立 Token，需先本機登入授權", tab: null },
+        { ok: sleepDays >= 7, title: "近期睡眠資料", desc: `目前共有 ${sleepDays} 天實測睡眠紀錄`, tab: null },
+        { ok: androidDays > 0, title: "Google Fit 備援資料", desc: androidDays > 0 ? `已載入 ${androidDays} 天備援／歷史步數` : "尚未匯入 Takeout 或手動補登", tab: "log" },
+        { ok: outOfRangeLogs === 0, title: "穿鞋紀錄日期區間卡控", desc: outOfRangeLogs === 0 ? "全部紀錄皆位於 start_date ~ retired_date 範圍內" : `發現 ${outOfRangeLogs} 筆超出購入或退役區間`, tab: "history" },
+        { ok: pending30 === 0, title: "近 30 天未選鞋日期", desc: pending30 === 0 ? "近 30 天已全數完成選鞋" : `尚有 ${pending30} 天待補選鞋款`, tab: "log" },
+        { ok: activeShoes.length > 0 && missingCostActive.length === 0, title: "現役鞋款購入價格（cost）", desc: missingCostActive.length === 0 ? `現役 ${activeShoes.length} 雙皆已填價` : `尚缺 ${missingCostActive.length} 雙：${fmtIds(missingCostActive)}`, tab: "shoes" },
+        { ok: jan1Active.length === 0, title: "現役鞋款確切購買日期", desc: jan1Active.length === 0 ? "現役鞋皆已填確切購買／上市日" : `仍為預設 01-01：${fmtIds(jan1Active)}`, tab: "shoes" },
+        { ok: retiredNoDate.length === 0, title: "已退役鞋款補填退役日期（retired_date）", desc: retiredNoDate.length === 0 ? "所有退役鞋皆已填寫退役日" : `尚缺 ${retiredNoDate.length} 雙：${fmtIds(retiredNoDate)}`, tab: "shoes" },
+        { ok: relFilled > 0, title: "鞋款前後代關聯（replaces_shoe_id）", desc: `已建立 ${relFilled} 筆接替關係，用於繪製族譜樹`, tab: "shoes" },
+      ];
+      const doneCnt = items.filter(i => i.ok).length;
+      const pct = Math.round((doneCnt / items.length) * 100);
+      if (meta) meta.textContent = `已完成 ${doneCnt} / ${items.length} 項（${pct}%）`;
+      host.innerHTML = `<div class="gh-checklist-bar"><div class="gh-checklist-bar-fill" style="width:${pct}%;"></div></div>` +
+        items.map(it => `
+          <div class="gh-check-row">
+            <span class="gh-check-dot ${it.ok ? "ok" : "todo"}">${it.ok ? "✓" : "!"}</span>
+            <div class="gh-check-info"><strong>${it.title}</strong><span>${it.desc}</span></div>
+            ${!it.ok && it.tab ? `<button type="button" class="btn btn-light btn-sm" data-chk-tab="${it.tab}">去補齊</button>` : ""}
+          </div>
+        `).join("");
+      host.querySelectorAll("[data-chk-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelector(`.top-nav-link[data-tab="${btn.dataset.chkTab}"]`)?.click();
+        });
+      });
+    }
+
     function renderSettings() {
       const tbody = document.getElementById("settingsTableBody");
       const s = state.settings;
@@ -4830,6 +5503,7 @@
       }
 
       const dangerForceSyncBtn = document.getElementById("dangerForceSyncGarminBtn");
+      renderDataChecklist();
       if (dangerForceSyncBtn && !dangerForceSyncBtn.dataset.bound) {
         dangerForceSyncBtn.dataset.bound = "1";
         dangerForceSyncBtn.addEventListener("click", async () => {
@@ -4986,6 +5660,7 @@
             </div>
             <div class="summary-row-list">
               ${row(iconFoot, "步數", ySum ? Number(ySum.total_steps || 0).toLocaleString() : "-")}
+              ${row(iconHeart, "靜止心率", ySum && ySum.resting_hr ? `${ySum.resting_hr} bpm` : "-")}
               ${row(iconFlame, "燃燒的卡路里", ySum && ySum.total_kcal ? Number(ySum.total_kcal).toLocaleString() : "-")}
               ${row(iconStress, "平均壓力", ySum && ySum.avg_stress != null && Number(ySum.avg_stress) >= 0 ? ySum.avg_stress : "-")}
             </div>
@@ -5117,22 +5792,29 @@
         `;
       }).join("");
 
+      const wasInit = wrap.dataset.ringsInit === "1";
       const prevScrollLeft = wrap.querySelector(".goal-week-rings")?.scrollLeft;
       wrap.innerHTML = `
-        <div>
-          <div class="kpi-label">每日目標 · 統計 ${recent7.length} 天（${recent7[0].slice(5)} ~ ${recent7[recent7.length - 1].slice(5)}）</div>
-          <div style="font-size:1.35rem; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums;">${hitCount}/${recent7.length} <span style="font-size:0.78rem; font-weight:400; color:var(--muted);">達成目標</span></div>
-          <div class="hint-text" style="margin-top:2px;">藍 Garmin · 綠 手動 · 橘 Android · 內環活動分鐘 · 可左右滑 <strong>30</strong> 天</div>
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:6px 14px;">
+          <div>
+            <div class="kpi-label">每日目標 · 統計 ${recent7.length} 天（${recent7[0].slice(5)} ~ ${recent7[recent7.length - 1].slice(5)}）</div>
+            <div style="font-size:1.35rem; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums;">${hitCount}/${recent7.length} <span style="font-size:0.78rem; font-weight:400; color:var(--muted);">達成目標</span></div>
+          </div>
+          <div class="hint-text">藍 Garmin · 綠 手動 · 橘 Android · 內環活動分鐘 · 可左右滑 <strong>30</strong> 天</div>
         </div>
         <div class="goal-week-rings">${ringsHtml}</div>
       `;
 
       const stripEl = wrap.querySelector(".goal-week-rings");
       if (stripEl) {
-        if (typeof prevScrollLeft === "number") {
+        if (wasInit && typeof prevScrollLeft === "number" && prevScrollLeft > 0) {
           stripEl.scrollLeft = prevScrollLeft;
         } else {
+          wrap.dataset.ringsInit = "1";
           stripEl.scrollLeft = stripEl.scrollWidth;
+          requestAnimationFrame(() => {
+            stripEl.scrollLeft = stripEl.scrollWidth;
+          });
         }
       }
 
@@ -5252,14 +5934,16 @@
         cells.push(`
           <button type="button" class="cal-cell ${isOffDay ? "cal-off" : ""} ${isDone ? "cal-done" : ""} ${isActive ? "cal-active" : ""}" data-date="${dStr}">
             <div class="cal-day-row">
-              <span class="${isTodayCell ? "cal-today-num" : ""}">${day}</span>
+              <span class="cal-day-left">
+                <span class="${isTodayCell ? "cal-today-num" : ""}">${day}</span>
+                ${holidayName ? `<span class="cal-holiday-inline" title="${holidayName}">${holidayName}</span>` : (isMakeup ? `<span class="cal-makeup-inline">補班</span>` : "")}
+              </span>
               ${calWeatherHtml}
             </div>
-            ${holidayName ? `<div class="cal-holiday-name" title="${holidayName}">${holidayName}</div>` : (isMakeup ? `<div class="cal-steps cal-steps-empty" style="font-size:0.60rem;">補班</div>` : "")}
             ${stepsHtml}
             ${isDone
               ? `<div class="cal-shoe">${logObj.shoe_id}</div>`
-              : (steps != null && steps > 0 ? `<div class="cal-pending">未選</div>` : "")}
+              : (steps != null && steps > 0 ? `<div class="cal-pending">未選</div>` : `<div class="cal-pending-empty"></div>`)}
           </button>
         `);
       }
@@ -5986,6 +6670,8 @@
         document.getElementById("mShoeDailyLimit").value = shoe ? Number(shoe.daily_steps_limit || 0) : 0;
         document.getElementById("mShoeCost").value = shoe ? Number(shoe.cost || 0) : 0;
         document.getElementById("mShoeStartDate").value = shoe ? (shoe.start_date || "") : new Date().toISOString().slice(0, 10);
+      const retDateEl = document.getElementById("mShoeRetiredDate");
+      if (retDateEl) retDateEl.value = shoe ? (shoe.retired_date || "") : "";
         const repSel = document.getElementById("mShoeReplaces");
         if (repSel) {
           const currId = shoe?.shoe_id || "";
@@ -6069,6 +6755,7 @@
           waterproof: waterproofVal,
           cost: Number(document.getElementById("mShoeCost").value || 0),
           start_date: document.getElementById("mShoeStartDate").value || "",
+          retired_date: document.getElementById("mShoeRetiredDate")?.value || "",
           replaces_shoe_id: document.getElementById("mShoeReplaces")?.value || "",
           total_steps: Number(document.getElementById("mShoeInitSteps").value || 0),
         };
@@ -6095,6 +6782,7 @@
           state.weekStart = weekStartSel.value;
           localStorage.setItem(WEEK_START_KEY, state.weekStart);
           renderMonthlyCalendar();
+          renderActivityHeatmap();
           renderCharts();
           showToast(state.weekStart === "sun" ? "已切換為週日起始" : "已切換為週一起始");
         });

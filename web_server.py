@@ -419,6 +419,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "error": "缺少 date 或 shoe_id"}, HTTPStatus.BAD_REQUEST)
                 return
 
+            if shoe_id != "HOME":
+                shoes_df_chk = load_shoes()
+                s_row = shoes_df_chk[shoes_df_chk["shoe_id"] == shoe_id]
+                if not s_row.empty:
+                    sd = str(s_row.iloc[0].get("start_date") or "").strip()
+                    rd = str(s_row.iloc[0].get("retired_date") or "").strip()
+                    logs_df_chk = load_daily_log()
+                    same_existing = False
+                    if not logs_df_chk.empty:
+                        m_ex = logs_df_chk[logs_df_chk["date"] == date_str]
+                        if not m_ex.empty and str(m_ex.iloc[0].get("shoe_id") or "").strip() == shoe_id:
+                            same_existing = True
+                    if not same_existing:
+                        if sd and date_str < sd:
+                            self._send_json(
+                                {"ok": False, "error": f"{shoe_id} 的購入/啟用日為 {sd}，不可選在 {date_str}"},
+                                HTTPStatus.BAD_REQUEST,
+                            )
+                            return
+                        if rd and date_str > rd:
+                            self._send_json(
+                                {"ok": False, "error": f"{shoe_id} 已於 {rd} 退役/報廢，不可選在 {date_str}"},
+                                HTTPStatus.BAD_REQUEST,
+                            )
+                            return
+
             manual_steps_raw = body.get("manual_steps")
             manual_steps = 0
             if manual_steps_raw not in (None, ""):
@@ -638,6 +664,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     default_insole_id=default_insole_id,
                     cost=int(body.get("cost") or 0),
                     replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip(),
+                    retired_date=str(body.get("retired_date") or "").strip(),
                 )
                 WEB_LOGGER.info("新增鞋款 shoe=%s %s %s status=%s insole=%s", shoe_id, brand, model, body.get("status") or "stock", default_insole_id)
                 self._send_json(_build_state_payload())
@@ -668,6 +695,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     default_insole_id=default_insole_id,
                     cost=int(body.get("cost") or 0),
                     replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip() if "replaces_shoe_id" in body else None,
+                    retired_date=str(body.get("retired_date") or "").strip() if "retired_date" in body else None,
                 )
                 WEB_LOGGER.info("編輯鞋款 shoe=%s status=%s insole=%s", shoe_id, body.get("status") or "-", default_insole_id)
                 self._send_json(_build_state_payload())

@@ -31,6 +31,7 @@ SHOES_COLUMNS = [
     "default_insole_id",
     "cost",
     "replaces_shoe_id",
+    "retired_date",
 ]
 
 LOG_COLUMNS = [
@@ -285,6 +286,7 @@ def add_shoe(
     variant: str = "",
     cost: int = 0,
     replaces_shoe_id: str = "",
+    retired_date: str = "",
     shoes_path: Path = SHOES_CSV,
 ) -> None:
     """Append a new shoe to shoes_master.csv."""
@@ -314,6 +316,7 @@ def add_shoe(
                 "default_insole_id": "" if clean_id == "HOME" else (default_insole_id.strip() or "I00"),
                 "cost": max(0, int(cost)),
                 "replaces_shoe_id": "" if clean_id == "HOME" else replaces_shoe_id.strip(),
+                "retired_date": "" if clean_id == "HOME" else retired_date.strip(),
             }
         ]
     )
@@ -336,6 +339,7 @@ def update_shoe(
     default_insole_id: str | None = None,
     cost: int | None = None,
     replaces_shoe_id: str | None = None,
+    retired_date: str | None = None,
     shoes_path: Path = SHOES_CSV,
 ) -> None:
     """Update editable fields for an existing shoe without losing total_steps."""
@@ -374,6 +378,8 @@ def update_shoe(
     if replaces_shoe_id is not None:
         clean_rep = "" if clean_id == "HOME" or replaces_shoe_id.strip() == clean_id else replaces_shoe_id.strip()
         shoes_df.loc[mask, "replaces_shoe_id"] = clean_rep
+    if retired_date is not None:
+        shoes_df.loc[mask, "retired_date"] = "" if clean_id == "HOME" else retired_date.strip()
     save_shoes(shoes_df, shoes_path)
 
 
