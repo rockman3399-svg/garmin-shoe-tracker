@@ -1,0 +1,2130 @@
+    /* 客製色票來源：使用者提供之 Garmin 原廠網站截圖（極簡白底、細線邊框、天藍 CTA） */
+    :root, [data-theme="light"] {
+      --bg: #e9edf3;
+      --surface: #ffffff;
+      --surface-alt: #e8eef5;
+      --text: #0f172a;
+      --muted: #3f4654;
+      --border: #b8c4d4;
+      --border-strong: #0f172a;
+      --header-bg: #ffffff;
+      --header-text: #0f172a;
+      --garmin-blue: #006ba8;
+      --garmin-check: #5f7a0b;
+      --primary: #5bc2e7;
+      --primary-hover: #3baad4;
+      --primary-text: #0f172a;
+      --green: #0d6e66;
+      --green-bg: #ccfbf1;
+      --green-text: #0f4c48;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-text: #78350f;
+      --orange: #006ba8;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --red-text: #7f1d1d;
+      --purple: #334155;
+      --sky: #006fb3;
+      --sky-bg: #e0f2fe;
+      --sky-text: #074c72;
+      --stock: #4338ca;
+      --stock-bg: rgba(67, 56, 202, 0.14);
+      --slate-bg: #dce3ec;
+      --slate-text: #1e293b;
+      --ring-track: #cbd5e1;
+      --chart-text: #334155;
+      --chart-grid: rgba(15, 23, 42, 0.14);
+      --radius-sm: 4px;
+      --radius: 6px;
+      --radius-pill: 999px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #161a20;
+      --surface-alt: #1d222a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2c333d;
+      --border-strong: #f3f4f6;
+      --header-bg: #0f1115;
+      --header-text: #f3f4f6;
+      --garmin-blue: #38bdf8;
+      --garmin-check: #a8bd2d;
+      --primary: #5bc2e7;
+      --primary-hover: #7fd2f0;
+      --primary-text: #0f172a;
+      --green: #2dd4bf;
+      --green-bg: rgba(45, 212, 191, 0.12);
+      --green-text: #5eead4;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --amber-text: #fcd34d;
+      --orange: #38bdf8;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.12);
+      --red-text: #fca5a5;
+      --purple: #94a3b8;
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.12);
+      --sky-text: #7dd3fc;
+      --stock: #a5b4fc;
+      --stock-bg: rgba(165, 180, 252, 0.14);
+      --slate-bg: #252b34;
+      --slate-text: #d1d5db;
+      --ring-track: #2c333d;
+      --chart-text: #9ca3af;
+      --chart-grid: rgba(255, 255, 255, 0.08);
+      --radius: 2px;
+      --shadow: none;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .brand-home-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1;
+    }
+    .brand-tagline {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .brand-wordmark {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--header-text);
+      line-height: 1;
+    }
+    .brand-sep {
+      color: var(--border);
+      font-weight: 300;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 10px;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: transparent;
+      background: var(--surface-alt);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+      font-weight: 600;
+      padding: 10px 24px;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    .btn-light {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-light:hover:not(:disabled) {
+      border-color: var(--border-strong);
+    }
+    .btn-sm { padding: 4px 10px; font-size: 0.74rem; }
+
+    .breadcrumb {
+      max-width: 1280px;
+      margin: 18px auto 0;
+      padding: 0 28px;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .breadcrumb-path {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 22px auto 64px;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    .section-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .card-header .section-meta {
+      display: block;
+      line-height: 1.45;
+    }
+    .hint-text {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .hint-text strong {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .callout-info, .callout-warn {
+      padding: 7px 11px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+    .callout-info {
+      border-left: 3px solid var(--garmin-blue);
+      background: var(--sky-bg);
+      color: var(--sky-text);
+    }
+    .callout-warn {
+      border-left: 3px solid var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+    .callout-info strong, .callout-warn strong {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .manual-steps-box {
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .grid-4 > *, .grid-2 > *, .grid-3 > * { min-width: 0; max-width: 100%; }
+    @media (max-width: 1080px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: minmax(0, 1fr); }
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .header-inner, .breadcrumb, main { padding-left: 16px; padding-right: 16px; }
+      .grid-4 { grid-template-columns: minmax(0, 1fr); }
+      .card { padding: 14px; }
+      #kpiSection,
+      #garminEffKpis,
+      #ownershipCostKpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #kpiSection .kpi-card, #kpiSection .card,
+      #garminEffKpis .kpi-card, #garminEffKpis .card,
+      #ownershipCostKpis .kpi-card, #ownershipCostKpis .card {
+        padding: 12px 12px;
+      }
+      #kpiSection .kpi-value,
+      #garminEffKpis .kpi-value,
+      #ownershipCostKpis .kpi-value {
+        font-size: 1.24rem;
+      }
+      #ownershipCostKpis .kpi-value {
+        font-size: 1.12rem;
+      }
+      #kpiSection .kpi-label,
+      #garminEffKpis .kpi-label,
+      #ownershipCostKpis .kpi-label {
+        font-size: 0.72rem;
+      }
+      .sc-table-wrap th,
+      .sc-table-wrap td {
+        padding: 7px 5px;
+        font-size: 0.72rem;
+        white-space: nowrap;
+      }
+      .sc-table-wrap .badge {
+        padding: 2px 6px;
+        font-size: 0.66rem;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .card-flat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .kpi-value-blue { color: var(--garmin-blue); }
+    .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-new { background: var(--primary); color: var(--primary-text); }
+    .badge-green { background: var(--green-bg); color: var(--green-text); border-color: rgba(13, 110, 102, 0.35); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: rgba(180, 83, 9, 0.38); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: rgba(185, 28, 28, 0.35); }
+    .badge-sky { background: var(--sky-bg); color: var(--sky-text); border-color: rgba(0, 111, 179, 0.35); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate-text); border-color: var(--border); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.86rem;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+    .manual-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .manual-steps-grid .form-group {
+      min-width: 0;
+      gap: 4px;
+    }
+    .manual-steps-grid label {
+      font-size: 0.72rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .manual-steps-grid input {
+      width: 100%;
+      min-width: 0;
+      padding: 7px 8px;
+      font-size: 0.84rem;
+    }
+    @media (max-width: 640px) {
+      .manual-steps-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .manual-steps-grid input {
+        padding: 6px 7px;
+      }
+    }
+    .settings-group {
+      padding-top: 14px;
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .settings-group:first-of-type {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: none;
+    }
+    .settings-group-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .settings-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .settings-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .settings-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .settings-grid-2, .settings-grid-4 { grid-template-columns: minmax(0, 1fr); }
+    }
+    .danger-zone-head {
+      margin: 32px 0 12px;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .danger-zone-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--red-text);
+      letter-spacing: 0.01em;
+    }
+    .danger-zone-box {
+      border: 1px solid rgba(220, 38, 38, 0.42);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .danger-zone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .danger-zone-row:first-child {
+      border-top: none;
+    }
+    .danger-zone-info strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .danger-zone-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--red-text);
+      border: 1px solid rgba(220, 38, 38, 0.48);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    @media (max-width: 640px) {
+      .danger-zone-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    .focus-head-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .focus-head-controls .pill {
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) {
+      .focus-head-controls {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .focus-head-controls .pill-group {
+        width: 100%;
+        display: flex;
+        flex-wrap: nowrap;
+      }
+      .focus-head-controls .pill {
+        flex: 1 1 0;
+        text-align: center;
+        padding: 7px 6px;
+        font-size: 0.78rem;
+      }
+    }
+
+    .info-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .banner-error {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid rgba(185, 28, 28, 0.3);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 0.84rem;
+    }
+
+    /* Garmin 原廠風格極簡環狀指標卡 */
+    .garmin-ring-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-wrap { position: relative; width: 72px; height: 72px; flex-shrink: 0; }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-bar-track {
+      width: 100%;
+      height: 4px;
+      background: var(--ring-track);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .mini-bar-fill { height: 100%; }
+
+    /* Activity Rows */
+    .act-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .act-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-wrap { position: relative; height: 320px; width: 100%; }
+
+    /* 鞋款分類側欄 + 右側列表（參考原廠「請選擇分類」版型） */
+    .catalog-layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .catalog-layout { grid-template-columns: 1fr; } }
+    .catalog-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .catalog-sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      padding: 6px 12px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .cat-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-family: inherit;
+      padding: 8px 14px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .cat-item:hover { background: var(--surface-alt); }
+    .cat-item.active {
+      background: #666666;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .cat-count { font-size: 0.74rem; opacity: 0.85; font-variant-numeric: tabular-nums; }
+
+    /* 鞋款列表（自適應防爆版 3/2/1 欄底線分隔排版） */
+    .catalog-layout > * { min-width: 0; }
+    .shoe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+    .shoe-grid.view-grid {
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      padding-top: 6px;
+    }
+    .shoe-grid.view-grid .shoe-card {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      gap: 8px;
+    }
+    .shoe-grid.view-grid .shoe-thumb {
+      width: 100%;
+      height: 112px;
+      border-left-width: 1px !important;
+      border-bottom-width: 3px !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .shoe-grid.view-grid .shoe-thumb svg { width: 46px; height: 46px; }
+    .shoe-grid.view-grid .shoe-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+      background: #ffffff;
+    }
+    .shoe-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: calc(var(--radius-sm) - 1px);
+    }
+    .shoe-thumb-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+    }
+    .shoe-grid.view-grid .shoe-name {
+      white-space: normal !important;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.3;
+      min-height: 2.6em;
+      font-size: 0.84rem;
+    }
+    @media (max-width: 640px) {
+      .shoe-grid.view-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .shoe-grid.view-grid .shoe-thumb { height: 96px; }
+      .shoe-grid.view-grid .shoe-info { gap: 4px !important; }
+    }
+    @media (min-width: 1320px) { .shoe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .shoe-grid { grid-template-columns: minmax(0, 1fr); } }
+    .shoe-card {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 18px 4px;
+      background: transparent;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+      transition: background 0.15s ease;
+    }
+    .shoe-card:hover { background: var(--surface-alt); }
+    .shoe-card.is-retired { opacity: 0.72; background: var(--surface-alt); }
+    .shoe-card.is-retired .shoe-name { color: var(--muted); text-decoration: line-through; }
+    .shoe-card.is-retired .shoe-thumb { color: var(--muted); }
+    .shoe-card.is-stock { background: var(--surface-alt); border-bottom-style: dashed; }
+    .shoe-card.is-stock .shoe-name { color: var(--text); }
+    .shoe-card.is-home { background: var(--surface-alt); }
+    .shoe-card.is-home .shoe-name { color: var(--text); }
+    .shoe-thumb {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text);
+    }
+    .shoe-thumb svg {
+      width: 30px;
+      height: 30px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .shoe-thumb-code {
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .shoe-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .shoe-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--garmin-blue);
+      line-height: 1.3;
+    }
+    .shoe-sku {
+      font-size: 0.72rem;
+      color: #888888;
+      letter-spacing: 0.02em;
+    }
+    .shoe-metric {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .progress-track { width: 100%; height: 3px; background: var(--ring-track); overflow: hidden; margin-top: 2px; }
+    .progress-fill { height: 100%; transition: width 0.25s ease; }
+
+    /* 選擇框樣式按鈕（取代圓形膠囊） */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .pill.active {
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; background: var(--surface); }
+    th, td { padding: 11px 14px; border: 1px solid var(--border); text-align: left; }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+    }
+    .table-wrap { max-height: 620px; overflow: auto; border: 1px solid var(--border); border-radius: 0; }
+    #sec-history .table-wrap { max-height: none; }
+    #sec-history th, #sec-history td { padding: 8px 10px; }
+    .spec-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    .spec-check svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* 手機版 Garmin 同款兩條線漢堡選單 */
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--header-text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .mobile-menu-btn { display: inline-flex; }
+      header .header-inner {
+        position: relative;
+        flex-wrap: nowrap;
+        padding: 12px 16px;
+      }
+      header .top-nav {
+        display: none;
+      }
+      header .toolbar {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 2px;
+        margin-left: auto;
+      }
+      header.menu-open .top-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        position: fixed;
+        top: 56px;
+        left: 0;
+        right: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        padding: 4px 20px 8px;
+        z-index: 60;
+      }
+      header.menu-open .top-nav-link {
+        padding: 15px 0;
+        font-size: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+      header.menu-open .top-nav-link:last-child { border-bottom: none; }
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .top-nav-link {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: 0.03em;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .top-nav-link:hover, .top-nav-link.active {
+      color: var(--garmin-blue);
+      border-bottom-color: var(--garmin-blue);
+    }
+
+    .page-title-strip {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .page-title-strip h2 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+    .page-title-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* 原廠淺灰置中子頁籤列（藍底線選中態） */
+    .subnav-bar {
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .subnav-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 28px;
+    }
+    .subnav-inner::-webkit-scrollbar { display: none; }
+    .subnav-inner > * { flex-shrink: 0; white-space: nowrap; }
+    .cat-icon { display: none; }
+    @media (max-width: 900px) {
+      .subnav-inner {
+        justify-content: flex-start;
+        padding: 0 16px;
+        gap: 20px;
+      }
+      .catalog-sidebar {
+        background: var(--surface-alt);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        margin: 0 -16px 14px;
+        padding: 0;
+      }
+      .catalog-sidebar-title {
+        display: none;
+      }
+      #shoeFilterPills {
+        flex-direction: row !important;
+        align-items: stretch;
+        gap: 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 0 8px;
+      }
+      #shoeFilterPills::-webkit-scrollbar { display: none; }
+      #shoeFilterPills .cat-group-title {
+        display: none;
+      }
+      #shoeFilterPills .cat-item {
+        width: auto;
+        min-width: 72px;
+        height: auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 12px 10px 9px;
+        border: none;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 500;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      #shoeFilterPills .cat-item .cat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        color: currentColor;
+      }
+      #shoeFilterPills .cat-item .cat-count {
+        display: none;
+      }
+      #shoeFilterPills .cat-item.active {
+        color: var(--text);
+        font-weight: 600;
+        border-bottom-color: var(--garmin-blue);
+        background: transparent;
+      }
+    }
+    .subnav-bar .pill {
+      padding: 12px 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      letter-spacing: 0.04em;
+    }
+    .subnav-bar .pill:hover { color: var(--text); }
+    .subnav-bar .pill.active {
+      color: var(--text);
+      font-weight: 600;
+      background: transparent;
+      border-bottom-color: var(--garmin-blue);
+    }
+    .subnav-range-bar {
+      background: transparent;
+      border: none;
+    }
+    .subnav-range-strip {
+      background: #e2e7ee;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .subnav-range-strip {
+      background: #1d222a;
+    }
+    .subnav-range-bar .pill {
+      padding: 12px 6px 10px;
+      border-bottom-width: 3px;
+    }
+    .subnav-range-bar .pill.active {
+      color: var(--text);
+      font-weight: 700;
+      border-bottom-color: var(--border-strong);
+    }
+    .subnav-range-meta {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 6px 28px 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .subnav-range-meta {
+        padding: 6px 16px 0;
+        text-align: left;
+      }
+    }
+
+    /* 原廠無框置中細線圖示格 */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 28px 24px;
+      padding: 16px 0 8px;
+    }
+    @media (max-width: 1080px) { .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pill-group::-webkit-scrollbar { display: none; }
+    @media (max-width: 640px) {
+      .pill-group {
+        max-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .pill-group .pill {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      #trendGroupPills {
+        width: 100%;
+        display: flex;
+        border: none;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        gap: 0;
+      }
+      #trendGroupPills .pill {
+        flex: 1 1 0;
+        text-align: center;
+        border: none;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        padding: 10px 6px;
+        font-size: 0.78rem;
+      }
+      #trendGroupPills .pill.active {
+        color: var(--text);
+        font-weight: 700;
+        border-bottom-color: var(--garmin-blue);
+        background: transparent;
+      }
+    }
+    @media (max-width: 600px) { .feature-grid { grid-template-columns: 1fr; } }
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 8px 12px;
+    }
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      stroke: var(--text);
+      fill: none;
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .feature-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .feature-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 220px;
+    }
+
+    section[id] { scroll-margin-top: 120px; }
+
+    /* 右下角深灰圓形回到頂部按鈕 */
+    .back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #4d4d4d;
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      transition: background 0.15s ease;
+    }
+    .back-to-top:hover { background: #1a1a1a; }
+    .back-to-top.visible { display: flex; }
+
+    /* Garmin Connect「生活習慣記錄」橫向滑動打卡方塊條（一次顯示一週 7 格） */
+    .week-checkin-strip {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+    .week-checkin-strip::-webkit-scrollbar { display: none; }
+    .checkin-cell {
+      flex: 0 0 calc((100% - 36px) / 7);
+      scroll-snap-align: start;
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .checkin-weekday {
+      font-size: 0.7rem;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+    }
+    .checkin-cell.active .checkin-weekday {
+      background: var(--border-strong);
+      color: var(--bg);
+      font-weight: 700;
+    }
+    .checkin-box {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+    .checkin-cell.active .checkin-box { border-color: var(--border-strong); border-width: 1.5px; }
+    .checkin-cell.done .checkin-box { background: var(--green-bg); border-color: rgba(149, 168, 40, 0.45); }
+    .checkin-date { font-size: 0.66rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    /* Body Battery 雙點範圍條 */
+    .bb-range-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background: var(--ring-track);
+      margin-top: 7px;
+      border-radius: 999px;
+    }
+    .bb-range-fill {
+      position: absolute;
+      top: 0;
+      height: 6px;
+      background: var(--garmin-blue);
+      border-radius: 999px;
+      opacity: 0.45;
+    }
+    .bb-dot {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .bb-dot-low { background: #e5a97c; border: 1.5px solid var(--surface); }
+    .bb-dot-high { background: var(--garmin-blue); border: 1.5px solid var(--surface); }
+
+    /* 每日選鞋：每月行事曆視圖 */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .cal-legend > span {
+      white-space: nowrap;
+    }
+    .cal-rain-icon { display: none; }
+    .cal-steps-short, .wk-short { display: none; }
+    .heatmap-scroll {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .heatmap-layout {
+      display: inline-grid;
+      grid-template-columns: 20px auto;
+      grid-template-rows: 16px auto;
+      gap: 4px 6px;
+      align-items: start;
+    }
+    .heatmap-months {
+      grid-column: 2;
+      display: grid;
+      grid-auto-flow: column;
+      gap: 3px;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    .heatmap-months span { width: 11px; white-space: nowrap; }
+    .heatmap-wklabels {
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+      font-size: 0.62rem;
+      color: var(--muted);
+      line-height: 11px;
+      text-align: right;
+    }
+    .heatmap-grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 11px);
+      gap: 3px;
+    }
+    .hm-cell {
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      background: #e2e8f0;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+      opacity: 1;
+      transition: transform 0.1s ease;
+    }
+    [data-theme="dark"] .hm-cell {
+      background: var(--ring-track);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      opacity: 0.5;
+    }
+    [data-theme="dark"] .hm-cell[data-lv] { opacity: 1; }
+    .hm-cell:hover { transform: scale(1.25); opacity: 1; outline: 1px solid var(--text); }
+    .hm-cell.hm-pad { background: transparent; box-shadow: none; pointer-events: none; opacity: 0; }
+    .hm-cell[data-lv="1"] { opacity: 1; background: #7dd3fc; }
+    .hm-cell[data-lv="2"] { opacity: 1; background: #0ea5e9; }
+    .hm-cell[data-lv="3"] { opacity: 1; background: #0369a1; }
+    .hm-cell[data-lv="4"] { opacity: 1; background: #dc2626; }
+    [data-theme="dark"] .hm-cell[data-lv="1"] { opacity: 1; background: #0c4a6e; }
+    [data-theme="dark"] .hm-cell[data-lv="2"] { opacity: 1; background: #0284c7; }
+    [data-theme="dark"] .hm-cell[data-lv="3"] { opacity: 1; background: #38bdf8; }
+    [data-theme="dark"] .hm-cell[data-lv="4"] { opacity: 1; background: #f87171; }
+    .hm-mode-sleep .hm-cell[data-lv="1"] { background: #fbbf24; }
+    .hm-mode-sleep .hm-cell[data-lv="2"] { background: #d97706; }
+    .hm-mode-sleep .hm-cell[data-lv="3"] { background: #0d9488; }
+    .hm-mode-sleep .hm-cell[data-lv="4"] { background: #0f766e; }
+    [data-theme="dark"] .hm-mode-sleep .hm-cell[data-lv="1"] { background: #78350f; }
+    [data-theme="dark"] .hm-mode-sleep .hm-cell[data-lv="2"] { background: #d97706; }
+    [data-theme="dark"] .hm-mode-sleep .hm-cell[data-lv="3"] { background: #0d9488; }
+    [data-theme="dark"] .hm-mode-sleep .hm-cell[data-lv="4"] { background: #2dd4bf; }
+    .hm-mode-stress .hm-cell[data-lv="1"] { background: #4ade80; }
+    .hm-mode-stress .hm-cell[data-lv="2"] { background: #f59e0b; }
+    .hm-mode-stress .hm-cell[data-lv="3"] { background: #ea580c; }
+    .hm-mode-stress .hm-cell[data-lv="4"] { background: #b91c1c; }
+    [data-theme="dark"] .hm-mode-stress .hm-cell[data-lv="1"] { background: #14532d; }
+    [data-theme="dark"] .hm-mode-stress .hm-cell[data-lv="2"] { background: #a16207; }
+    [data-theme="dark"] .hm-mode-stress .hm-cell[data-lv="3"] { background: #ea580c; }
+    [data-theme="dark"] .hm-mode-stress .hm-cell[data-lv="4"] { background: #ef4444; }
+    .heatmap-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .heatmap-legend .hm-cell { pointer-events: none; flex-shrink: 0; }
+    .hm-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .lineage-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lineage-branch {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: var(--surface-alt);
+    }
+    .lineage-children {
+      margin-left: 16px;
+      padding-left: 14px;
+      border-left: 2px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .lineage-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+      position: relative;
+    }
+    .lineage-node:hover { border-color: var(--garmin-blue); }
+    .lineage-children > .lineage-item > .lineage-node::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      width: 14px;
+      height: 2px;
+      background: var(--border-strong);
+    }
+    .lineage-node-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 0.82rem;
+    }
+    .lineage-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .lineage-node-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .site-footer {
+      margin-top: 48px;
+      background: #000000;
+      color: #d1d5db;
+      padding: 28px 16px 32px;
+      text-align: center;
+      font-size: 0.76rem;
+      border-top: 1px solid #1f2937;
+    }
+    .site-footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .site-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+    }
+    .site-footer-links a {
+      color: #e5e7eb;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.12s ease;
+    }
+    .site-footer-links a:hover {
+      color: #38bdf8;
+    }
+    .site-footer-meta {
+      color: #9ca3af;
+      font-size: 0.72rem;
+      line-height: 1.6;
+    }
+    /* ASICS + adidas 雙欄多條件篩選抽屜 */
+    .filter-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .filter-drawer-panel {
+      width: min(560px, 100%);
+      max-height: 82vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    .filter-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .filter-drawer-body {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      min-height: 280px;
+      max-height: 58vh;
+      overflow: hidden;
+    }
+    .filter-drawer-tabs {
+      background: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .filter-drawer-tab {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 12px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      font-family: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .filter-drawer-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      border-left-color: var(--garmin-blue);
+    }
+    .filter-drawer-options {
+      padding: 10px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .filter-drawer-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.84rem;
+      border: 1px solid transparent;
+    }
+    .filter-drawer-opt:hover { background: var(--surface-alt); }
+    .filter-drawer-opt.checked {
+      background: var(--sky-bg);
+      color: var(--sky-text);
+      border-color: rgba(0, 124, 195, 0.25);
+      font-weight: 600;
+    }
+    .filter-drawer-foot {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    @media (max-width: 640px) {
+      .filter-drawer-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .filter-drawer-panel {
+        width: 100%;
+        border-radius: 12px 12px 0 0;
+        border-bottom: none;
+        max-height: 85vh;
+      }
+    }
+    /* ASICS 風格「價格 × 鞋底特性」階梯圖 */
+    .tier-ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tier-ladder-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 8px;
+      align-items: center;
+      font-size: 0.75rem;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .tier-ladder-row:hover { border-color: var(--garmin-blue); }
+    .tier-ladder-bar {
+      grid-column: 1 / -1;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .tier-ladder-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--garmin-blue), var(--stock));
+    }
+    @media (max-width: 640px) {
+      .insoles-table-wrap { border: 1px solid var(--border); overflow: visible; }
+      .insoles-table-wrap table,
+      .insoles-table-wrap tbody { display: block; width: 100%; }
+      .insoles-table-wrap thead { display: none; }
+      .insoles-table-wrap tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 6px 10px;
+        align-items: center;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .insoles-table-wrap tr:has(td[colspan="5"]) {
+        display: block;
+        padding: 8px 12px;
+      }
+      .insoles-table-wrap td {
+        border: none;
+        padding: 0;
+        min-width: 0;
+      }
+      .insoles-table-wrap td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 0.82rem; }
+      .insoles-table-wrap td:nth-child(2) { grid-column: 2; grid-row: 1; font-size: 0.86rem; font-weight: 600; }
+      .insoles-table-wrap td:nth-child(4) { grid-column: 3; grid-row: 1; justify-self: end; }
+      .insoles-table-wrap td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; font-size: 0.76rem; color: var(--muted); }
+      .insoles-table-wrap td:nth-child(3)::before { content: "累積步數："; }
+      .insoles-table-wrap td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; font-size: 0.74rem; color: var(--muted); line-height: 1.45; }
+      .sys-log-table-wrap table,
+      .sys-log-table-wrap tbody { display: block; width: 100%; }
+      .sys-log-table-wrap thead { display: none; }
+      .sys-log-table-wrap tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sys-log-table-wrap td {
+        border: none;
+        padding: 0;
+        min-width: 0;
+      }
+      .sys-log-table-wrap td:nth-child(1) { font-size: 0.74rem; color: var(--muted); margin-right: auto; white-space: nowrap; }
+      .sys-log-table-wrap td:nth-child(4) { flex: 0 0 100%; font-size: 0.76rem; line-height: 1.45; word-break: break-word; }
+      .settings-info-wrap th:first-child { width: 120px !important; }
+      .stairs-table-wrap table,
+      .stairs-table-wrap tbody,
+      .shoe-stats-wrap table,
+      .shoe-stats-wrap tbody { display: block; width: 100%; }
+      .stairs-table-wrap thead,
+      .shoe-stats-wrap thead { display: none; }
+      .stairs-table-wrap tr,
+      .shoe-stats-wrap tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .stairs-table-wrap td,
+      .shoe-stats-wrap td {
+        border: none;
+        padding: 0;
+        text-align: left !important;
+        font-size: 0.74rem;
+        min-width: 0;
+      }
+      .stairs-table-wrap td:nth-child(1),
+      .shoe-stats-wrap td:nth-child(1) { grid-column: 1 / -1; font-size: 0.86rem; font-weight: 600; }
+      .stairs-table-wrap td:nth-child(2)::before { content: "鞋底："; color: var(--muted); }
+      .stairs-table-wrap td:nth-child(3)::before { content: "天數："; color: var(--muted); }
+      .stairs-table-wrap td:nth-child(4)::before { content: "累積："; color: var(--muted); }
+      .stairs-table-wrap td:nth-child(5)::before { content: "日均："; color: var(--muted); }
+      .stairs-table-wrap td:nth-child(6)::before { content: "萬步爬升："; color: var(--muted); }
+      .stairs-table-wrap td:nth-child(7)::before { content: "單日最高："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(2) { grid-column: 1 / -1; font-size: 0.72rem; color: var(--muted); margin-top: -2px; }
+      .shoe-stats-wrap td:nth-child(3)::before { content: "天數："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(4)::before { content: "總步數："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(5)::before { content: "日均："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(6)::before { content: "最高："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(7)::before { content: "上限："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(8)::before { content: "超標："; color: var(--muted); }
+      .shoe-stats-wrap td:nth-child(9) { grid-column: 1 / -1; }
+      .shoe-stats-wrap td:nth-child(9)::before { content: "剩餘壽命："; color: var(--muted); }
+      .stairs-table-wrap td[colspan],
+      .shoe-stats-wrap td[colspan] { grid-column: 1 / -1; text-align: center !important; }
+    }
+    @media (max-width: 640px) {
+      .cal-card {
+        padding: 12px 6px;
+        margin-left: -6px;
+        margin-right: -6px;
+      }
+      .cal-header {
+        padding: 0 4px;
+      }
+      .cal-weekday { padding: 6px 2px; font-size: 0.70rem; }
+      .cal-cell { min-height: 66px; padding: 5px 3px; gap: 2px; overflow: hidden; }
+      .cal-day-row { font-size: 0.70rem; gap: 2px; }
+      .cal-dot { width: 5px; height: 5px; }
+      .cal-steps { font-size: 0.64rem; gap: 3px; max-width: 100%; }
+      .cal-steps-full, .wk-full, .cal-rain-text { display: none; }
+      .cal-steps-short, .wk-short { display: inline; }
+      .cal-rain-icon { display: inline-flex; align-items: center; color: var(--garmin-blue); flex-shrink: 0; }
+      .cal-shoe { font-size: 0.60rem; }
+    }
+    .cal-title { font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; color: var(--text); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+    .cal-weekday {
+      padding: 8px 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface-alt);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-cell {
+      min-height: 78px;
+      padding: 7px 8px;
+      border: none;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      transition: background 0.12s ease;
+    }
+    .cal-cell:hover:not(.cal-empty) { background: var(--surface-alt); }
+    .cal-cell.cal-empty { background: var(--surface-alt); opacity: 0.4; cursor: default; }
+    .cal-cell.cal-active { outline: 1.5px solid var(--border-strong); outline-offset: -1.5px; background: var(--surface-alt); z-index: 1; }
+    .cal-cell.cal-done { background: var(--surface); }
+    .cal-day-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .cal-dot-garmin { background: var(--garmin-blue); }
+    .cal-dot-android { background: var(--amber); }
+    .cal-dot-manual { background: var(--garmin-check); }
+    .cal-today-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--garmin-blue);
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    .cal-steps { font-size: 0.72rem; color: var(--text); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }
+    .cal-steps-empty { color: var(--muted); }
+    .cal-shoe {
+      width: 100%;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--green-text);
+      background: var(--green-bg);
+      border-radius: 4px;
+      padding: 1px 4px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cal-weekday-off { color: var(--red); }
+    .cal-cell.cal-off { background: var(--surface); }
+    .cal-cell.cal-off .cal-day-row > span:first-child { color: var(--red); }
+    .cal-cell.cal-done.cal-off { background: var(--surface); }
+    .cal-holiday-name {
+      width: 100%;
+      font-size: 0.60rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #0d9488;
+      border-radius: 4px;
+      padding: 1px 4px;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-pending { font-size: 0.62rem; color: var(--muted); padding: 0 2px; }
+    @media (max-width: 640px) {
+      .cal-today-num { min-width: 19px; height: 19px; font-size: 0.68rem; }
+      .cal-shoe { font-size: 0.58rem; padding: 1px 2px; }
+      .cal-holiday-name { font-size: 0.56rem; padding: 1px 3px; }
+    }
+
+    /* Google Fit 風格「過去 7 天達成目標」迷你雙環列 */
+    .goal-week-card {
+      margin-top: 20px;
+      padding: 18px 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .goal-week-rings {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      max-width: 100%;
+      padding: 2px 2px 4px;
+    }
+    .goal-week-rings::-webkit-scrollbar { display: none; }
+    .mini-goal-btn {
+      flex: 0 0 46px;
+      scroll-snap-align: end;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      background: transparent;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .mini-goal-btn:hover { background: var(--surface-alt); }
+    .mini-goal-btn.active {
+      color: var(--text);
+      font-weight: 700;
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+    .mini-goal-wk { font-size: 0.72rem; line-height: 1.1; }
+    .mini-goal-date { font-size: 0.58rem; color: var(--muted); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) {
+      .goal-week-card {
+        padding: 14px 12px;
+        gap: 12px;
+      }
+      .goal-week-rings {
+        width: 100%;
+        gap: 4px;
+      }
+      .mini-goal-btn {
+        flex: 0 0 calc((100% - 24px) / 7);
+        min-width: 0;
+        padding: 4px 0;
+      }
+      .mini-goal-btn svg {
+        width: 100%;
+        max-width: 34px;
+        height: auto;
+      }
+      .mini-goal-wk {
+        font-size: 0.68rem;
+      }
+      .mini-goal-date {
+        font-size: 0.56rem;
+      }
+    }
+
+    /* Garmin Connect 首頁「昨天 / 過去 7 天」橫向摘要條 */
+    .summary-row-list { display: flex; flex-direction: column; gap: 6px; }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .summary-row-label { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 500; }
+    .summary-row-value { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--radius);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 24px;
+      background: var(--border-strong);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 500;
+      z-index: 50;
+      display: none;
+    }
+    .history-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .history-filters {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .history-filters #logRangePills,
+      .history-filters #logFilterPills {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+      .history-filters #logSourceFilter,
+      .history-filters #logShoeFilter {
+        width: 100%;
+        max-width: none !important;
+      }
+      .history-table-wrap table,
+      .history-table-wrap tbody { display: block; width: 100%; }
+      .history-table-wrap thead { display: none; }
+      .history-table-wrap tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px 8px;
+        padding: 9px 11px;
+        border-bottom: 1px solid var(--border);
+      }
+      .history-table-wrap td {
+        border: none;
+        padding: 0;
+        font-size: 0.72rem;
+        line-height: 1.3;
+        min-width: 0;
+      }
+      .history-table-wrap td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 700; font-size: 0.80rem; white-space: nowrap; }
+      .history-table-wrap td:nth-child(7) {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        justify-self: end;
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 72%;
+      }
+      .history-table-wrap td:nth-child(7) .badge { padding: 1px 6px; font-size: 0.64rem; }
+      .history-table-wrap td:nth-child(7) span:last-child { font-size: 0.66rem !important; }
+      .history-table-wrap td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; font-size: 0.82rem; line-height: 1.25; }
+      .history-table-wrap td:nth-child(2) > div { font-size: 0.68rem !important; line-height: 1.2; }
+      .history-table-wrap td:nth-child(3)::before { content: "步數："; color: var(--muted); }
+      .history-table-wrap td:nth-child(4)::before { content: "距離："; color: var(--muted); }
+      .history-table-wrap td:nth-child(4)::after { content: " km"; color: var(--muted); }
+      .history-table-wrap td:nth-child(5)::before { content: "上/下樓："; color: var(--muted); }
+      .history-table-wrap td:nth-child(6)::before { content: "天氣："; color: var(--muted); }
+      .history-table-wrap td:nth-child(8) { display: none; }
+      .history-table-wrap td:nth-child(9) { grid-column: 1 / -1; font-size: 0.74rem; color: var(--muted); }
+      .history-table-wrap td:nth-child(9):empty { display: none; }
+      .history-table-wrap td[colspan] { grid-column: 1 / -1; text-align: center; }
+    }
+    .hidden { display: none !important; }
+  

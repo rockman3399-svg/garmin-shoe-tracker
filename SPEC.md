@@ -1,6 +1,6 @@
-# 系統規格書 (SPEC.md) — GaGo（`garmin-shoe-tracker`）
+# 系統規格書 (SPEC.md) — GarGo（`garmin-shoe-tracker`）
 
-- **品牌顯示名稱**：GaGo（`GA`rmin + `GO`ogle）
+- **品牌顯示名稱**：GarGo · Gear Analytics（`Gar`min + `Go`ogle）
 - **專案／倉庫名稱**：`garmin-shoe-tracker`
 - **專案路徑**：`C:\Users\Figno\.gemini\antigravity\scratch\garmin-shoe-tracker`
 - **最後更新**：2027-01-01
@@ -12,7 +12,7 @@
 本系統採用務實二層輕量架構（表現層與資料／收集層分離，無資料庫引擎，採本機 CSV + JSON 儲存；個人資料已完整透過 `.gitignore` 與公開程式碼隔離）：
 1. **Garmin 每日與歷史數據收集**：透過 `src/fetch_garmin.py` 與每日排程 `daily_job.py` 抓取步數、距離、樓層、卡路里、靜止心率、身體電量、壓力、**睡眠（時數／分數／深睡／REM）**與活動／Gear，存至 `data/garmin_data/`。
 2. **Android（Google Fit）歷史與備援**：透過 `src/android_fallback.py` 讀取 `ANDROID_STEPS_URL` 或 `data/android_data/`（彙總 Google Takeout），於 Garmin 缺檔或 `total_steps == 0` 時補齊並標記 `source: "android_google_fit"`。
-3. **實體鞋 × 鞋墊雙主檔與 Garmin 原廠風 Web GUI**：提供 **7 個 SPA 分頁**（`今日聚焦 / 每日選鞋 / 數據趨勢 / 裝備分析 / 鞋款總覽 / 歷史紀錄 / 設定`），支援手機瀏覽、Synology NAS Docker 部署、台灣與日本全區域天氣查詢、台灣國定假日高亮、動態建議步數上限、持有成本分析及 Web 端個人化參數設定。
+3. **實體鞋 × 鞋墊雙主檔與 Garmin 原廠風 Web GUI**：提供 **7 個 SPA 分頁**（`今日聚焦 / 每日選鞋 / 數據趨勢 / 裝備分析 / 鞋款總覽 / 歷史紀錄 / 設定`），支援手機瀏覽、Synology NAS Docker 部署、國內（台灣 4 區）／日本（47 都道府縣）／韓國／中國大陸／港澳／東南亞／歐美紐澳 6 段分流天氣查詢（點選 `出國` 標籤自動切換日本）、台灣國定假日高亮、動態建議步數上限、持有成本分析及 Web 端個人化參數設定。
 
 ---
 
@@ -68,28 +68,32 @@ sequenceDiagram
 
 | 檔案 / 路徑 | 層級 | 核心職責 |
 | :--- | :--- | :--- |
-| `src/fetch_garmin.py` | 資料收集層 | `login_garmin()` 支援 `~/.garminconnect` Token 快取；呼叫 `get_sleep_data()` 抓取 `sleep_hours / sleep_score / deep_sleep_hours / rem_sleep_hours`；支援批量回補、`--delay`、`--skip-existing`、`--demo` |
-| `src/android_fallback.py` | 資料收集層 | 解析 Google Fit / Takeout / Sheets（`steps, distance_km, total_kcal, active_min, heart_points`）；僅於 Garmin 缺檔或 0 步時補齊 |
-| `src/shoe_store.py` | 資料存取層 | 管理 `shoes_master.csv`（14 欄）、`insoles_master.csv`、`daily_log.csv`；支援 `add_shoe()`、`update_shoe()`（含 `variant / cost / start_date`）、`update_insole_status()`、`I00` 不跨鞋累加與 `HOME` 無鞋墊防呆 |
+| `src/fetch_garmin.py` | 資料收集層 | `login_garmin()` 支援 `~/.garminconnect` Token 快取；呼叫 `get_sleep_data()` 抓取 `sleep_hours / sleep_score / deep_sleep_hours / rem_sleep_hours / sleep_goal_hours`（取自 `dailySleepDTO.sleepNeed.actual` 或 `baseline`）；透過 `_resolve_device_name()`（`get_device_last_used()` / `get_devices()`，單次連線快取）自動取得真實手錶型號填入 `device_name`（失敗時退回 `"Garmin Device"`）；支援批量回補、`--delay`、`--skip-existing`、`--demo` |
+| `src/android_fallback.py` | 資料收集層 | 解析 Google Fit / Takeout / Sheets（`steps, distance_km, total_kcal, active_min, heart_points`）；僅於 Garmin 缺檔或 0 步時補齊；`upsert_android_step_entry()` 獨立寫入 `data/android_data/manual_google_fit.csv`（優先權：`Garmin > 手動 > Takeout／雲端`） |
+| `src/shoe_store.py` | 資料存取層 | 管理 `shoes_master.csv`（15 欄，含 `replaces_shoe_id` 前後代欄位）、`insoles_master.csv`、`daily_log.csv`；支援 `add_shoe()`、`update_shoe()`（含 `variant / cost / start_date / replaces_shoe_id`）、`update_insole_status()`、`I00` 不跨鞋累加與 `HOME` 無鞋墊防呆 |
 | `src/optional_rules/` | 選用規則層 | `tw_calendar.py`（台灣假日／補班日）、`weather_client.py`（Open-Meteo，預設新竹市 `24.8138, 120.9675`）、`rules_engine.py` |
 | `src/drive_shoes_loader.py` | 備用工具 | 舊版 Google Drive 鞋款匯入工具 |
 | `daily_job.py` | 排程入口 | 每日抓昨日 Garmin 數據，遇 0 步自動嘗試 Android 備援 |
-| `web_server.py` | 表現層（API） | HTTP 伺服器（`WEB_GUI_HOST` 預設 `127.0.0.1`、`WEB_GUI_PORT` 預設 `8502`）；管理 `data/settings.json`；日誌採 `RotatingFileHandler` 寫入 `logs/daily_job.log`（大量補齊僅寫 `range=` 摘要） |
-| `web/index.html` | 表現層（UI） | Garmin 原廠風格 RWD 單頁儀表板（7 分頁、共用語意圖表色譜、深／亮色高對比模式、零 Emoji、`minmax(0, 1fr)` 手機版排版） |
-| `Dockerfile` / `docker-compose.yml` | 部署層 | Synology NAS Container Manager 輕量映像（採用不含 `streamlit` 的 `requirements-web.txt`），掛載 `data/`、`logs/`、`.env:ro` 與 `garmin_tokens/` |
+| `web_server.py` | 表現層（API） | HTTP 伺服器（`WEB_GUI_HOST` 預設 `127.0.0.1`、`WEB_GUI_PORT` 預設 `8502`）；內建 `garmin_data/` 與 `android_data/` 記憶體簽章快取（採單次目錄 `stat().st_mtime_ns` 並快取 `garmin_meta`，免每次掃描 2,300+ 檔；寫入 API 透過 `_invalidate_data_caches()` 主動失效）與 HTTP `gzip` 壓縮回應；管理 `data/settings.json`；日誌採 `RotatingFileHandler` 寫入 `logs/daily_job.log`（大量補齊僅寫 `range=` 摘要） |
+| `web/index.html` | 表現層（UI） | Garmin 原廠風格 RWD 單頁儀表板（7 分頁、共用語意圖表色譜、統一 `--radius-sm / --radius / --radius-pill` 圓角變數、3 級提示排版系統（`.hint-text` 靜態說明／`.callout-info` 左藍條引導／`.callout-warn` 左橘條警示／`.manual-steps-box` 左強調邊框）與 `renderSourceBadge()` 來源標籤元件、深／亮色高對比模式且圖表採 Lazy render 切換無 lag、零 Emoji、`minmax(0, 1fr)` 手機版排版）；左上角顯示 `web/icon.svg`（智慧手錶置中跑鞋 Logo）＋`GARGO`（`GAR` 取 Garmin 藍、`GO` 取 Google 藍 `#4285F4`／紅 `#EA4335`）；首頁拆分為固定「今日聚焦」（恢復度／7 日目標環／前日摘要／7 日平均／GitHub 風格近一年滾動活動熱力圖，支援點擊格子檢視當日摘要並一鍵「前往編輯」跳轉至 `#log`）與聯動「區間統計總覽」（`日 / 週 / 月` 切換環狀指標、KPI 總覽與 8 張 4×2 關鍵分析指標，預設 `週（7 天）`，含鞋款輪換度與累積上/下樓）；全域統計區間預設 `7d`（近 7 天，避免一次繪製數千天圖表吃資源），且 `#charts` 與 `#analysis` 明確以徽章區分 `隨區間聯動`、`全期累積` 與 `固定週期對照`；全域 `.pill-group` 於手機版採單排橫滑不換行，`#trendGroupPills` 參考 Garmin 官網改為底線分頁列；今日聚焦標題列（`.focus-head-controls`）於手機版改為上下堆疊並維持 `日 / 週 / 月` 單排等寬，每日目標環（`.goal-week-rings`）改為支援**左右滑動的近 30 天橫向捲動列**（手機版可視區固定顯示 7 顆、桌機可橫滑／觸控板瀏覽，附 `MM/DD` 短日期且點選日期不再跳動視窗），並支援 `manual_google_fit.csv` 備援回填（藍 Garmin／綠 手動／橘 Android），區間 KPI 卡（`#kpiSection`）於手機版採緊湊 2×2 排版；月曆參考 Google 日曆風格（今日圓形藍底、假日青綠膠囊、鞋款圓角膠囊標籤與 3 色來源圓點），手機版改用單字星期、`k` 千步縮寫、小水滴雨天圖示與放寬卡片寬度（`.cal-card`）；待選鞋日期清單內建範圍篩選器（`近 30 天 / 近 90 天 / 全部`，預設 `近 30 天`）；鞋款累積里程採 6 階段生命週期色階（庫存虛線靛紫／磨合 0-10% 藍／成熟 10-65% 綠／衰敗 65-85% 橘黃／警戒過期 ≥85% 紅／淘汰淡灰）並附色票圖例；分類篩選 `#shoeFilterPills` 於手機版參考 Garmin 官網風格改為「圖示上／文字下＋藍底線」滿版橫滑列；鞋墊總覽（`.insoles-table-wrap`）於手機版自動轉為卡片式排版避免欄位裁切；表單 `.form-grid` 於窄螢幕改為單欄避免下拉截斷；裝備分析頂部 4 張洞察卡顯示 Top 3 排行，並新增「上下樓與鞋款負荷分析」（`stairsByShoeChart` + 含鞋底特性／每萬步爬升表格）；`.stairs-table-wrap` 與 `.shoe-stats-wrap` 於手機版自動轉為雙欄卡片式排版避免欄位裁切；支援過去日期手動補登／修改 Google Fit 5 欄位（`.manual-steps-grid` 桌機 5 欄／手機 3 欄緊湊排版，並明確標示來源為 `手動補登`、`Takeout 匯入` 或 `尚未建檔`）；雙來源比較表（`.sc-table-wrap`）手機版緊湊不裁切，僅於兩邊皆 `> 0` 時計算差值，並統一來源標籤（`Garmin` / `手動補登` / `Google Fit` / `待補`）；歷史紀錄表（`.history-table-wrap`）同步使用 `renderSourceBadge()`，於手機版自動轉為卡片式排版並將篩選列整齊排成 3 列，內建日期範圍（預設 `30d`）、來源與鞋款篩選器，超載篩選按鈕文字隨 `daily_overload_steps` 動態更新；頁尾採 Garmin 風格深黑導覽列（`.site-footer`） |
+| `web/css/styles.css` | 表現層（樣式） | 由 `web/index.html` 抽離之獨立樣式表（1,946 行，含深／亮色變數、RWD、雙欄篩選抽屜、價格階梯圖、Garmin 頁尾與手機版卡片式表格，由 `web_server.py` 支援 `gzip` 輸出） |
+| `web/icon.svg` / `web/manifest.json` | PWA 資源 | 智慧手錶（彩虹 7 色漸層錶環）置中天藍跑鞋向量圖示與 Web App Manifest（名稱 `GarGo · Gear Analytics`、`standalone`） |
+| `Dockerfile` / `docker-compose.yml` | 部署層 | Synology NAS Container Manager 輕量映像（採用不含 `streamlit` 的 `requirements-web.txt`），掛載 `data/`、`logs/`、`.env:ro`、`garmin_tokens/` 與 `./web:/app/web:ro` |
 | `scripts/register_windows_task.ps1` | 排程腳本 | 透過 `schtasks` 註冊每日定時執行 `daily_job.py` |
+| `scripts/deploy_nas.bat` | 部署腳本 | （`.gitignore` 排除）透過 SMB 僅同步程式碼至 NAS，絕不覆蓋 `data/`、`logs/`、`.env`、`garmin_tokens/` |
 
 ### `web_server.py` API 端點
-- `GET`：`/`、`/index.html`、`/icon.svg`、`/manifest.json`、`/api/data`、`/api/logs`（最後 200 行）、`/api/holidays?year=YYYY`
-- `POST`：`/api/log`（Garmin 缺檔時可採 Google Fit 記帳）、`/api/toggle-status`、`/api/shoe/add`、`/api/shoe/update`、`/api/insole/status`、`/api/settings/save`（更新 `data/settings.json` 非機密參數）、`/api/sync-garmin`（上限 180 天 + `skip_existing`）、`/api/sync-android`、`POST /api/sync-drive`（備用）
+- `GET`：`/`、`/index.html`、`/css/*`、`/js/*`（含 `gzip`）、`/icon.svg`、`/manifest.json`、`/api/shoe-image/<filename>`（讀取 `data/shoes_images/` 本機鞋照）、`/api/data`、`/api/logs`（最後 200 行）、`/api/holidays?year=YYYY`
+- `POST`：`/api/log`（支援 `manual_steps / manual_distance_km / manual_heart_points / manual_kcal / manual_active_min`；無真實 Garmin 步數時僅於前端有實際編輯（`dirty` 旗標）且數值與既有 Takeout 資料不同時，才另存至 `manual_google_fit.csv` 與 fallback JSON，避免單純選鞋存檔誤將 Takeout 轉標為手動補登；**`date >= today` 強制回傳 HTTP `400` 禁止手補**）、`/api/android/batch-upsert`（多日批次寫入 `manual_google_fit.csv`，略過今日／未來）、`/api/toggle-status`、`/api/shoe/add`、`/api/shoe/update`、`/api/insole/status`、`/api/settings/save`（更新 `data/settings.json` 非機密參數）、`/api/sync-garmin`（上限 180 天 + `skip_existing`）、`/api/sync-android`、`POST /api/sync-drive`（備用）
 
 ---
 
 ## 5. 資料模型規格
 
-### 5.1 `data/shoes_master.csv`（14 欄位）
-- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost`
+### 5.1 `data/shoes_master.csv`（15 欄位）
+- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost, replaces_shoe_id`
 - `shoe_id` 採 **4 碼**內部主鍵（`A010`、`B010`…，`HOME` 維持不變）；介面優先顯示 `brand model variant`。
+- `replaces_shoe_id`：選填，記錄此雙接替之前代 `shoe_id`；鞋款卡片自動顯示 `前代 / 後繼` 標籤，且「鞋款總覽」支援雙欄多條件篩選抽屜（`hasSoleTrait()` 自動忽略 `無/非/沒` 否定詞如 `無緩震與足弓支撐`）、底部同時提供樹狀「世代接替族譜」、`BASIC → HIGH`「價格定位階梯圖」、ASICS 風格「鞋底特性 → `└` 子系列」分類樹，以及自動偵測之「同品牌系列家族」（可透過 `#lineageSortSelect` 切換 `狀態 / 日期 / 步數 / 價格 / 編號` 排序，點擊節點可直接編輯）；支援 `列表 / 格狀` 切換（預設 `列表`；有補本機鞋照時可切 `格狀` 雙欄瀏覽）與選填本機鞋照 `data/shoes_images/<shoe_id>.png|jpg|webp`（已列入 `.gitignore`）。
 - `variant`：分支／版本（如 `ATC`、`PLATINUM`、`Gore-tex`、`Sportswear`、`奧運限定版`）。
 - `cost`：購入價格（NT$，遺忘舊鞋填 `0` 不參與平均與每萬步成本計算）。
 - `slot`：統一為 **`主分類 / 輔助說明`**；主分類精簡為 5 大類（`運動跑鞋 / 越野跑鞋 / 休閒板鞋 / 重機車靴 / 休閒皮靴`），退役原因為 `光榮除役 / 久穿不合捐出 / 試穿退貨`；輔助特性（`支撐 / 緩震 / 彈力 / 越野 / 防碾`、`真皮/皮革 / 麂皮 / 假皮`、`關節保護 / 打檔片`）與 `/` 後備註並存，不增開稀疏欄位。
@@ -103,9 +107,11 @@ sequenceDiagram
 - 同日更新時先扣回舊紀錄步數（實體鞋與非 `I00` 鞋墊）再重新累加；`notes` 支援情境與體感快選標籤（`輕鬆 / 剛好 / 痠痛 / 出國 / 國內旅遊 / 展覽久站 / 重機騎乘 / 跑步比賽 / 商務出差`）。
 
 ### 5.4 `data/settings.json`（非機密個人化參數）
+- 設定頁依語意分為三組排版：`警戒與超載`（2 欄）、`恢復度計算（前日負荷 × 睡眠）`（桌機 4 欄／平板 2×2／手機 1 欄）、`裝置顯示名稱`（獨立一列）；「系統執行日誌」（`.sys-log-table-wrap`）於手機版轉為雙列卡片式顯示，卡片副標（`.card-header .section-meta`）固定為 `block` 避免行內 `<code>` 垂直斷欄；頁面底部提供 GitHub 風格 **Danger Zone**（強制覆寫重抓近 7 天 Garmin、重設 `settings.json` 為預設值、清除瀏覽器 `garmin_shoe_*` 介面偏好，皆附二次確認）。
 - `daily_overload_steps`（預設 `15000`）、`shoe_limit_warn_pct`（預設 `80`）
 - `load_low_steps`（預設 `8000`，`× 0.8`）、`load_high_steps`（預設 `15000`，`× 0.5`）
 - `sleep_good_hours`（預設 `7.0`，`× 1.0`）、`sleep_warn_hours`（預設 `6.0`，`× 0.85`）
+- `android_device_name`（預設 `"Android Phone"`，用於 Google Fit 備援與手動補登之裝置顯示名稱）
 
 ---
 

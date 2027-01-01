@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import os
@@ -24,6 +25,7 @@ from src.android_fallback import (
     build_fallback_record,
     collect_android_steps,
     load_android_steps_from_local_dir,
+    upsert_android_step_entry,
 )
 from src.drive_shoes_loader import sync_shoes_from_drive_url
 from src.fetch_garmin import (
@@ -124,21 +126,10 @@ def _build_settings_summary() -> dict[str, Any]:
         else "-"
     )
 
-    garmin_files = sorted(DEFAULT_OUTPUT_DIR.glob("garmin_*.json")) if DEFAULT_OUTPUT_DIR.exists() else []
-    garmin_dates = [p.stem.replace("garmin_", "") for p in garmin_files]
-    garmin_last_mtime = (
-        datetime.fromtimestamp(max(p.stat().st_mtime for p in garmin_files)).strftime("%Y-%m-%d %H:%M:%S")
-        if garmin_files
-        else "-"
-    )
-    latest_fetched_at = "-"
-    if garmin_files:
-        try:
-            newest_p = max(garmin_files, key=lambda p: p.stat().st_mtime)
-            latest_fetched_at = str(json.loads(newest_p.read_text(encoding="utf-8")).get("fetched_at") or garmin_last_mtime)
-        except Exception:
-            latest_fetched_at = garmin_last_mtime
-
+    g_meta = _GARMIN_CACHE.get("meta") or {}
+    if not g_meta:
+        _load_garmin_by_date_cached()
+        g_meta = _GARMIN_CACHE.get("meta") or {}
     shoes_csv = BASE_DIR / "data" / "shoes_master.csv"
     daily_log_csv = BASE_DIR / "data" / "daily_log.csv"
     return {
@@ -157,14 +148,15 @@ def _build_settings_summary() -> dict[str, Any]:
         "load_high_steps": int(user_cfg.get("load_high_steps", 15000)),
         "sleep_good_hours": float(user_cfg.get("sleep_good_hours", 7.0)),
         "sleep_warn_hours": float(user_cfg.get("sleep_warn_hours", 6.0)),
+        "android_device_name": str(user_cfg.get("android_device_name") or "").strip() or "Android Phone",
         "weather_location": os.getenv("WEATHER_LOCATION_NAME", "Hsinchu").strip() or "Hsinchu",
         "weather_lat": os.getenv("WEATHER_LAT", "24.8138").strip() or "24.8138",
         "weather_lon": os.getenv("WEATHER_LON", "120.9675").strip() or "120.9675",
         "web_gui_port": PORT,
         "sync_status": {
-            "garmin_count": len(garmin_files),
-            "garmin_range": f"{garmin_dates[0]} ~ {garmin_dates[-1]}" if garmin_dates else "-",
-            "garmin_last_sync": latest_fetched_at,
+            "garmin_count": g_meta.get("count", 0),
+            "garmin_range": g_meta.get("range", "-"),
+            "garmin_last_sync": g_meta.get("last_sync", "-"),
             "android_last_sync": android_last_mtime,
             "shoes_last_update": _fmt_mtime(shoes_csv),
             "log_last_update": _fmt_mtime(daily_log_csv),
@@ -178,12 +170,31 @@ def _build_settings_summary() -> dict[str, Any]:
     }
 
 
-def _build_state_payload() -> dict[str, Any]:
-    shoes_df = load_shoes()
-    insoles_df = load_insoles()
-    log_df = load_daily_log()
+_GARMIN_CACHE: dict[str, Any] = {"sig": None, "data": {}, "meta": {}}
+_ANDROID_CACHE: dict[str, Any] = {"sig": None, "data": {}}
 
+
+def _invalidate_data_caches() -> None:
+    _GARMIN_CACHE["sig"] = None
+    _ANDROID_CACHE["sig"] = None
+
+
+def _dir_signature(directory: Path, pattern: str = "*") -> int:
+    if not directory.exists():
+        return 0
+    try:
+        return directory.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+def _load_garmin_by_date_cached() -> dict[str, Any]:
+    sig = _dir_signature(DEFAULT_OUTPUT_DIR, "garmin_*.json")
+    if _GARMIN_CACHE["sig"] == sig and _GARMIN_CACHE["meta"]:
+        return _GARMIN_CACHE["data"]
     garmin_by_date: dict[str, Any] = {}
+    newest_mtime = 0.0
+    newest_fetched = "-"
     if DEFAULT_OUTPUT_DIR.exists():
         for json_path in sorted(DEFAULT_OUTPUT_DIR.glob("garmin_*.json")):
             try:
@@ -191,16 +202,66 @@ def _build_state_payload() -> dict[str, Any]:
                 d_str = data.get("date")
                 if d_str:
                     garmin_by_date[str(d_str)] = data
+                mt = json_path.stat().st_mtime
+                if mt >= newest_mtime:
+                    newest_mtime = mt
+                    newest_fetched = str(data.get("fetched_at") or datetime.fromtimestamp(mt).strftime("%Y-%m-%d %H:%M:%S"))
             except Exception:
                 continue
+    dates_sorted = sorted(garmin_by_date.keys())
+    _GARMIN_CACHE["sig"] = sig
+    _GARMIN_CACHE["data"] = garmin_by_date
+    _GARMIN_CACHE["meta"] = {
+        "count": len(garmin_by_date),
+        "range": f"{dates_sorted[0]} ~ {dates_sorted[-1]}" if dates_sorted else "-",
+        "last_sync": newest_fetched,
+    }
+    return garmin_by_date
+
+
+def _load_android_cached() -> dict[str, dict[str, Any]]:
+    android_dir = BASE_DIR / "data" / "android_data"
+    sig = _dir_signature(android_dir, "*")
+    if _ANDROID_CACHE["sig"] == sig:
+        return _ANDROID_CACHE["data"]
+    data = load_android_steps_from_local_dir(android_dir)
+    _ANDROID_CACHE["sig"] = sig
+    _ANDROID_CACHE["data"] = data
+    return data
+
+
+SHOE_IMAGES_DIR = BASE_DIR / "data" / "shoes_images"
+_IMAGE_MIME = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
+
+
+def _list_shoe_images() -> dict[str, str]:
+    if not SHOE_IMAGES_DIR.exists():
+        return {}
+    result: dict[str, str] = {}
+    for p in sorted(SHOE_IMAGES_DIR.iterdir()):
+        if p.is_file() and p.suffix.lower() in _IMAGE_MIME:
+            result[p.stem] = f"/api/shoe-image/{p.name}"
+    return result
+
+
+def _build_state_payload() -> dict[str, Any]:
+    shoes_df = load_shoes()
+    insoles_df = load_insoles()
+    log_df = load_daily_log()
 
     return {
         "ok": True,
         "shoes": shoes_df.to_dict(orient="records"),
         "insoles": insoles_df.to_dict(orient="records"),
         "logs": log_df.to_dict(orient="records"),
-        "garminByDate": garmin_by_date,
-        "androidStepsByDate": load_android_steps_from_local_dir(),
+        "garminByDate": _load_garmin_by_date_cached(),
+        "androidStepsByDate": _load_android_cached(),
+        "shoeImages": _list_shoe_images(),
         "settings": _build_settings_summary(),
     }
 
@@ -209,13 +270,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         return
 
-    def _send_json(self, payload: dict[str, Any], status: int = HTTPStatus.OK) -> None:
-        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    def _send_bytes(self, body: bytes, content_type: str, status: int = HTTPStatus.OK) -> None:
+        accept_enc = self.headers.get("Accept-Encoding", "")
+        use_gzip = "gzip" in accept_enc and len(body) > 1024
+        if use_gzip:
+            body = gzip.compress(body, compresslevel=5)
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Type", content_type)
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_json(self, payload: dict[str, Any], status: int = HTTPStatus.OK) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._send_bytes(body, "application/json; charset=utf-8", status)
 
     def _read_json_body(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or 0)
@@ -230,12 +301,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if not WEB_INDEX.exists():
                 self.send_error(HTTPStatus.NOT_FOUND, "web/index.html not found")
                 return
-            html_bytes = WEB_INDEX.read_bytes()
-            self.send_response(HTTPStatus.OK)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(html_bytes)))
-            self.end_headers()
-            self.wfile.write(html_bytes)
+            self._send_bytes(WEB_INDEX.read_bytes(), "text/html; charset=utf-8")
+            return
+
+        if path.startswith("/css/") or path.startswith("/js/"):
+            rel = path.lstrip("/")
+            if ".." in rel.split("/"):
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid path")
+                return
+            asset_file = BASE_DIR / "web" / rel
+            if not asset_file.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND, f"{path} not found")
+                return
+            ctype = "text/css; charset=utf-8" if rel.endswith(".css") else "application/javascript; charset=utf-8"
+            self._send_bytes(asset_file.read_bytes(), ctype)
             return
 
         if path in ("/icon.svg", "/manifest.json"):
@@ -250,6 +329,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(raw_bytes)))
             self.end_headers()
             self.wfile.write(raw_bytes)
+            return
+
+        if path.startswith("/api/shoe-image/"):
+            fname = Path(path.removeprefix("/api/shoe-image/")).name
+            img_path = SHOE_IMAGES_DIR / fname
+            if not img_path.is_file() or img_path.suffix.lower() not in _IMAGE_MIME:
+                self.send_error(HTTPStatus.NOT_FOUND, "Image not found")
+                return
+            img_bytes = img_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", _IMAGE_MIME[img_path.suffix.lower()])
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Content-Length", str(len(img_bytes)))
+            self.end_headers()
+            self.wfile.write(img_bytes)
             return
 
         if path == "/api/data":
@@ -325,14 +419,113 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self._send_json({"ok": False, "error": "缺少 date 或 shoe_id"}, HTTPStatus.BAD_REQUEST)
                 return
 
+            manual_steps_raw = body.get("manual_steps")
+            manual_steps = 0
+            if manual_steps_raw not in (None, ""):
+                try:
+                    manual_steps = max(0, int(round(float(manual_steps_raw))))
+                except ValueError:
+                    manual_steps = 0
+
+            def _opt_num(val: Any, is_float: bool = False) -> float | int | None:
+                if val in (None, ""):
+                    return None
+                try:
+                    n = max(0.0, float(val))
+                    return round(n, 2) if is_float else int(round(n))
+                except ValueError:
+                    return None
+
+            manual_dist = _opt_num(body.get("manual_distance_km"), is_float=True)
+            manual_hp = _opt_num(body.get("manual_heart_points"))
+            manual_kcal = _opt_num(body.get("manual_kcal"))
+            manual_act_min = _opt_num(body.get("manual_active_min"))
+
+            def _build_manual_summary(base_sum: dict[str, Any] | None = None) -> dict[str, Any]:
+                out = dict(base_sum or {})
+                out["total_steps"] = manual_steps
+                out["distance_km"] = manual_dist if manual_dist is not None and manual_dist > 0 else round(manual_steps * 0.00075, 2)
+                out.setdefault("floors_ascended", 0.0)
+                out.setdefault("floors_descended", 0.0)
+                if manual_hp is not None:
+                    out["heart_points"] = manual_hp
+                if manual_kcal is not None:
+                    out["total_kcal"] = manual_kcal
+                if manual_act_min is not None:
+                    out["moderate_intensity_min"] = manual_act_min
+                return out
+
             garmin_data = load_garmin_json(date_str, DEFAULT_OUTPUT_DIR)
-            if garmin_data is None:
+            has_manual_payload = manual_steps > 0
+            today_iso = date.today().isoformat()
+            if has_manual_payload and date_str >= today_iso:
+                self._send_json(
+                    {"ok": False, "error": f"{date_str} 尚未結束（今日或未來日期不可手動補登或修改 Google Fit 數據）"},
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
+
+            garmin_source = str((garmin_data or {}).get("source") or "")
+            garmin_steps = int(((garmin_data or {}).get("summary") or {}).get("total_steps", 0) or 0)
+            has_real_garmin_steps = (
+                garmin_data is not None
+                and garmin_steps > 0
+                and garmin_source not in ("android_google_fit", "manual")
+            )
+
+            if has_manual_payload and not has_real_garmin_steps:
+                existing_android = _load_android_cached().get(date_str)
+                matches_takeout = False
+                if existing_android and existing_android.get("source") != "manual":
+                    def _same_num(a: Any, b: Any) -> bool:
+                        if a is None:
+                            return True
+                        try:
+                            return abs(float(a) - float(b or 0)) < 1e-6
+                        except (TypeError, ValueError):
+                            return False
+                    matches_takeout = (
+                        _same_num(manual_steps, existing_android.get("steps"))
+                        and _same_num(manual_dist, existing_android.get("distance_km"))
+                        and _same_num(manual_kcal, existing_android.get("total_kcal"))
+                        and _same_num(manual_act_min, existing_android.get("active_min"))
+                        and _same_num(manual_hp, existing_android.get("heart_points"))
+                    )
+                if matches_takeout:
+                    dev_name = str(_load_user_settings().get("android_device_name") or "").strip() or "Android Phone"
+                    garmin_data = build_fallback_record(date_str, existing_android, device_name=dev_name)
+                else:
+                    saved_android = upsert_android_step_entry(
+                        date_str=date_str,
+                        steps=manual_steps,
+                        distance_km=manual_dist,
+                        total_kcal=manual_kcal,
+                        active_min=manual_act_min,
+                        heart_points=manual_hp,
+                    )
+                    base_sum = (garmin_data or {}).get("summary") or {}
+                    merged_sum = _build_manual_summary(base_sum)
+                    merged_sum["distance_km"] = saved_android["distance_km"]
+                    merged_sum["total_kcal"] = saved_android["total_kcal"]
+                    merged_sum["moderate_intensity_min"] = saved_android["active_min"]
+                    merged_sum["heart_points"] = saved_android["heart_points"]
+                    garmin_data = {
+                        "date": date_str,
+                        "source": "android_google_fit",
+                        "device_name": str(_load_user_settings().get("android_device_name") or "").strip() or "Android Phone",
+                        "summary": merged_sum,
+                        "activities": (garmin_data or {}).get("activities", []),
+                    }
+                    save_as_json(garmin_data, DEFAULT_OUTPUT_DIR)
+                    _invalidate_data_caches()
+            elif garmin_data is None:
                 android_entry = load_android_steps_from_local_dir().get(date_str)
                 if android_entry and int(android_entry.get("steps", 0)) > 0:
-                    garmin_data = build_fallback_record(date_str, android_entry)
+                    dev_name = str(_load_user_settings().get("android_device_name") or "").strip() or "Android Phone"
+                    garmin_data = build_fallback_record(date_str, android_entry, device_name=dev_name)
                 else:
                     self._send_json(
-                        {"ok": False, "error": f"找不到 {date_str} 的 Garmin 或 Google Fit 數據，請先同步"},
+                        {"ok": False, "error": f"找不到 {date_str} 的 Garmin 或 Google Fit 數據，請先同步或輸入手動補步數"},
                         HTTPStatus.BAD_REQUEST,
                     )
                     return
@@ -444,6 +637,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     waterproof=str(body.get("waterproof") or "").strip(),
                     default_insole_id=default_insole_id,
                     cost=int(body.get("cost") or 0),
+                    replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip(),
                 )
                 WEB_LOGGER.info("新增鞋款 shoe=%s %s %s status=%s insole=%s", shoe_id, brand, model, body.get("status") or "stock", default_insole_id)
                 self._send_json(_build_state_payload())
@@ -473,6 +667,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     start_date=str(body.get("start_date") or "").strip() or None,
                     default_insole_id=default_insole_id,
                     cost=int(body.get("cost") or 0),
+                    replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip() if "replaces_shoe_id" in body else None,
                 )
                 WEB_LOGGER.info("編輯鞋款 shoe=%s status=%s insole=%s", shoe_id, body.get("status") or "-", default_insole_id)
                 self._send_json(_build_state_payload())
@@ -496,6 +691,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     cur["sleep_good_hours"] = max(4.0, min(12.0, float(body["sleep_good_hours"])))
                 if body.get("sleep_warn_hours") is not None:
                     cur["sleep_warn_hours"] = max(3.0, min(10.0, float(body["sleep_warn_hours"])))
+                if body.get("android_device_name") is not None:
+                    cur["android_device_name"] = str(body.get("android_device_name") or "").strip() or "Android Phone"
                 _save_user_settings(cur)
                 WEB_LOGGER.info("更新參數設定 %s", cur)
                 self._send_json(_build_state_payload())
@@ -526,6 +723,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     synced += 1
                     if delay_sec > 0 and offset < days - 1:
                         time.sleep(delay_sec)
+                if synced > 0:
+                    _invalidate_data_caches()
                 payload = _build_state_payload()
                 payload["synced_days"] = synced
                 payload["skipped_days"] = skipped
@@ -575,7 +774,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         HTTPStatus.BAD_REQUEST,
                     )
                     return
-                filled_dates = backfill_missing_garmin_days(android_map, DEFAULT_OUTPUT_DIR)
+                dev_name = str(_load_user_settings().get("android_device_name") or "").strip() or "Android Phone"
+                filled_dates = backfill_missing_garmin_days(android_map, DEFAULT_OUTPUT_DIR, device_name=dev_name)
+                if filled_dates:
+                    _invalidate_data_caches()
                 payload = _build_state_payload()
                 payload["filled_dates"] = filled_dates
                 payload["filled_count"] = len(filled_dates)
@@ -590,6 +792,68 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 WEB_LOGGER.error("Android 備援同步失敗: %s", exc)
                 print(f"[SYNC ERROR] Android fallback: {exc}", flush=True)
                 self._send_json({"ok": False, "error": f"Android 備援同步失敗：{exc}"}, HTTPStatus.BAD_REQUEST)
+            return
+
+        if path == "/api/android/batch-upsert":
+            raw_text = str(body.get("text") or "").strip()
+            if not raw_text:
+                self._send_json({"ok": False, "error": "請先貼上至少一行日期與步數資料"}, HTTPStatus.BAD_REQUEST)
+                return
+            today_iso = date.today().isoformat()
+            saved: list[str] = []
+            skipped: list[str] = []
+            for raw_line in raw_text.splitlines():
+                line = raw_line.strip()
+                if not line or line.lower().startswith("date"):
+                    continue
+                parts = [p.strip().replace(",", "") if idx > 0 else p.strip() for idx, p in enumerate(line.split(","))]
+                if len(parts) < 2:
+                    parts = line.split()
+                if len(parts) < 2:
+                    skipped.append(line)
+                    continue
+                d_str = parts[0].replace("/", "-")
+                if not (len(d_str) == 10 and d_str[4] == "-" and d_str[7] == "-"):
+                    skipped.append(line)
+                    continue
+                if d_str >= today_iso:
+                    skipped.append(f"{d_str}(今日/未來)")
+                    continue
+                try:
+                    steps_val = max(0, int(round(float(parts[1].replace(",", "")))))
+                except ValueError:
+                    skipped.append(line)
+                    continue
+                if steps_val <= 0:
+                    skipped.append(line)
+                    continue
+                def _pf(i: int) -> float | None:
+                    if len(parts) <= i or parts[i] == "":
+                        return None
+                    try:
+                        return max(0.0, float(parts[i].replace(",", "")))
+                    except ValueError:
+                        return None
+                dist_v = _pf(2)
+                kcal_v = int(round(_pf(3))) if _pf(3) is not None else None
+                act_v = int(round(_pf(4))) if _pf(4) is not None else None
+                hp_v = _pf(5)
+                upsert_android_step_entry(
+                    date_str=d_str,
+                    steps=steps_val,
+                    distance_km=dist_v,
+                    total_kcal=kcal_v,
+                    active_min=act_v,
+                    heart_points=hp_v,
+                )
+                saved.append(d_str)
+            if saved:
+                _invalidate_data_caches()
+            WEB_LOGGER.info("批次手動補登 Google Fit count=%d skipped=%d", len(saved), len(skipped))
+            payload = _build_state_payload()
+            payload["saved_dates"] = saved
+            payload["skipped_items"] = skipped
+            self._send_json(payload)
             return
 
         self.send_error(HTTPStatus.NOT_FOUND, "Not found")

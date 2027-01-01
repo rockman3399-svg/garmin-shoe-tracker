@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import os
@@ -18,6 +19,7 @@ from src.fetch_garmin import DEFAULT_OUTPUT_DIR, save_as_json
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_ANDROID_DIR = BASE_DIR / "data" / "android_data"
+MANUAL_ANDROID_FILENAME = "manual_google_fit.csv"
 EST_KM_PER_STEP = 0.00075
 
 DATE_ALIASES = ("date", "day", "日期", "紀錄日期", "record_date", "start_date")
@@ -135,8 +137,9 @@ def load_android_steps_from_local_dir(android_dir: Path | str = DEFAULT_ANDROID_
         return {}
 
     merged: dict[str, dict[str, Any]] = {}
+    manual_path = target / MANUAL_ANDROID_FILENAME
     for file_path in sorted(target.iterdir()):
-        if not file_path.is_file():
+        if not file_path.is_file() or file_path.name == MANUAL_ANDROID_FILENAME:
             continue
         suffix = file_path.suffix.lower()
         parsed: dict[str, dict[str, Any]] = {}
@@ -170,6 +173,16 @@ def load_android_steps_from_local_dir(android_dir: Path | str = DEFAULT_ANDROID_
             prev = merged.get(d_str)
             if not prev or entry["steps"] > prev["steps"]:
                 merged[d_str] = entry
+
+    # Manual entries always take priority over Takeout / imported files (even if lower)
+    if manual_path.exists():
+        try:
+            manual_parsed = parse_android_dataframe(pd.read_csv(manual_path))
+            for d_str, entry in manual_parsed.items():
+                entry["source"] = "manual"
+                merged[d_str] = entry
+        except Exception:
+            pass
     return merged
 
 
@@ -178,7 +191,10 @@ def collect_android_steps(
     sheet_name: str | int = 0,
     android_dir: Path | str = DEFAULT_ANDROID_DIR,
 ) -> dict[str, dict[str, Any]]:
-    """Combine Android steps from local directory and optional Google Sheets / Drive URL."""
+    """Combine Android steps from local directory and optional Google Sheets / Drive URL.
+
+    Priority: manual_google_fit.csv > max(Takeout/local files, remote URL).
+    """
     load_dotenv(override=True)
     merged = load_android_steps_from_local_dir(android_dir)
     resolved_url = (url if url is not None else os.getenv("ANDROID_STEPS_URL", "")).strip()
@@ -187,12 +203,16 @@ def collect_android_steps(
         remote = load_android_steps_from_url(resolved_url, sheet_name=resolved_sheet)
         for d_str, entry in remote.items():
             prev = merged.get(d_str)
-            if not prev or entry["steps"] > prev["steps"]:
+            if not prev or (prev.get("source") != "manual" and entry["steps"] > prev["steps"]):
                 merged[d_str] = entry
     return merged
 
 
-def build_fallback_record(date_str: str, entry: dict[str, Any]) -> dict[str, Any]:
+def build_fallback_record(
+    date_str: str,
+    entry: dict[str, Any],
+    device_name: str = "Android Phone",
+) -> dict[str, Any]:
     """Build a Garmin-compatible daily JSON payload marked as Android Google Fit fallback."""
     steps = int(entry["steps"])
     distance_km = float(entry.get("distance_km", round(steps * EST_KM_PER_STEP, 2)))
@@ -202,7 +222,7 @@ def build_fallback_record(date_str: str, entry: dict[str, Any]) -> dict[str, Any
     return {
         "date": date_str,
         "source": "android_google_fit",
-        "device_name": "Android Phone",
+        "device_name": (device_name or "").strip() or "Android Phone",
         "summary": {
             "total_steps": steps,
             "daily_step_goal": 10000,
@@ -228,6 +248,7 @@ def apply_android_fallback(
     garmin_data: dict[str, Any] | None,
     target_date: str,
     android_steps_map: dict[str, dict[str, Any]],
+    device_name: str = "Android Phone",
 ) -> tuple[dict[str, Any] | None, bool]:
     """Return (data, used_fallback). Never overwrites Garmin records with total_steps > 0."""
     if garmin_data is not None:
@@ -239,12 +260,13 @@ def apply_android_fallback(
     if not entry or int(entry.get("steps", 0)) <= 0:
         return garmin_data, False
 
-    return build_fallback_record(target_date, entry), True
+    return build_fallback_record(target_date, entry, device_name=device_name), True
 
 
 def backfill_missing_garmin_days(
     android_steps_map: dict[str, dict[str, Any]],
     output_dir: Path | str = DEFAULT_OUTPUT_DIR,
+    device_name: str = "Android Phone",
 ) -> list[str]:
     """Fill missing or 0-step daily JSON files in output_dir from android_steps_map."""
     out = Path(output_dir)
@@ -259,8 +281,83 @@ def backfill_missing_garmin_days(
                 existing = json.loads(json_path.read_text(encoding="utf-8"))
             except Exception:
                 existing = None
-        new_data, used = apply_android_fallback(existing, date_str, android_steps_map)
+        new_data, used = apply_android_fallback(existing, date_str, android_steps_map, device_name=device_name)
         if used and new_data is not None:
             save_as_json(new_data, out)
             filled_dates.append(date_str)
     return filled_dates
+
+
+def upsert_android_step_entry(
+    date_str: str,
+    steps: int,
+    distance_km: float | None = None,
+    total_kcal: int | None = None,
+    active_min: int | None = None,
+    heart_points: float | None = None,
+    android_dir: Path | str = DEFAULT_ANDROID_DIR,
+) -> dict[str, Any]:
+    """Insert or update a manual Google Fit row in manual_google_fit.csv (keeps Takeout CSV untouched)."""
+    target_dir = Path(android_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    csv_path = target_dir / MANUAL_ANDROID_FILENAME
+    fields = ["date", "steps", "distance_km", "total_kcal", "active_min", "heart_points"]
+
+    rows: list[dict[str, str]] = []
+    if csv_path.exists():
+        with csv_path.open("r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row.get("date"):
+                    rows.append({k: str(row.get(k, "") or "") for k in fields})
+
+    clean_steps = max(0, int(steps))
+    clean_dist = (
+        round(float(distance_km), 2)
+        if distance_km is not None and float(distance_km) > 0
+        else round(clean_steps * EST_KM_PER_STEP, 2)
+    )
+    existing = next((r for r in rows if r.get("date") == date_str), None)
+    clean_kcal = (
+        max(0, int(total_kcal))
+        if total_kcal is not None
+        else (int(round(_parse_number(existing.get("total_kcal")))) if existing else 0)
+    )
+    clean_act = (
+        max(0, int(active_min))
+        if active_min is not None
+        else (int(round(_parse_number(existing.get("active_min")))) if existing else 0)
+    )
+    clean_hp = (
+        max(0.0, round(float(heart_points), 1))
+        if heart_points is not None
+        else (round(_parse_number(existing.get("heart_points")), 1) if existing else 0.0)
+    )
+
+    new_row = {
+        "date": date_str,
+        "steps": str(clean_steps),
+        "distance_km": str(clean_dist),
+        "total_kcal": str(clean_kcal),
+        "active_min": str(clean_act),
+        "heart_points": str(clean_hp),
+    }
+    if existing is not None:
+        existing.update(new_row)
+    else:
+        rows.append(new_row)
+
+    rows.sort(key=lambda r: r.get("date", ""))
+    with csv_path.open("w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return {
+        "date": date_str,
+        "steps": clean_steps,
+        "distance_km": clean_dist,
+        "total_kcal": clean_kcal,
+        "active_min": clean_act,
+        "heart_points": clean_hp,
+    }

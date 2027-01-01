@@ -18,6 +18,7 @@ logs/
 garmin_data/
 data/garmin_data/
 data/android_data/
+data/shoes_images/
 data/*.csv
 data/*.json
 !data/*.example.csv

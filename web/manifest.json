@@ -1,7 +1,7 @@
 {
-  "name": "GaGo · 個人鞋履里程追蹤",
-  "short_name": "GaGo",
-  "description": "Garmin + Google Fit 個人用鞋與恢復度追蹤儀表板",
+  "name": "GarGo · Gear Analytics",
+  "short_name": "GarGo",
+  "description": "Garmin + Google Fit 個人鞋履與裝備數據分析儀表板",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f1115",

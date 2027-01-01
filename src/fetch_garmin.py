@@ -138,6 +138,52 @@ def _validate_date(target_date: str) -> str:
     return target_date
 
 
+def _resolve_device_name(api: Garmin) -> str:
+    """Resolve the user's real Garmin device display name (cached per api session)."""
+    cached = getattr(api, "_cached_device_name", None)
+    if isinstance(cached, str) and cached:
+        return cached
+
+    name = ""
+    try:
+        last_used = api.get_device_last_used() or {}
+        if isinstance(last_used, dict):
+            for key in ("lastUsedDeviceName", "productDisplayName", "deviceName", "displayName"):
+                val = str(last_used.get(key) or "").strip()
+                if val:
+                    name = val
+                    break
+    except Exception:
+        pass
+
+    if not name:
+        try:
+            devices = api.get_devices() or []
+            if isinstance(devices, list) and devices:
+                chosen = next(
+                    (
+                        d for d in devices
+                        if isinstance(d, dict) and (d.get("primaryDevice") or d.get("primaryActivityTrackerIndicator"))
+                    ),
+                    devices[0],
+                )
+                if isinstance(chosen, dict):
+                    for key in ("productDisplayName", "displayName", "deviceTypeSimpleName", "partNumber"):
+                        val = str(chosen.get(key) or "").strip()
+                        if val:
+                            name = val
+                            break
+        except Exception:
+            pass
+
+    resolved = name or "Garmin Device"
+    try:
+        setattr(api, "_cached_device_name", resolved)
+    except Exception:
+        pass
+    return resolved
+
+
 def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
     """Fetch daily wellness summary and all activities with gear for target_date."""
     _validate_date(target_date)
@@ -193,6 +239,7 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
     sleep_score: int | None = None
     deep_sleep_hours: float | None = None
     rem_sleep_hours: float | None = None
+    sleep_goal_hours: float | None = None
     try:
         sleep_raw = api.get_sleep_data(target_date) or {}
         daily_sleep = sleep_raw.get("dailySleepDTO") or {} if isinstance(sleep_raw, dict) else {}
@@ -208,6 +255,10 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
         overall_score = ((daily_sleep.get("sleepScores") or {}).get("overall") or {}).get("value")
         if overall_score is not None:
             sleep_score = int(overall_score)
+        sleep_need = daily_sleep.get("sleepNeed") or {}
+        need_min = float(sleep_need.get("actual") or sleep_need.get("baseline") or 0.0)
+        if need_min > 0:
+            sleep_goal_hours = round(need_min / 60.0, 2)
     except Exception:
         pass
 
@@ -215,7 +266,7 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
         "date": target_date,
         "fetched_at": datetime.now().isoformat(timespec="seconds"),
         "source": "garmin",
-        "device_name": "Garmin Device",
+        "device_name": _resolve_device_name(api),
         "summary": {
             "total_steps": total_steps,
             "daily_step_goal": int(stats.get("dailyStepGoal") or 10000),
@@ -237,6 +288,7 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
             "sleep_score": sleep_score,
             "deep_sleep_hours": deep_sleep_hours,
             "rem_sleep_hours": rem_sleep_hours,
+            "sleep_goal_hours": sleep_goal_hours,
         },
         "activities": activities,
     }
@@ -271,6 +323,7 @@ def generate_demo_data(target_date: str) -> dict[str, Any]:
             "sleep_score": 82,
             "deep_sleep_hours": 1.35,
             "rem_sleep_hours": 1.65,
+            "sleep_goal_hours": 7.5,
         },
         "activities": [
             {
