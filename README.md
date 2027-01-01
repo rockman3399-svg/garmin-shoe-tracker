@@ -127,15 +127,31 @@ garmin-shoe-tracker/
 
 ## Synology NAS 部署（Container Manager / Docker）
 
-1. 將專案放到 NAS 專屬私人資料夾（例如 `/volume1/docker/garmin-shoe-tracker`），並準備：
-   - `.env`（由 `.env.example` 複製填寫）
-   - `data/`（複製本機的 `shoes_master.csv`、`insoles_master.csv`、`daily_log.csv` 及需要保留的 `garmin_data/`、`android_data/`）
-   - `garmin_tokens/`（直接把本機已登入成功的 `~/.garminconnect` 內容複製進來，可避開 NAS 上的 MFA / Cloudflare 驗證）
-2. 在 Container Manager 建立專案並啟動 `docker-compose.yml`（或 SSH 執行 `docker compose up -d --build`）。
-3. **每日自動抓資料**：在 DSM「任務排程表」新增每日排程執行：
-   ```bash
-   docker exec garmin-shoe-tracker python daily_job.py
-   ```
+1. 將專案放到 NAS 專屬私人資料夾（例如 `\\<NAS-HOST>\docker\garmin-shoe-tracker`，對應 `/volume1/docker/garmin-shoe-tracker`），**排除** `.venv`、`.git`、`__pycache__`、`.vscode`、`logs`，並準備：
+   - `.env`（由 `.env.example` 複製填寫；勿寫死 Windows `GARMIN_TOKENSTORE` 路徑，容器內會自動對應 `/root/.garminconnect`）
+   - `data/`（複製本機的 `shoes_master.csv`、`insoles_master.csv`、`daily_log.csv`、`settings.json` 及需要保留的 `garmin_data/`、`android_data/`）
+   - `garmin_tokens/`（將本機已登入成功的 `~/.garminconnect` 內容複製進來，可避開 NAS 上的 MFA / Cloudflare 驗證）
+   - **務必預先建立 `logs/` 目錄**（Synology Docker 不會自動建立不存在的 bind mount 資料夾，否則會出現 `Bind mount failed: .../logs does not exist`）。
+2. **啟動容器**（擇一）：
+   - **DSM Container Manager**：新增專案 → 路徑選 `/docker/garmin-shoe-tracker` → 使用現有 `docker-compose.yml` 建置並啟動。
+   - **SSH（臨時開啟即可，安全性「中」即足夠）**：
+     ```bash
+     cd /volume1/docker/garmin-shoe-tracker
+     mkdir -p logs
+     sudo docker compose up -d --build
+     ```
+   - 啟動後瀏覽 **`http://<NAS-IP>:8502`**（驗證成功後建議順手關閉 DSM 的 SSH 功能）。
+3. **每日自動抓取資料（Synology 任務排程表）**：
+   - 路徑：**DSM 控制台 → 任務排程表 → 新增 → 排程任務 → 使用者定義的指令碼**
+   - 使用者：`root`；排程：每天 **`08:30`**
+   - 指令碼：
+     ```bash
+     docker exec garmin-shoe-tracker python daily_job.py
+     ```
+   - **自動抓取行為說明**：
+     - 透過掛載的 `garmin_tokens/` 自動抓昨日 **Garmin Connect** 步數、距離、樓層、卡路里、心率、身體電量、壓力、**睡眠** 與活動明細。
+     - 若昨日 Garmin 缺檔或步數為 `0`，自動嘗試 **Android（Google Fit）備援**（有設 `.env` 的 `ANDROID_STEPS_URL` 即線上讀取 Google Sheets，否則讀 `data/android_data/`）。
+     - 執行結果會寫入 `logs/daily_job.log`，存檔後可先手動按一次「執行」，再到網頁「設定 → 系統執行日誌」確認是否成功。
 4. **外網安全連線建議**：切勿直接將 `8502` Port 開到公網（Port Forwarding）。建議安裝 **Tailscale**（DSM 套件中心＋手機 App，全程 WireGuard 加密且零公網暴露），或透過 Cloudflare Access / 反向代理搭配驗證機制連線。
 
 ---

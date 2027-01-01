@@ -25,3 +25,6 @@ data/*.json
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Local NAS deploy script (contains personal NAS hostname)
+scripts/deploy_nas.bat

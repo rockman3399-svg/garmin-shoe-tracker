@@ -119,6 +119,10 @@ sequenceDiagram
 - **前日負荷係數**：依前一日步數（`< load_low_steps` → `1.0`、`load_low ~ load_high` → `0.8`、`≥ load_high_steps` → `0.5`）。
 - **睡眠係數**：依當日 Garmin 睡眠資料（`≥ sleep_good_hours` 或分數 `≥ 80` → `1.0`、`≥ sleep_warn_hours` 或分數 `≥ 65` → `0.85`、其餘 → `0.7`；無資料時不打折 `1.0`）。
 
-### 6.2 公開程式碼隔離與安全原則
+### 6.2 公開程式碼隔離與 Synology NAS 部署規範
 - `.gitignore` 排除 `.env`、`.garminconnect/`、`garmin_tokens/`、`logs/`、`*.bak`、`*.backup.csv`、`data/garmin_data/`、`data/android_data/`、`data/*.csv`、`data/*.json`（僅保留 `data/*.example.csv`）。
-- `web_server.py` 無內建帳密登入；外網連線應透過 **Tailscale** 或具驗證機制之反向代理，嚴禁直接對公網開放 `8502` Port。
+- **Synology NAS 已實測部署驗證**（Container Manager / Docker Compose）：
+  - 掛載路徑 `/volume1/docker/garmin-shoe-tracker/{data,logs,.env,garmin_tokens}`；啟動前須先確保 **`logs/` 目錄已存在**（`mkdir -p logs`），避免 Synology Docker `Bind mount failed`。
+  - `.env` 勿覆寫為 Windows `GARMIN_TOKENSTORE` 路徑，讓容器內自動對應 `/root/.garminconnect`。
+  - 每日自動抓取透過 **DSM 任務排程表（`root` / `08:30`）** 執行 `docker exec garmin-shoe-tracker python daily_job.py`（自動抓 Garmin 含睡眠，0 步或缺檔時自動走 `ANDROID_STEPS_URL` / `data/android_data/` 備援，並寫入 `logs/daily_job.log`）。
+  - **SSH 僅供部署排查臨時開啟**（安全性「中」即可），完成後建議關閉；`web_server.py` 無內建帳密登入，外網連線應透過 **Tailscale** 或具驗證機制之反向代理，嚴禁直接對公網開放 `8502` Port。
