@@ -238,8 +238,12 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
     sleep_hours: float | None = None
     sleep_score: int | None = None
     deep_sleep_hours: float | None = None
+    light_sleep_hours: float | None = None
     rem_sleep_hours: float | None = None
+    awake_sleep_hours: float | None = None
     sleep_goal_hours: float | None = None
+    overnight_hrv: float | None = None
+    skin_temp_dev_c: float | None = None
     try:
         sleep_raw = api.get_sleep_data(target_date) or {}
         daily_sleep = sleep_raw.get("dailySleepDTO") or {} if isinstance(sleep_raw, dict) else {}
@@ -249,9 +253,15 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
         deep_sec = float(daily_sleep.get("deepSleepSeconds") or 0.0)
         if deep_sec > 0:
             deep_sleep_hours = round(deep_sec / 3600.0, 2)
+        light_sec = float(daily_sleep.get("lightSleepSeconds") or 0.0)
+        if light_sec > 0:
+            light_sleep_hours = round(light_sec / 3600.0, 2)
         rem_sec = float(daily_sleep.get("remSleepSeconds") or 0.0)
         if rem_sec > 0:
             rem_sleep_hours = round(rem_sec / 3600.0, 2)
+        awake_sec = float(daily_sleep.get("awakeSleepSeconds") or 0.0)
+        if awake_sec > 0:
+            awake_sleep_hours = round(awake_sec / 3600.0, 2)
         overall_score = ((daily_sleep.get("sleepScores") or {}).get("overall") or {}).get("value")
         if overall_score is not None:
             sleep_score = int(overall_score)
@@ -259,6 +269,32 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
         need_min = float(sleep_need.get("actual") or sleep_need.get("baseline") or 0.0)
         if need_min > 0:
             sleep_goal_hours = round(need_min / 60.0, 2)
+        raw_hrv = sleep_raw.get("avgOvernightHrv") if isinstance(sleep_raw, dict) else None
+        if raw_hrv is not None:
+            overnight_hrv = round(float(raw_hrv), 1)
+        raw_temp = sleep_raw.get("avgSkinTempDeviationC") if isinstance(sleep_raw, dict) else None
+        if raw_temp is not None:
+            skin_temp_dev_c = round(float(raw_temp), 2)
+    except Exception:
+        pass
+
+    # Optional fitness age & BMI (gracefully ignored if unavailable)
+    fitness_age: float | None = None
+    chronological_age: int | None = None
+    fitness_age_target: float | None = None
+    bmi_val: float | None = None
+    try:
+        fa = api.get_fitnessage_data(target_date) or {}
+        if isinstance(fa, dict):
+            if fa.get("fitnessAge") is not None:
+                fitness_age = round(float(fa["fitnessAge"]), 1)
+            if fa.get("chronologicalAge") is not None:
+                chronological_age = int(fa["chronologicalAge"])
+            if fa.get("achievableFitnessAge") is not None:
+                fitness_age_target = round(float(fa["achievableFitnessAge"]), 1)
+            bmi_comp = ((fa.get("components") or {}).get("bmi") or {}).get("value")
+            if bmi_comp is not None:
+                bmi_val = round(float(bmi_comp), 1)
     except Exception:
         pass
 
@@ -282,13 +318,23 @@ def fetch_daily_data(api: Garmin, target_date: str) -> dict[str, Any]:
             "avg_stress": stats.get("averageStressLevel"),
             "body_battery_high": stats.get("bodyBatteryHighestValue"),
             "body_battery_low": stats.get("bodyBatteryLowestValue"),
+            "body_battery_charged": stats.get("bodyBatteryChargedValue"),
+            "body_battery_drained": stats.get("bodyBatteryDrainedValue"),
             "moderate_intensity_min": int(stats.get("moderateIntensityMinutes") or 0),
             "vigorous_intensity_min": int(stats.get("vigorousIntensityMinutes") or 0),
             "sleep_hours": sleep_hours,
             "sleep_score": sleep_score,
             "deep_sleep_hours": deep_sleep_hours,
+            "light_sleep_hours": light_sleep_hours,
             "rem_sleep_hours": rem_sleep_hours,
+            "awake_sleep_hours": awake_sleep_hours,
             "sleep_goal_hours": sleep_goal_hours,
+            "overnight_hrv": overnight_hrv,
+            "skin_temp_dev_c": skin_temp_dev_c,
+            "fitness_age": fitness_age,
+            "chronological_age": chronological_age,
+            "fitness_age_target": fitness_age_target,
+            "bmi": bmi_val,
         },
         "activities": activities,
     }
@@ -317,13 +363,23 @@ def generate_demo_data(target_date: str) -> dict[str, Any]:
             "avg_stress": 28,
             "body_battery_high": 88,
             "body_battery_low": 34,
+            "body_battery_charged": 54,
+            "body_battery_drained": 38,
             "moderate_intensity_min": 32,
             "vigorous_intensity_min": 18,
             "sleep_hours": 7.25,
             "sleep_score": 82,
             "deep_sleep_hours": 1.35,
+            "light_sleep_hours": 4.05,
             "rem_sleep_hours": 1.65,
+            "awake_sleep_hours": 0.25,
             "sleep_goal_hours": 7.5,
+            "overnight_hrv": 46.0,
+            "skin_temp_dev_c": 0.1,
+            "fitness_age": 34.2,
+            "chronological_age": 35,
+            "fitness_age_target": 29.5,
+            "bmi": 24.5,
         },
         "activities": [
             {

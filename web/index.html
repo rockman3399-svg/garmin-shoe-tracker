@@ -20,14 +20,13 @@
         <a href="#today" id="brandHomeLink" class="brand-home-link" title="回到首頁（今日聚焦）">
           <img src="/icon.svg" alt="GarGo · Gear Analytics" class="brand-logo" />
           <div class="brand-stack">
-            <h1 class="brand-wordmark"><span style="color:var(--garmin-blue);">GAR</span><span style="color:#4285F4;">G</span><span style="color:#EA4335;">O</span></h1>
+            <h1 class="brand-wordmark"><span style="color:var(--brand-gar);">GAR</span><span style="color:var(--brand-g);">G</span><span style="color:var(--brand-o);">O</span></h1>
             <span class="brand-tagline">Gear Analytics</span>
           </div>
         </a>
       </div>
       <nav class="top-nav" aria-label="主要導覽">
         <a class="top-nav-link active" href="#today" data-tab="today">今日聚焦</a>
-        <a class="top-nav-link" href="#log" data-tab="log">每日選鞋</a>
         <a class="top-nav-link" href="#charts" data-tab="charts">數據趨勢</a>
         <a class="top-nav-link" href="#analysis" data-tab="analysis">裝備分析</a>
         <a class="top-nav-link" href="#shoes" data-tab="shoes">鞋款總覽</a>
@@ -35,12 +34,19 @@
         <a class="top-nav-link" href="#settings" data-tab="settings">設定</a>
       </nav>
       <div class="toolbar">
-        <button class="btn btn-ghost" id="refreshDataBtn" type="button" title="重新整理本機資料" aria-label="重新整理" style="padding:7px;">
+        <button class="toolbar-icon-btn" id="refreshDataBtn" type="button" title="重新整理本機資料" aria-label="重新整理">
           <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
-        <button class="btn btn-ghost" id="themeToggleBtn" type="button" title="切換深色／亮色模式" aria-label="切換顯示模式" style="padding:7px;">
+        <button class="toolbar-icon-btn" id="themeToggleBtn" type="button" title="切換深色／亮色模式" aria-label="切換顯示模式">
           <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <a class="top-icon-link" href="#log" data-tab="log" title="每日選鞋" aria-label="每日選鞋">
+          <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </a>
+        <a class="top-icon-link" href="#health" data-tab="health" title="健康狀態" aria-label="健康狀態">
+          <svg class="icon-svg" style="width:19px; height:19px;" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
       </div>
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="開啟選單" aria-expanded="false">
         <svg id="mobileMenuIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -63,14 +69,12 @@
   <div class="subnav-bar subnav-range-bar hidden" id="timeRangeBar">
     <div class="subnav-range-strip">
       <div class="subnav-inner" id="timeRangePills">
-        <button class="pill" data-range="all">全部紀錄</button>
-        <button class="pill active" data-range="7d">近 7 天</button>
-        <button class="pill" data-range="14d">近 14 天</button>
-        <button class="pill" data-range="30d">近 30 天</button>
-        <button class="pill" data-range="90d">近 90 天</button>
-        <button class="pill" data-range="month">本月</button>
-        <button class="pill" data-range="quarter">本季</button>
-        <button class="pill" data-range="year">今年</button>
+        <button class="pill active" data-range="7d">7 天</button>
+        <button class="pill" data-range="14d">14 天</button>
+        <button class="pill" data-range="30d">30 天</button>
+        <button class="pill" data-range="90d">90 天</button>
+        <button class="pill" data-range="year">1 年</button>
+        <button class="pill" data-range="all">全部</button>
       </div>
     </div>
     <div class="subnav-range-meta">
@@ -92,12 +96,14 @@
     <section id="sec-today" data-tab="today">
       <div class="section-head" style="margin-bottom:16px;">
         <h2 class="section-title">今日聚焦</h2>
-        <span class="section-meta">固定顯示當日狀態</span>
+        <div class="today-date-nav">
+          <button type="button" class="today-date-btn" id="todayPrevDayBtn" title="前一天" aria-label="前一天">&lsaquo;</button>
+          <span class="section-meta" id="todayNavDateLabel" style="font-variant-numeric:tabular-nums; font-weight:600; color:var(--text);">-</span>
+          <button type="button" class="today-date-btn" id="todayNextDayBtn" title="後一天" aria-label="後一天">&rsaquo;</button>
+        </div>
       </div>
       <div id="todayReadinessBanner" style="margin-bottom:16px;"></div>
-      <div class="goal-week-card" id="googleFitWeekRings" style="margin-top:0;"></div>
-      <div id="garminRecentSummary" style="margin-top:20px;"></div>
-      <div class="card" id="activityHeatmapCard" style="margin-top:20px;">
+      <div class="card" id="activityHeatmapCard">
         <div class="card-header" style="flex-wrap:wrap; gap:10px;">
           <div>
             <h3 class="card-title">年度活動熱力圖</h3>
@@ -121,30 +127,71 @@
           <span id="heatmapHint" class="hint-text">步數</span>
           <div class="heatmap-legend" id="heatmapLegend"></div>
         </div>
-        <div id="heatmapDayDetail" class="hidden" style="margin-top:12px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface-alt); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;"></div>
+        <div id="heatmapDayDetail" class="hm-detail-box hidden"></div>
       </div>
     </section>
 
-    <!-- 2. 區間統計總覽（以下區塊皆隨 日 / 週 / 月 切換聯動更新） -->
+    <!-- 2. 區間統計總覽（以下區塊皆隨 當日 / 7 天 / 14 天 / 30 天 切換聯動更新） -->
     <section data-tab="today" style="display:flex; flex-direction:column; gap:14px;">
       <div class="section-head" style="margin-bottom:0;">
         <h2 class="section-title">區間統計總覽</h2>
         <div class="focus-head-controls">
-          <span class="section-meta" id="focusPeriodLabel">近 7 天彙總</span>
+          <span class="section-meta" id="focusPeriodLabel">7 天彙總</span>
           <div class="pill-group" id="focusPeriodPills">
-            <button type="button" class="pill" data-period="day">日</button>
-            <button type="button" class="pill active" data-period="week">週（7 天）</button>
-            <button type="button" class="pill" data-period="month">月（30 天）</button>
+            <button type="button" class="pill" data-period="day">當日</button>
+            <button type="button" class="pill active" data-period="week">7 天</button>
+            <button type="button" class="pill" data-period="biweek">14 天</button>
+            <button type="button" class="pill" data-period="month">30 天</button>
           </div>
         </div>
       </div>
       <div id="focusPulseWrap"></div>
-      <div class="grid-4" id="garminMyDaySection"></div>
       <div class="section-head" style="margin-top:4px;">
         <h2 class="section-title">關鍵分析指標</h2>
-        <span class="section-meta">隨 日 / 週 / 月 切換</span>
+        <span class="section-meta">隨區間切換</span>
       </div>
       <div class="feature-grid" id="insightsStrip"></div>
+    </section>
+
+    <!-- 2b. 健康狀態（睡眠 / HRV / 基準範圍 / 每日目標環 / Garmin 概覽） -->
+    <section id="sec-health" data-tab="health" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="section-head" style="margin-bottom:0; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 class="section-title">健康狀態</h2>
+          <span class="section-meta">睡眠階段與生理基準隨 ‹ 日期 › 切換</span>
+        </div>
+        <div class="today-date-nav">
+          <button type="button" class="today-date-btn" id="healthPrevDayBtn" title="前一天" aria-label="前一天">&lsaquo;</button>
+          <span class="section-meta" id="healthNavDateLabel" style="font-variant-numeric:tabular-nums; font-weight:600; color:var(--text);">-</span>
+          <button type="button" class="today-date-btn" id="healthNextDayBtn" title="後一天" aria-label="後一天">&rsaquo;</button>
+        </div>
+      </div>
+      <div class="card" id="sleepStageCard"></div>
+      <div class="card" id="healthStatusCard">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h3 class="card-title" id="healthStatusHeadline">健康狀態</h3>
+            <div class="section-meta" style="margin-top:2px;">對照近 30 天個人基準範圍（第 15–85 百分位）</div>
+          </div>
+          <span class="badge badge-slate" id="healthStatusBadge">-</span>
+        </div>
+        <div id="healthStatusBody"></div>
+      </div>
+      <div class="section-head" style="margin-top:4px; margin-bottom:0; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 class="section-title" style="font-size:1rem;">區間活動與生理彙總</h3>
+          <span class="section-meta">隨 當日 / 7 / 14 / 30 天 切換（與首頁同步）</span>
+        </div>
+        <div class="pill-group" id="healthPeriodPills">
+          <button type="button" class="pill" data-period="day">當日</button>
+          <button type="button" class="pill active" data-period="week">7 天</button>
+          <button type="button" class="pill" data-period="biweek">14 天</button>
+          <button type="button" class="pill" data-period="month">30 天</button>
+        </div>
+      </div>
+      <div class="grid-4" id="garminMyDaySection"></div>
+      <div class="goal-week-card" id="googleFitWeekRings" style="margin-top:0;"></div>
+      <div id="garminRecentSummary"></div>
     </section>
 
     <!-- 3. 每月選鞋行事曆 + 依日期選鞋 + 待選鞋清單 -->
@@ -252,18 +299,121 @@
             <label for="inputWeatherLocation">天氣地點</label>
             <select id="inputWeatherLocation"></select>
           </div>
+          <div class="form-group full hidden" id="japanPrefTools" style="margin-top:-6px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <input type="search" id="japanPrefSearch" placeholder="快搜 47 都道府縣（例：靜岡、金澤、鹿兒島）" style="flex:1; min-width:220px; max-width:340px; padding:5px 10px; font-size:0.78rem;" />
+              <div class="pill-group" id="japanRegionPills" style="flex-wrap:wrap;"></div>
+            </div>
+            <div id="regionTileMapWrap" class="region-map-wrap hidden"></div>
+          </div>
           <div class="form-group full">
             <label for="inputNotes">備註（選填）</label>
             <input type="text" id="inputNotes" placeholder="例如：出國、出差 / 展覽、重機騎乘 / 足感紀錄" />
-            <div id="noteQuickPills" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-              <button type="button" class="pill" data-note="輕鬆">體感：輕鬆</button>
-              <button type="button" class="pill" data-note="剛好">體感：剛好</button>
-              <button type="button" class="pill" data-note="痠痛">體感：痠痛</button>
-              <button type="button" class="pill" data-note="出國">出國</button>
-              <button type="button" class="pill" data-note="國內旅遊">國內旅遊</button>
-              <button type="button" class="pill" data-note="出差 / 展覽">出差 / 展覽</button>
-              <button type="button" class="pill" data-note="重機騎乘">重機騎乘</button>
-              <button type="button" class="pill" data-note="跑步比賽">跑步比賽</button>
+            <div id="noteQuickPills" class="note-pill-groups">
+              <div class="note-pill-row">
+                <span class="note-pill-lbl">體感</span>
+                <div class="note-pill-list">
+                  <button type="button" class="pill" data-note="輕鬆" data-note-group="feel">輕鬆</button>
+                  <button type="button" class="pill" data-note="剛好" data-note-group="feel">剛好</button>
+                  <button type="button" class="pill" data-note="痠痛" data-note-group="feel">痠痛</button>
+                  <button type="button" class="pill" data-note="疼痛" data-note-group="feel">疼痛</button>
+                </div>
+              </div>
+              <div class="note-pill-row">
+                <span class="note-pill-lbl">腳感</span>
+                <div style="display:flex; flex-direction:column; gap:5px; min-width:0; flex:1;">
+                  <div class="note-pill-list" id="footFeelPillList">
+                    <button type="button" class="pill" data-note="緩震佳" data-for-feel="輕鬆,剛好" title="落地柔軟、吸震明顯，久走不震腳">緩震佳</button>
+                    <button type="button" class="pill" data-note="包覆佳" data-for-feel="輕鬆,剛好" title="鞋面貼合穩固、腳在鞋內不滑動">包覆佳</button>
+                    <button type="button" class="pill" data-note="穩定佳" data-for-feel="輕鬆,剛好" title="支撐強、不易內傾或晃動（適合久站／疲勞日）">穩定佳</button>
+                    <button type="button" class="pill" data-note="止滑佳" data-for-feel="輕鬆,剛好" title="濕地、磁磚或柏油路抓地力穩">止滑佳</button>
+                    <button type="button" class="pill" data-note="底偏硬" data-for-feel="輕鬆,剛好,痠痛,疼痛" title="中底回饋硬朗、吸震偏少">底偏硬</button>
+                    <button type="button" class="pill" data-note="悶熱" data-for-feel="輕鬆,剛好,痠痛" title="透氣度不足、腳掌容易出汗發熱">悶熱</button>
+                    <button type="button" class="pill" data-note="抓地弱" data-for-feel="剛好,痠痛,疼痛" title="濕地或平滑地面容易打滑">抓地弱</button>
+                    <button type="button" class="pill" data-note="腳趾擠" data-for-feel="剛好,痠痛,疼痛" title="鞋頭偏窄或偏短，壓迫腳趾／小趾">腳趾擠</button>
+                    <button type="button" class="pill" data-note="足底痠" data-for-feel="痠痛,疼痛" title="整個腳底板或足弓緊繃痠累">足底痠</button>
+                    <button type="button" class="pill" data-note="腳跟痛" data-for-feel="痠痛,疼痛" title="後跟落地刺痛或受壓不適（常與緩震不足有關）">腳跟痛</button>
+                    <button type="button" class="pill" data-note="小腿緊" data-for-feel="痠痛,疼痛" title="小腿肚或阿基里斯腱發緊發痠">小腿緊</button>
+                    <button type="button" class="pill" data-note="磨腳" data-for-feel="痠痛,疼痛" title="後跟、腳背或邊緣摩擦起紅／水泡">磨腳</button>
+                  </div>
+                  <details class="info-details" style="margin:0;">
+                    <summary style="font-size:0.72rem;">腳感標籤說明</summary>
+                    <div class="hint-text" style="margin-top:5px; line-height:1.55;">
+                      <strong>正向</strong>：緩震佳（吸震不震腳）· 包覆佳（貼合不滑動）· 穩定佳（支撐不晃動，久站穩）· 止滑佳（濕地防滑）<br />
+                      <strong>特性</strong>：底偏硬（中底回饋硬朗）· 悶熱（透氣度不足）· 抓地弱（濕滑地易滑）· 腳趾擠（鞋頭偏窄／頂趾）<br />
+                      <strong>不適</strong>：足底痠（腳底板／足弓累）· 腳跟痛（後跟落地受壓）· 小腿緊（小腿肚／阿基里斯腱緊）· 磨腳（摩擦發紅／水泡）
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <div id="painMapWrap" class="pain-map-card hidden">
+                <div class="pain-map-head">
+                  <strong>疼痛 / 痠痛部位圖</strong>
+                  <span class="hint-text pain-cycle-legend">輕點循環：<span class="pain-lv-item"><i class="pain-lv-dot pain-lv-0"></i>未選</span> &rarr; <span class="pain-lv-item"><i class="pain-lv-dot pain-lv-1"></i>微痠</span> &rarr; <span class="pain-lv-item"><i class="pain-lv-dot pain-lv-2"></i>明顯</span> &rarr; <span class="pain-lv-item"><i class="pain-lv-dot pain-lv-3"></i>劇痛</span></span>
+                </div>
+                <div class="pain-map-svgs">
+                    <!-- 腳底按摩風格足底視圖（左：腳趾 / 前掌 / 足弓 / 腳跟） -->
+                    <svg class="pain-map-svg" viewBox="0 0 130 220" role="img" aria-label="足底部位圖">
+                      <text x="65" y="13" class="pain-svg-title">足底</text>
+                      <!-- 5 顆腳趾（單一可點群組：腳趾） -->
+                      <g class="pain-zone" data-part="腳趾" tabindex="0" role="button" aria-label="腳趾">
+                        <ellipse cx="40" cy="40" rx="13" ry="17" transform="rotate(-8 40 40)" />
+                        <ellipse cx="63" cy="34" rx="8.5" ry="13" transform="rotate(-3 63 34)" />
+                        <ellipse cx="80" cy="38" rx="7.5" ry="11.5" transform="rotate(4 80 38)" />
+                        <ellipse cx="94" cy="47" rx="6.5" ry="10" transform="rotate(11 94 47)" />
+                        <ellipse cx="105" cy="59" rx="5.5" ry="8.5" transform="rotate(18 105 59)" />
+                        <text x="40" y="44" style="font-size:9px;">腳趾</text>
+                      </g>
+                      <!-- 足底主體外輪廓（僅作背景襯底） -->
+                      <path d="M29,82 C25,64 42,54 68,54 C94,54 111,66 108,86 C105,104 97,118 96,136 C95,154 99,170 96,184 C92,202 77,212 61,212 C44,212 31,201 30,184 C29,169 38,154 40,136 C42,118 33,100 29,82 Z" class="pain-outline" />
+                      <!-- 前掌（趾球區） -->
+                      <g class="pain-zone" data-part="前掌" tabindex="0" role="button" aria-label="前掌">
+                        <path d="M31,82 C28,67 44,57 68,57 C92,57 108,68 105,85 C103,98 97,104 86,105 L44,105 C36,103 33,94 31,82 Z" />
+                        <text x="68" y="86">前掌</text>
+                      </g>
+                      <!-- 足弓（內側凹弧） -->
+                      <g class="pain-zone" data-part="足弓" tabindex="0" role="button" aria-label="足弓">
+                        <path d="M41,110 L92,110 C95,123 94,142 92,155 L41,155 C44,140 44,124 41,110 Z" />
+                        <text x="68" y="137">足弓</text>
+                      </g>
+                      <!-- 腳跟（圓潤足跟） -->
+                      <g class="pain-zone" data-part="腳跟" tabindex="0" role="button" aria-label="腳跟">
+                        <path d="M37,160 L93,160 C97,172 96,184 92,193 C87,204 75,210 62,210 C47,210 35,201 33,187 C32,177 34,168 37,160 Z" />
+                        <text x="64" y="189">腳跟</text>
+                      </g>
+                    </svg>
+                    <!-- 下肢側面圖（右：膝蓋 / 小腿 / 腳踝，膝與腳尖朝右、小腿肚與腳跟朝左） -->
+                    <svg class="pain-map-svg" viewBox="0 0 140 220" role="img" aria-label="下肢側面部位圖">
+                      <text x="68" y="13" class="pain-svg-title">下肢（側）</text>
+                      <path d="M52,18 L84,18 C86,28 91,36 93,46 C95,55 90,62 84,68 C82,92 80,126 78,154 C77,168 80,176 86,182 C96,189 112,193 124,196 C130,198 132,203 129,207 C126,211 116,212 96,212 L48,212 C37,212 31,205 32,195 C33,186 40,178 43,168 C45,156 44,142 38,128 C30,110 30,86 42,68 C47,60 50,50 50,38 C50,28 51,22 52,18 Z" class="pain-outline" />
+                      <!-- 膝蓋（朝右前側微凸） -->
+                      <g class="pain-zone" data-part="膝蓋" tabindex="0" role="button" aria-label="膝蓋">
+                        <ellipse cx="76" cy="49" rx="17" ry="16" />
+                        <text x="76" y="53">膝蓋</text>
+                      </g>
+                      <!-- 小腿（朝左後方肌腹） -->
+                      <g class="pain-zone" data-part="小腿" tabindex="0" role="button" aria-label="小腿">
+                        <path d="M44,74 C56,70 68,72 78,76 C77,98 76,120 74,140 C63,144 50,142 42,134 C34,116 34,92 44,74 Z" />
+                        <text x="58" y="110">小腿</text>
+                      </g>
+                      <!-- 腳踝（阿基里斯腱與踝關節） -->
+                      <g class="pain-zone" data-part="腳踝" tabindex="0" role="button" aria-label="腳踝">
+                        <rect x="40" y="150" width="38" height="32" rx="12" />
+                        <text x="59" y="170">腳踝</text>
+                      </g>
+                    </svg>
+                  </div>
+              </div>
+              <div class="note-pill-row">
+                <span class="note-pill-lbl">場景</span>
+                <div class="note-pill-list">
+                  <button type="button" class="pill" data-note="出國">出國</button>
+                  <button type="button" class="pill" data-note="國內旅遊">國內旅遊</button>
+                  <button type="button" class="pill" data-note="出差 / 展覽">出差 / 展覽</button>
+                  <button type="button" class="pill" data-note="重機騎乘">重機騎乘</button>
+                  <button type="button" class="pill" data-note="跑步比賽">跑步比賽</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -278,8 +428,9 @@
           <h2 class="card-title">待選鞋日期清單</h2>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div class="pill-group" id="pendingRangePills">
-              <button type="button" class="pill active" data-range="30">近 30 天</button>
-              <button type="button" class="pill" data-range="90">近 90 天</button>
+              <button type="button" class="pill active" data-range="30">30 天</button>
+              <button type="button" class="pill" data-range="90">90 天</button>
+              <button type="button" class="pill" data-range="year">1 年</button>
               <button type="button" class="pill" data-range="all">全部</button>
             </div>
             <span class="badge badge-slate" id="pendingCountBadge">0 天待選</span>
@@ -593,7 +744,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">鞋款舒適度（平均步數佔上限比例 %）</h2>
-              <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky" style="margin-right:4px;">隨區間</span>含體感標籤統計（輕鬆 / 剛好 / 痠痛）</div>
+              <div class="section-meta" style="margin-top:2px;"><span class="badge badge-sky" style="margin-right:4px;">隨區間</span>含體感標籤統計（輕鬆 / 剛好 / 痠痛 / 疼痛）</div>
             </div>
           </div>
           <details style="margin-bottom:8px;">
@@ -711,6 +862,73 @@
           </table>
         </div>
       </div>
+
+      <div class="card" id="shoeRecoveryAdaptCard" style="margin-top:20px;">
+        <div class="card-header" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title">鞋款 × 隔日生理恢復適應性</h2>
+            <div class="section-meta" style="margin-top:2px;"><span class="badge badge-slate" style="margin-right:4px;">全期累積</span>比對穿著當天與隔日 Garmin 數據變化（含 HOME 基準列）</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="pill-group" id="adaptLoadPills">
+              <button type="button" class="pill active" data-min-steps="0">全部</button>
+              <button type="button" class="pill" data-min-steps="8000">&ge; 8,000 步</button>
+              <button type="button" class="pill" data-min-steps="12000">&ge; 12,000 步</button>
+            </div>
+            <span class="badge badge-sky" id="shoeRecoveryAdaptBadge">-</span>
+          </div>
+        </div>
+        <details class="info-details" style="margin:0 0 12px;">
+          <summary>指標怎麼看？</summary>
+          <div class="hint-text" style="margin-top:6px;">
+            配對條件：穿著日 <code>D</code> 與隔日 <code>D+1</code> 皆有 Garmin 生理紀錄。
+            <strong>Δ 靜止心率</strong>與<strong>Δ 平均壓力</strong>越負代表隔日越放鬆恢復；<strong>Δ 睡眠分數</strong>越正代表睡得更好。
+            配對少於 3 天的鞋款標註為「樣本少」，僅供參考。
+          </div>
+        </details>
+        <div class="table-wrap table-clean" style="max-height:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>鞋款</th>
+                <th>主要鞋墊</th>
+                <th style="text-align:right;">配對天數</th>
+                <th style="text-align:right;">日均步數</th>
+                <th style="text-align:right;">隔日 Δ 靜止心率</th>
+                <th style="text-align:right;">隔日 Δ 平均壓力</th>
+                <th style="text-align:right;">隔日 Δ 睡眠分數</th>
+                <th style="text-align:right;">隔日平均充電</th>
+              </tr>
+            </thead>
+            <tbody id="shoeRecoveryAdaptBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="painByShoeCard" style="margin-top:20px;">
+        <div class="card-header" style="flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 class="card-title">鞋款 × 鞋墊痛點與腳感統計</h2>
+            <div class="section-meta" style="margin-top:2px;"><span class="badge badge-slate" style="margin-right:4px;">全期累積</span>自動彙整每日選鞋的體感、12 項腳感與 SVG 痛點部位（含嚴重度）</div>
+          </div>
+          <span class="badge badge-sky" id="painByShoeBadge">-</span>
+        </div>
+        <div class="table-wrap table-clean" style="max-height:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>鞋款</th>
+                <th>鞋墊</th>
+                <th style="text-align:right;">有紀錄天數</th>
+                <th>體感分佈</th>
+                <th>痛點部位（次數 / 最高程度）</th>
+                <th>常見腳感標籤</th>
+              </tr>
+            </thead>
+            <tbody id="painByShoeBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- 5. 各鞋款實測表現排行 -->
@@ -768,6 +986,18 @@
         <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--red);"></span>警戒 / 過期 ≥85%</span>
         <span style="display:inline-flex; align-items:center; gap:5px; white-space:nowrap;"><span style="width:10px; height:10px; border-radius:3px; background:var(--muted); opacity:0.45;"></span>淘汰</span>
       </div>
+      <details class="info-details" style="margin:-8px 0 14px;">
+        <summary style="font-size:0.74rem;">鞋況健康度與折抵公式說明</summary>
+        <div class="hint-text" style="margin-top:6px; line-height:1.6;">
+          <strong>健康度（%）</strong>＝ <code>100 - min(100, 里程使用率 + 陳化 + 雨天 + 高負荷 + 痛點)</code>：<br />
+          ・<strong>里程使用率</strong>＝ <code>total_steps / max_steps_limit × 100</code><br />
+          ・<strong>陳化扣減</strong>＝ 持有滿 2 年起線性扣減 <code>min(20, (ageYears - 2) / 8 × 20)</code>（封頂 -20%）<br />
+          ・<strong>雨天損耗</strong>＝ 降雨機率 &ge; 60% 天數 × 0.5%（封頂 -5%）<br />
+          ・<strong>高負荷 / 樓層</strong>＝ 單日 &ge; 15,000 步或上樓 &ge; 10 層天數 × 0.3%（封頂 -5%）<br />
+          ・<strong>痛點回饋</strong>＝ 紀錄含 <code>疼痛</code> / <code>(明顯)</code> / <code>(劇痛)</code> 天數 × 2%（封頂 -8%）<br />
+          <strong>HOME 居家折抵基準</strong>＝ 所有 <code>HOME</code> 且步數 &gt; 0 紀錄的<strong>中位數</strong>（不改動原始步數；「裝備分析」並列 <code>淨估</code>）。
+        </div>
+      </details>
       <div class="catalog-layout">
         <aside class="catalog-sidebar" aria-label="鞋款分類篩選">
           <div class="catalog-sidebar-title">請選擇分類</div>
@@ -832,9 +1062,11 @@
         </div>
         <div class="history-filters toolbar-uniform">
           <div class="pill-group" id="logRangePills">
-            <button type="button" class="pill" data-log-range="7d">近 7 天</button>
-            <button type="button" class="pill active" data-log-range="30d">近 30 天</button>
-            <button type="button" class="pill" data-log-range="90d">近 90 天</button>
+            <button type="button" class="pill" data-log-range="7d">7 天</button>
+            <button type="button" class="pill" data-log-range="14d">14 天</button>
+            <button type="button" class="pill active" data-log-range="30d">30 天</button>
+            <button type="button" class="pill" data-log-range="90d">90 天</button>
+            <button type="button" class="pill" data-log-range="year">1 年</button>
             <button type="button" class="pill" data-log-range="all">全部</button>
           </div>
           <select id="logSourceFilter" style="padding:5px 8px; font-size:0.78rem;">
@@ -1063,6 +1295,7 @@
       <div style="color:#f3f4f6; font-weight:500;">台灣（繁體中文）| Taiwan (Traditional Chinese)</div>
       <nav class="site-footer-links">
         <a href="#today" class="footer-nav-link" data-tab="today">今日聚焦</a>
+        <a href="#health" class="footer-nav-link" data-tab="health">健康狀態</a>
         <a href="#log" class="footer-nav-link" data-tab="log">每日選鞋</a>
         <a href="#charts" class="footer-nav-link" data-tab="charts">數據趨勢</a>
         <a href="#analysis" class="footer-nav-link" data-tab="analysis">裝備分析</a>
@@ -1210,9 +1443,14 @@
           <label for="mShoeRetiredDate">退役 / 報廢日期（選填）</label>
           <input type="date" id="mShoeRetiredDate" />
         </div>
-        <div class="form-group full">
+        <div class="form-group">
           <label for="mShoeReplaces">接替前代鞋款（選填，用於追蹤前後代系譜）</label>
           <select id="mShoeReplaces"></select>
+        </div>
+        <div class="form-group">
+          <label for="mShoeSeries">系列群組 / 姐妹鞋（選填，跨品牌同型可填同名稱）</label>
+          <input type="text" id="mShoeSeries" list="mShoeSeriesList" placeholder="例：ASICS 復古板鞋、GT-2000" />
+          <datalist id="mShoeSeriesList"></datalist>
         </div>
         <div class="form-group" id="mShoeInitStepsWrap">
           <label for="mShoeInitSteps">初始累積步數</label>
@@ -1383,6 +1621,141 @@
       return streak;
     }
 
+    function renderHealthStatusCard(anchorDate) {
+      const bodyEl = document.getElementById("healthStatusBody");
+      const headEl = document.getElementById("healthStatusHeadline");
+      const badgeEl = document.getElementById("healthStatusBadge");
+      if (!bodyEl) return;
+      const gDates = Object.keys(state.garminByDate || {}).sort();
+      const targetDate = anchorDate || gDates[gDates.length - 1] || "";
+      const curSum = state.garminByDate?.[targetDate]?.summary || {};
+      const curDt = targetDate ? new Date(targetDate + "T00:00:00") : new Date();
+      const cutDt = new Date(curDt);
+      cutDt.setDate(cutDt.getDate() - 30);
+      const toIso = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      const cutIso = toIso(cutDt);
+      const baseSums = gDates
+        .filter(d => d >= cutIso && d < targetDate)
+        .map(d => state.garminByDate[d]?.summary)
+        .filter(Boolean);
+
+      const pctVal = (sorted, p) => {
+        if (!sorted.length) return null;
+        const pos = (sorted.length - 1) * p;
+        const lo = Math.floor(pos), hi = Math.ceil(pos);
+        return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+      };
+      const makeArcSvg = (posNorm, isOutlier, hasVal) => {
+        if (!hasVal) return `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><line x1="12" y1="17" x2="22" y2="17" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/></svg>`;
+        const r = 13, cx = 17, cy = 17;
+        const startDeg = 135, sweepDeg = 270;
+        const rad = deg => (deg * Math.PI) / 180;
+        const px = deg => (cx + r * Math.cos(rad(deg))).toFixed(2);
+        const py = deg => (cy + r * Math.sin(rad(deg))).toFixed(2);
+        const dTrack = `M ${px(startDeg)} ${py(startDeg)} A ${r} ${r} 0 1 1 ${px(startDeg + sweepDeg)} ${py(startDeg + sweepDeg)}`;
+        const cl = Math.max(0.02, Math.min(0.98, posNorm));
+        const dotDeg = startDeg + sweepDeg * cl;
+        const color = isOutlier ? "#f97316" : "var(--garmin-blue)";
+        const hiStart = isOutlier ? (cl < 0.5 ? startDeg : startDeg + sweepDeg * 0.72) : startDeg + sweepDeg * 0.15;
+        const hiEnd = isOutlier ? (cl < 0.5 ? startDeg + sweepDeg * 0.28 : startDeg + sweepDeg) : startDeg + sweepDeg * 0.85;
+        const largeArc = (hiEnd - hiStart) > 180 ? 1 : 0;
+        const dHi = `M ${px(hiStart)} ${py(hiStart)} A ${r} ${r} 0 ${largeArc} 1 ${px(hiEnd)} ${py(hiEnd)}`;
+        return `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <path d="${dTrack}" fill="none" stroke="var(--ring-track)" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="${dHi}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" opacity="0.88"/>
+          <circle cx="${px(dotDeg)}" cy="${py(dotDeg)}" r="3.2" fill="${color}" stroke="var(--surface)" stroke-width="1"/>
+        </svg>`;
+      };
+
+      const metrics = [
+        { label: "靜止心率", unit: " bpm", dec: 0, read: s => s.resting_hr != null && Number(s.resting_hr) > 0 ? Number(s.resting_hr) : null },
+        { label: "平均壓力", unit: "", dec: 0, read: s => s.avg_stress != null && Number(s.avg_stress) >= 0 ? Number(s.avg_stress) : null },
+        { label: "電量高點", unit: "", dec: 0, read: s => s.body_battery_high != null && Number(s.body_battery_high) > 0 ? Number(s.body_battery_high) : null },
+        { label: "睡眠時數", unit: "h", dec: 1, read: s => s.sleep_hours != null && Number(s.sleep_hours) > 0 ? Number(s.sleep_hours) : null },
+        { label: "夜間 HRV", unit: " ms", dec: 0, read: s => s.overnight_hrv != null && Number(s.overnight_hrv) > 0 ? Number(s.overnight_hrv) : null },
+        { label: "皮膚溫度", unit: "°C", dec: 1, read: s => s.skin_temp_dev_c != null ? Number(s.skin_temp_dev_c) : null },
+        { label: "每日步數", unit: "", dec: 0, read: s => s.total_steps != null && Number(s.total_steps) > 0 ? Number(s.total_steps) : null },
+        { label: "已爬樓層", unit: " 層", dec: 1, read: s => s.floors_ascended != null && Number(s.floors_ascended) >= 0 ? Number(s.floors_ascended) : null },
+      ];
+
+      const outliers = [], normal = [], missing = [];
+      metrics.forEach(m => {
+        const val = m.read(curSum);
+        if (val === null) {
+          missing.push({ ...m, val: null, text: "-", rangeText: "無資料", isOutlier: false, pos: 0.5 });
+          return;
+        }
+        const vals = baseSums.map(m.read).filter(v => v !== null).sort((a, b) => a - b);
+        const fmt = n => m.dec > 0 ? Number(n).toFixed(m.dec) : Math.round(n).toLocaleString();
+        if (vals.length < 5) {
+          normal.push({ ...m, val, text: `${fmt(val)}${m.unit}`, rangeText: `基準累積中（${vals.length} 天）`, isOutlier: false, pos: 0.5 });
+          return;
+        }
+        const lo = pctVal(vals, 0.15);
+        const hi = pctVal(vals, 0.85);
+        const span = Math.max(0.01, hi - lo);
+        const isOut = val < lo || val > hi;
+        const pos = val < lo
+          ? Math.max(0.04, 0.20 - ((lo - val) / span) * 0.16)
+          : (val > hi ? Math.min(0.96, 0.80 + ((val - hi) / span) * 0.16) : 0.20 + ((val - lo) / span) * 0.60);
+        const rTxt = isOut
+          ? (val > hi ? `高於 ${fmt(lo)}–${fmt(hi)}${m.unit}` : `低於 ${fmt(lo)}–${fmt(hi)}${m.unit}`)
+          : `在 ${fmt(lo)}–${fmt(hi)}${m.unit} 以內`;
+        const item = { ...m, val, text: `${fmt(val)}${m.unit}`, rangeText: rTxt, isOutlier: isOut, pos };
+        (isOut ? outliers : normal).push(item);
+      });
+
+      if (headEl) {
+        headEl.textContent = outliers.length ? `健康狀態 · ${outliers.length} 個異常值` : "健康狀態 · 全數在範圍內";
+      }
+      if (badgeEl) {
+        badgeEl.className = `badge ${outliers.length ? "badge-amber" : "badge-sky"}`;
+        badgeEl.textContent = targetDate || "-";
+      }
+      const renderGroup = (title, arr) => arr.length
+        ? `<div class="hs-group-label">${title}（${arr.length}）</div><div class="hs-grid">` +
+          arr.map(it => `
+            <div class="hs-row${it.isOutlier ? " is-outlier" : ""}">
+              <div class="hs-info">
+                <div class="hs-name">${it.label}</div>
+                <div class="hs-range">${it.rangeText}</div>
+              </div>
+              <div class="hs-right">
+                <span class="hs-val">${it.text}</span>
+                ${makeArcSvg(it.pos, it.isOutlier, it.val !== null)}
+              </div>
+            </div>
+          `).join("") + `</div>`
+        : "";
+      const faHtml = (curSum.fitness_age != null && curSum.chronological_age != null)
+        ? `<div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; margin-bottom:8px;">
+              <strong style="color:var(--text);">身體年齡</strong>
+              <span class="hint-text">${curSum.bmi != null ? `BMI <strong>${Number(curSum.bmi).toFixed(1)}</strong>` : ""}</span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; position:relative; padding:0 12px;">
+              <div style="position:absolute; left:18px; right:18px; top:5px; height:2px; background:var(--border);"></div>
+              <div style="position:relative; text-align:center;">
+                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--garmin-blue); border:2px solid var(--surface);"></span>
+                <div style="font-size:0.66rem; color:var(--muted); margin-top:2px;">目標</div>
+                <strong style="font-size:0.96rem; color:var(--text); font-variant-numeric:tabular-nums;">${curSum.fitness_age_target != null ? Math.round(curSum.fitness_age_target) : "-"}</strong>
+              </div>
+              <div style="position:relative; text-align:center;">
+                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--muted); border:2px solid var(--surface);"></span>
+                <div style="font-size:0.66rem; color:var(--muted); margin-top:2px;">實際</div>
+                <strong style="font-size:0.96rem; color:var(--text); font-variant-numeric:tabular-nums;">${curSum.chronological_age}</strong>
+              </div>
+              <div style="position:relative; text-align:center;">
+                <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--text); border:2px solid var(--surface);"></span>
+                <div style="font-size:0.66rem; color:var(--muted); margin-top:2px;">身體年齡</div>
+                <strong style="font-size:1.12rem; color:var(--text); font-variant-numeric:tabular-nums;">${Math.round(curSum.fitness_age)}</strong>
+              </div>
+            </div>
+          </div>`
+        : "";
+      bodyEl.innerHTML = renderGroup("異常值", outliers) + renderGroup("在範圍內", normal) + renderGroup("無資料", missing) + faHtml;
+    }
+
     function renderGarminMyDay() {
       const dateStr = document.getElementById("inputDate").value;
       document.getElementById("myDayDateBadge").textContent = dateStr || "-";
@@ -1424,6 +1797,7 @@
         }
         const readinessPct = Math.round(restFactor * sleepFactor * 100);
         const badgeCls = readinessPct >= 85 ? "badge-sky" : (readinessPct >= 65 ? "badge-amber" : "badge-red");
+        const arcColor = readinessPct >= 85 ? "var(--garmin-blue)" : (readinessPct >= 65 ? "var(--amber)" : "var(--red)");
         const homeRestHint = (prevSteps > OVERLOAD_STEPS || readinessPct < 65)
           ? " · 建議居家舒緩 1 天"
           : (readinessPct < 80 ? " · 可斟酌居家放鬆 0.5–1 天" : "");
@@ -1431,31 +1805,146 @@
         const sleepDetail = (sleepH !== null && sleepH > 0) || (sleepS !== null && sleepS > 0)
           ? `${sleepLabel}${sleepH ? ` ${sleepH}h` : ""}${sleepS ? ` / ${sleepS}分` : ""}`
           : sleepLabel;
+        const rArc = 33, cx = 41, cy = 41, sDeg = 135, swDeg = 270;
+        const rad = deg => (deg * Math.PI) / 180;
+        const ax = deg => (cx + rArc * Math.cos(rad(deg))).toFixed(2);
+        const ay = deg => (cy + rArc * Math.sin(rad(deg))).toFixed(2);
+        const trackD = `M ${ax(sDeg)} ${ay(sDeg)} A ${rArc} ${rArc} 0 1 1 ${ax(sDeg + swDeg)} ${ay(sDeg + swDeg)}`;
+        const fillDeg = Math.max(4, (Math.min(100, readinessPct) / 100) * swDeg);
+        const fillD = `M ${ax(sDeg)} ${ay(sDeg)} A ${rArc} ${rArc} 0 ${fillDeg > 180 ? 1 : 0} 1 ${ax(sDeg + fillDeg)} ${ay(sDeg + fillDeg)}`;
+        const chg = curSum?.body_battery_charged;
+        const drn = curSum?.body_battery_drained;
+        const bbMiniHtml = (chg != null || drn != null)
+          ? `<div class="ready-mini-stats">
+              <div><strong style="color:var(--green-text);">+${chg ?? 0}</strong><span>已充電</span></div>
+              <div><strong style="color:var(--red-text);">-${drn ?? 0}</strong><span>已消耗</span></div>
+            </div>`
+          : "";
         readinessEl.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:12px 16px; border:1px solid var(--border); background:var(--surface);">
-            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <span style="font-size:0.82rem; font-weight:600; color:var(--text);">今日恢復度</span>
-              <span class="badge ${badgeCls}" style="font-size:0.82rem; font-weight:700;">${readinessPct}%</span>
-              <span style="font-size:0.8rem; color:var(--text);">${advice}</span>
+          <div class="ready-card">
+            <div class="ready-arc-wrap">
+              <svg width="82" height="82" viewBox="0 0 82 82" aria-hidden="true">
+                <path d="${trackD}" fill="none" stroke="var(--ring-track)" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="${fillD}" fill="none" stroke="${arcColor}" stroke-width="5.5" stroke-linecap="round"/>
+              </svg>
+              <div class="ready-arc-center">
+                <span class="ready-arc-num">${readinessPct}</span>
+                <span class="ready-arc-sub">恢復度 %</span>
+              </div>
             </div>
-            <div style="font-size:0.75rem; color:var(--muted);">
-              = 前日負荷 ${restFactor}（${restLabel}${prevSteps > 0 ? ` ${prevSteps.toLocaleString()} 步` : ""}）× 睡眠 ${sleepFactor}（${sleepDetail}）
+            <div class="ready-body">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:0.86rem; font-weight:700; color:var(--text);">今日恢復度</span>
+                <span class="badge ${badgeCls}" style="font-size:0.70rem;">${readinessPct >= 85 ? "高" : (readinessPct >= 65 ? "中" : "低")}</span>
+              </div>
+              <div style="font-size:0.82rem; color:var(--text); margin-top:4px;">${advice}</div>
+              <div class="hint-text" style="margin-top:3px;">= 前日負荷 ${restFactor}（${restLabel}${prevSteps > 0 ? ` ${prevSteps.toLocaleString()} 步` : ""}）× 睡眠 ${sleepFactor}（${sleepDetail}）</div>
+              ${bbMiniHtml}
             </div>
           </div>
         `;
       }
+
+      // 綁定「今日聚焦」與「健康狀態」快速切日箭頭（共用同一檢視日期）
+      const todayNavLbl = document.getElementById("todayNavDateLabel");
+      if (todayNavLbl) todayNavLbl.textContent = dateStr || "-";
+      const healthNavLbl = document.getElementById("healthNavDateLabel");
+      if (healthNavLbl) healthNavLbl.textContent = dateStr || "-";
+      const shiftTodayBy = (delta) => {
+        const inp = document.getElementById("inputDate");
+        if (!inp || !inp.value) return;
+        const dt = new Date(inp.value + "T00:00:00");
+        dt.setDate(dt.getDate() + delta);
+        inp.value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        renderAll();
+      };
+      const prevBtnT = document.getElementById("todayPrevDayBtn");
+      const nextBtnT = document.getElementById("todayNextDayBtn");
+      if (prevBtnT && !prevBtnT.dataset.bound) { prevBtnT.dataset.bound = "1"; prevBtnT.addEventListener("click", () => shiftTodayBy(-1)); }
+      if (nextBtnT && !nextBtnT.dataset.bound) { nextBtnT.dataset.bound = "1"; nextBtnT.addEventListener("click", () => shiftTodayBy(1)); }
+      const prevBtnH = document.getElementById("healthPrevDayBtn");
+      const nextBtnH = document.getElementById("healthNextDayBtn");
+      if (prevBtnH && !prevBtnH.dataset.bound) { prevBtnH.dataset.bound = "1"; prevBtnH.addEventListener("click", () => shiftTodayBy(-1)); }
+      if (nextBtnH && !nextBtnH.dataset.bound) { nextBtnH.dataset.bound = "1"; nextBtnH.addEventListener("click", () => shiftTodayBy(1)); }
+
+      // Garmin Connect 風格「睡眠階段」多色圓環卡
+      const sleepCard = document.getElementById("sleepStageCard");
+      if (sleepCard) {
+        const curSumS = state.garminByDate?.[dateStr]?.summary || {};
+        const totH = Number(curSumS.sleep_hours || 0);
+        if (totH <= 0) {
+          sleepCard.classList.add("hidden");
+        } else {
+          sleepCard.classList.remove("hidden");
+          const deepH = Number(curSumS.deep_sleep_hours || 0);
+          const remH = Number(curSumS.rem_sleep_hours || 0);
+          const awakeH = Number(curSumS.awake_sleep_hours || 0);
+          const lightH = curSumS.light_sleep_hours != null ? Number(curSumS.light_sleep_hours) : Math.max(0, totH - deepH - remH);
+          const ringTotal = Math.max(0.01, deepH + lightH + remH + awakeH);
+          const fmtHM = h => {
+            const mins = Math.round(h * 60);
+            const hh = Math.floor(mins / 60), mm = mins % 60;
+            return hh > 0 ? `${hh} 時 ${mm} 分` : `${mm} 分`;
+          };
+          const segs = [
+            { lbl: "深層", h: deepH, color: "#1d4ed8" },
+            { lbl: "淺層", h: lightH, color: "#0ea5e9" },
+            { lbl: "REM", h: remH, color: "#c026d3" },
+            { lbl: "清醒", h: awakeH, color: "#f472b6" },
+          ];
+          const rSl = 44, cSl = 2 * Math.PI * rSl;
+          let accLen = 0;
+          const arcsHtml = segs.filter(s => s.h > 0).map(s => {
+            const segLen = (s.h / ringTotal) * cSl;
+            const dash = `${segLen.toFixed(1)} ${(cSl - segLen).toFixed(1)}`;
+            const off = (-accLen).toFixed(1);
+            accLen += segLen;
+            return `<circle cx="54" cy="54" r="${rSl}" fill="none" stroke="${s.color}" stroke-width="8" stroke-dasharray="${dash}" stroke-dashoffset="${off}" transform="rotate(-90 54 54)"/>`;
+          }).join("");
+          const extraChips = [];
+          if (curSumS.sleep_score != null) extraChips.push(`分數 <strong>${curSumS.sleep_score}</strong>`);
+          if (curSumS.sleep_goal_hours != null) extraChips.push(`目標 ${Number(curSumS.sleep_goal_hours).toFixed(1)}h`);
+          if (curSumS.overnight_hrv != null) extraChips.push(`HRV <strong>${Math.round(curSumS.overnight_hrv)} ms</strong>`);
+          if (curSumS.skin_temp_dev_c != null) extraChips.push(`皮溫 ${Number(curSumS.skin_temp_dev_c) > 0 ? "+" : ""}${Number(curSumS.skin_temp_dev_c).toFixed(1)}°C`);
+          sleepCard.innerHTML = `
+            <div class="card-header" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title">睡眠階段</h3>
+                <div class="section-meta" style="margin-top:2px;">${extraChips.join(" · ") || "Garmin 實測睡眠紀錄"}</div>
+              </div>
+              <span class="badge badge-sky">${dateStr}</span>
+            </div>
+            <div class="sleep-stage-wrap">
+              <div class="sleep-ring-box">
+                <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
+                  <circle cx="54" cy="54" r="${rSl}" fill="none" stroke="var(--ring-track)" stroke-width="8"/>
+                  ${arcsHtml}
+                </svg>
+                <div class="sleep-ring-center">
+                  <strong style="font-size:0.96rem; color:var(--text); line-height:1.15;">${fmtHM(totH)}</strong>
+                  <span style="font-size:0.62rem; color:var(--muted);">總睡眠時間</span>
+                </div>
+              </div>
+              <div class="sleep-stage-grid">
+                ${segs.map(s => `<div class="sleep-stage-item"><strong>${s.h > 0 ? fmtHM(s.h) : "-"}</strong><span class="sleep-stage-lbl"><span class="sleep-dot" style="background:${s.color};"></span>${s.lbl}</span></div>`).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
       const periodLabel = document.getElementById("focusPeriodLabel");
+      renderHealthStatusCard(dateStr);
       const period = state.focusPeriod || "week";
 
       if (period !== "day") {
-        const winDays = period === "week" ? 7 : 30;
+        const winDays = period === "week" ? 7 : (period === "biweek" ? 14 : 30);
         const dates = Object.keys(state.garminByDate).sort((a, b) => b.localeCompare(a));
         const idx = dates.indexOf(dateStr);
         const startIdx = idx >= 0 ? idx : 0;
         const slice = dates.slice(startIdx, startIdx + winDays);
         if (periodLabel) {
           periodLabel.textContent = slice.length
-            ? `近 ${slice.length} 天彙總（${slice[slice.length - 1].slice(5)} ~ ${slice[0].slice(5)}）`
+            ? `${slice.length} 天彙總（${slice[slice.length - 1].slice(5)} ~ ${slice[0].slice(5)}）`
             : `尚無資料`;
         }
         if (!slice.length) {
@@ -1487,7 +1976,7 @@
         const modMin = sumField("moderate_intensity_min");
         const vigMin = sumField("vigorous_intensity_min");
         const intensityMin = modMin + vigMin * 2;
-        const intensityGoal = period === "week" ? 150 : 600;
+        const intensityGoal = period === "week" ? 150 : (period === "biweek" ? 300 : 600);
         const intensityPct = Math.round((intensityMin / intensityGoal) * 100);
         const activeKcal = sumField("active_kcal");
         const totalKcal = sumField("total_kcal");
@@ -1604,8 +2093,12 @@
           ${makeRingSvg(intensityPct, "var(--garmin-blue)", `${intensityMin}m`, "ACTIVE")}
           <div style="flex:1; min-width:0;">
             <div class="kpi-label">熱血時間與卡路里</div>
-            <div style="font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums;">${activeKcal.toLocaleString()} <span style="font-size:0.74rem; font-weight:400; color:var(--muted);">kcal</span></div>
-            <div class="kpi-sub">總消耗 ${totalKcal.toLocaleString()} kcal</div>
+            <div style="font-size:1.25rem; font-weight:700; font-variant-numeric:tabular-nums;">${totalKcal.toLocaleString()} <span style="font-size:0.74rem; font-weight:400; color:var(--muted);">kcal</span></div>
+            <div class="gh-seg-bar" style="height:6px; margin:6px 0 4px;">
+              <span class="gh-seg-slice" style="width:${totalKcal > 0 ? Math.min(100, (activeKcal / totalKcal) * 100).toFixed(1) : 0}%; background:var(--amber);" title="活躍 ${activeKcal} kcal"></span>
+              <span class="gh-seg-slice" style="width:${totalKcal > 0 ? Math.max(0, 100 - (activeKcal / totalKcal) * 100).toFixed(1) : 100}%; background:var(--garmin-blue);" title="靜態 ${Math.max(0, totalKcal - activeKcal)} kcal"></span>
+            </div>
+            <div class="kpi-sub">活躍 ${activeKcal.toLocaleString()} · 靜態 ${Math.max(0, totalKcal - activeKcal).toLocaleString()}</div>
           </div>
         </div>
 
@@ -1673,8 +2166,10 @@
         return items.filter(it => getDate(it) >= cutStr);
       }
       if (r === "year") {
-        const yr = maxDateStr.slice(0, 4);
-        return items.filter(it => String(getDate(it)).startsWith(yr));
+        const cutoff = new Date(refDate);
+        cutoff.setDate(cutoff.getDate() - 364);
+        const cutStr = toIso(cutoff);
+        return items.filter(it => getDate(it) >= cutStr);
       }
       return [...items];
     }
@@ -1692,7 +2187,7 @@
       if (period === "day") {
         return state.logs.filter(l => l.date === dateStr);
       }
-      const winDays = period === "week" ? 7 : 30;
+      const winDays = period === "week" ? 7 : (period === "biweek" ? 14 : 30);
       const start = new Date(ref);
       start.setDate(start.getDate() - (winDays - 1));
       const startStr = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
@@ -1740,7 +2235,7 @@
       const host = document.getElementById("focusPulseWrap");
       if (!host) return;
       const period = state.focusPeriod || "week";
-      const daysCount = period === "day" ? 1 : (period === "month" ? 30 : 7);
+      const daysCount = period === "day" ? 1 : (period === "week" ? 7 : (period === "biweek" ? 14 : 30));
       const anchorStr = document.getElementById("inputDate")?.value || new Date().toISOString().slice(0, 10);
       const anchorDt = new Date(anchorStr + "T00:00:00");
       const toIso = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
@@ -1805,7 +2300,7 @@
         .map(([id, days]) => ({ id, days, name: shoeMap[id] ? `${shoeMap[id].model}`.trim() : id }))
         .sort((a, b) => b.days - a.days)
         .slice(0, 5);
-      const periodLbl = period === "day" ? "當日" : (period === "month" ? "近 30 天" : "近 7 天");
+      const periodLbl = period === "day" ? "當日" : (period === "week" ? "7 天" : (period === "biweek" ? "14 天" : "30 天"));
       const diffHtml = diffPct === null
         ? ""
         : (diffPct >= 0
@@ -1855,6 +2350,7 @@
             <div class="pulse-card-title">區間摘要</div>
             <div class="pulse-summary-text">${periodLbl}累積 <strong>${totalSteps.toLocaleString()}</strong> 步（<strong>${totalDist.toFixed(1)} km</strong>），${topSentence}${pendingSentence}${diffHtml}。</div>
             <div class="home-jump-links">
+              <button type="button" class="jump-link-btn" data-home-jump="health">查看健康狀態 →</button>
               <button type="button" class="jump-link-btn" data-home-jump="log">前往每日選鞋 →</button>
               <button type="button" class="jump-link-btn" data-home-jump="charts">查看趨勢與來源 →</button>
               <button type="button" class="jump-link-btn" data-home-jump="analysis">前往裝備分析 →</button>
@@ -1868,7 +2364,7 @@
       `;
       host.querySelectorAll("[data-home-jump]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelector(`.top-nav-link[data-tab="${btn.dataset.homeJump}"]`)?.click();
+          document.querySelector(`[data-tab="${btn.dataset.homeJump}"]`)?.click();
         });
       });
     }
@@ -2140,7 +2636,13 @@
       const allPendingDates = garminDates.filter(d => !loggedSet.has(d));
       const pRange = state.pendingRange || "30";
       let pendingDates = allPendingDates;
-      if (pRange !== "all") {
+      if (pRange === "year") {
+        const cutoffDt = new Date();
+        cutoffDt.setHours(0, 0, 0, 0);
+        cutoffDt.setDate(cutoffDt.getDate() - 364);
+        const cutoffIso = `${cutoffDt.getFullYear()}-${String(cutoffDt.getMonth() + 1).padStart(2, "0")}-${String(cutoffDt.getDate()).padStart(2, "0")}`;
+        pendingDates = allPendingDates.filter(d => d >= cutoffIso);
+      } else if (pRange !== "all") {
         const daysNum = Number(pRange) || 30;
         const cutoffDt = new Date();
         cutoffDt.setHours(0, 0, 0, 0);
@@ -2293,19 +2795,87 @@
       const existingLog = state.logs.find(l => l.date === dateStr);
       saveBtn.textContent = existingLog ? "更新當日穿鞋紀錄" : "儲存當日穿鞋紀錄";
       const notesEl = document.getElementById("inputNotes");
+      const painLevels = ["", "微痠", "明顯", "劇痛"];
+      const painMapWrap = document.getElementById("painMapWrap");
+      const parsePainParts = (val) => {
+        const map = {};
+        const re = /(膝蓋|小腿|腳踝|腳跟|足弓|前掌|腳趾)\((微痠|明顯|劇痛)\)/g;
+        let m;
+        while ((m = re.exec(val)) !== null) {
+          map[m[1]] = m[2];
+        }
+        return map;
+      };
       const syncNotePills = () => {
         const val = notesEl ? notesEl.value : "";
-        document.querySelectorAll("#noteQuickPills button[data-note]").forEach(btn => {
-          btn.classList.toggle("active", val.includes(btn.dataset.note));
+        const parts = val.split(/[、,，]/).map(p => p.trim()).filter(Boolean);
+        let activeFeel = "";
+        document.querySelectorAll('#noteQuickPills button[data-note-group="feel"]').forEach(b => {
+          if (parts.includes(b.dataset.note)) activeFeel = b.dataset.note;
         });
+        document.querySelectorAll("#noteQuickPills button[data-note]").forEach(btn => {
+          const isSelected = parts.includes(btn.dataset.note);
+          btn.classList.toggle("active", isSelected);
+          if (btn.dataset.forFeel) {
+            const allowed = btn.dataset.forFeel.split(",");
+            const show = !activeFeel || isSelected || allowed.includes(activeFeel);
+            btn.classList.toggle("hidden", !show);
+          }
+        });
+        // 同步互動疼痛部位 SVG 與狀態清單
+        const painMap = parsePainParts(val);
+        const hasPainTags = Object.keys(painMap).length > 0;
+        if (painMapWrap) {
+          const showMap = activeFeel === "痠痛" || activeFeel === "疼痛" || (!activeFeel && hasPainTags);
+          painMapWrap.classList.toggle("hidden", !showMap);
+          painMapWrap.querySelectorAll("[data-part]").forEach(el => {
+            const part = el.dataset.part;
+            const lv = painMap[part] || "";
+            const lvIdx = painLevels.indexOf(lv);
+            el.dataset.level = lvIdx > 0 ? String(lvIdx) : "0";
+            const stateEl = el.querySelector("[data-part-state]");
+            if (stateEl) stateEl.textContent = lv || "未選";
+          });
+        }
       };
+      const cyclePainPart = (part) => {
+        if (!notesEl) return;
+        const parts = notesEl.value.split(/[、,，]/).map(p => p.trim()).filter(Boolean);
+        const partRe = new RegExp(`^${part}\\((微痠|明顯|劇痛)\\)$`);
+        const curIdx = parts.findIndex(p => partRe.test(p));
+        let curLv = 0;
+        if (curIdx >= 0) {
+          const m = parts[curIdx].match(/\((微痠|明顯|劇痛)\)$/);
+          curLv = m ? Math.max(0, painLevels.indexOf(m[1])) : 0;
+          parts.splice(curIdx, 1);
+        }
+        const nextLv = (curLv + 1) % painLevels.length;
+        if (nextLv > 0) {
+          parts.push(`${part}(${painLevels[nextLv]})`);
+        }
+        notesEl.value = parts.join("、");
+        syncNotePills();
+      };
+      if (painMapWrap && !painMapWrap.dataset.bound) {
+        painMapWrap.dataset.bound = "1";
+        painMapWrap.querySelectorAll("[data-part]").forEach(el => {
+          el.addEventListener("click", () => cyclePainPart(el.dataset.part));
+          el.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              cyclePainPart(el.dataset.part);
+            }
+          });
+        });
+      }
       if (notesEl && !notesEl.dataset.pillsBound) {
         notesEl.dataset.pillsBound = "1";
         notesEl.addEventListener("input", syncNotePills);
         document.querySelectorAll("#noteQuickPills button[data-note]").forEach(btn => {
           btn.addEventListener("click", () => {
             const tag = btn.dataset.note;
-            const parts = notesEl.value
+            const grp = btn.dataset.noteGroup || "";
+            let parts = notesEl.value
               .split(/[、,，]/)
               .map(p => p.trim())
               .filter(Boolean);
@@ -2313,6 +2883,13 @@
             if (idx >= 0) {
               parts.splice(idx, 1);
             } else {
+              if (grp) {
+                const groupTags = [...document.querySelectorAll(`#noteQuickPills button[data-note-group="${grp}"]`)].map(b => b.dataset.note);
+                parts = parts.filter(p => !groupTags.includes(p));
+              }
+              if (grp === "feel" && (tag === "輕鬆" || tag === "剛好")) {
+                parts = parts.filter(p => !/^(膝蓋|小腿|腳踝|腳跟|足弓|前掌|腳趾)\((微痠|明顯|劇痛)\)$/.test(p));
+              }
               parts.push(tag);
             }
             notesEl.value = parts.join("、");
@@ -2452,7 +3029,7 @@
         shoeLogs.forEach(l => {
           const note = String(l.notes || "");
           const st = Number(l.steps) || 0;
-          if (note.includes("痠痛")) soreSteps.push(st);
+          if (note.includes("痠痛") || note.includes("疼痛")) soreSteps.push(st);
           else if (note.includes("剛好")) fitSteps.push(st);
           else if (note.includes("輕鬆")) easySteps.push(st);
         });
@@ -2554,7 +3131,7 @@
               </span>
             </div>`;
           } else {
-            line2 = `<div style="margin-top:4px; color:var(--muted);">單日上限待測（記錄「輕鬆 / 剛好 / 痠痛」體感後將自動動態計算）</div>`;
+            line2 = `<div style="margin-top:4px; color:var(--muted);">單日上限待測（記錄「輕鬆 / 剛好 / 痠痛 / 疼痛」體感後將自動動態計算）</div>`;
           }
           hintEl.innerHTML = `<div>${parts.join(" · ")}</div>${line2}`;
         }
@@ -2836,41 +3413,94 @@
           : (aObj?.active_min ?? gSum.moderate_intensity_min)) || 0);
         const flUp = Number(gSum.floors_ascended || logObj?.floors_ascended || 0);
         const flDown = Number(gSum.floors_descended || logObj?.floors_descended || 0);
-        const parts = [];
-        parts.push(`<strong>${stepsVal.toLocaleString()}</strong> 步`);
-        if (distVal > 0) parts.push(`${distVal.toFixed(1)} km`);
-        if (kcalVal > 0) parts.push(`${Math.round(kcalVal).toLocaleString()} kcal`);
-        if (actMinVal > 0) parts.push(`活動 ${Math.round(actMinVal)} 分`);
-        if (flUp > 0 || flDown > 0) parts.push(`上/下樓 ${flUp}/${flDown}`);
-        if (gSum.sleep_hours != null && Number(gSum.sleep_hours) > 0) parts.push(`睡眠 ${Number(gSum.sleep_hours).toFixed(1)}h${gSum.sleep_score ? `（${gSum.sleep_score} 分）` : ""}`);
-        if (gSum.avg_stress != null && Number(gSum.avg_stress) > 0) parts.push(`壓力 ${Math.round(gSum.avg_stress)}`);
+        const bodyItems = [];
+        bodyItems.push(`<div class="hm-stat"><em>步數</em><strong>${stepsVal.toLocaleString()}</strong></div>`);
+        if (distVal > 0) bodyItems.push(`<div class="hm-stat"><em>距離</em><strong>${distVal.toFixed(1)}<small> km</small></strong></div>`);
+        if (kcalVal > 0) bodyItems.push(`<div class="hm-stat"><em>消耗</em><strong>${Math.round(kcalVal).toLocaleString()}<small> kcal</small></strong></div>`);
+        if (actMinVal > 0) bodyItems.push(`<div class="hm-stat"><em>活動</em><strong>${Math.round(actMinVal)}<small> 分</small></strong></div>`);
+        if (flUp > 0 || flDown > 0) bodyItems.push(`<div class="hm-stat"><em>樓層</em><strong>${flUp}↑/${flDown}↓</strong></div>`);
+        if (gSum.sleep_hours != null && Number(gSum.sleep_hours) > 0) {
+          bodyItems.push(`<div class="hm-stat"><em>睡眠</em><strong>${Number(gSum.sleep_hours).toFixed(1)}<small>h</small>${gSum.sleep_score ? `<small>·${gSum.sleep_score}</small>` : ""}</strong></div>`);
+        }
+        if (gSum.avg_stress != null && Number(gSum.avg_stress) > 0) {
+          bodyItems.push(`<div class="hm-stat"><em>壓力</em><strong>${Math.round(gSum.avg_stress)}</strong></div>`);
+        }
+        if (gSum.resting_hr != null && Number(gSum.resting_hr) > 0) {
+          bodyItems.push(`<div class="hm-stat"><em>靜止心率</em><strong>${Math.round(gSum.resting_hr)}<small> bpm</small></strong></div>`);
+        }
+
+        const shoeItems = [];
+        const envItems = [];
+        const sceneKeywords = ["出國", "國內旅遊", "出差 / 展覽", "重機騎乘", "跑步比賽"];
         if (logObj) {
           const sName = logObj.shoe_id === "HOME"
             ? "居家未穿外出鞋"
             : (shoeMap[logObj.shoe_id] ? `${shoeMap[logObj.shoe_id].brand} ${shoeMap[logObj.shoe_id].model}`.trim() : logObj.shoe_id);
-          const insoleTag = logObj.insole_id && logObj.insole_id !== "I00" && logObj.shoe_id !== "HOME" ? `（${logObj.insole_id}）` : "";
-          parts.push(`穿鞋：<strong>${sName}${insoleTag}</strong>`);
-          if (logObj.morning_rain_prob !== "" && logObj.morning_rain_prob != null && !Number.isNaN(Number(logObj.morning_rain_prob))) {
-            parts.push(`降雨 ${Math.round(Number(logObj.morning_rain_prob))}%`);
+          shoeItems.push(`<span class="hm-kv"><em>穿著</em><strong>${sName}</strong></span>`);
+          if (logObj.shoe_id !== "HOME" && logObj.insole_id) {
+            const insName = (state.insoles || []).find(i => i.insole_id === logObj.insole_id)?.insole_name || logObj.insole_id;
+            shoeItems.push(`<span class="hm-kv"><em>鞋墊</em>${insName}</span>`);
           }
-          if (logObj.notes) parts.push(`<span class="badge badge-slate" style="font-size:0.64rem;">${String(logObj.notes).trim()}</span>`);
+          if (logObj.notes) {
+            const nParts = String(logObj.notes).split(/[、,，]/).map(p => p.trim()).filter(Boolean);
+            const feelTags = [];
+            const sceneTags = [];
+            nParts.forEach(p => {
+              if (sceneKeywords.includes(p)) sceneTags.push(p);
+              else feelTags.push(p);
+            });
+            if (feelTags.length) {
+              shoeItems.push(`<div class="hm-tag-row">${feelTags.map(t => {
+                const cls = t === "輕鬆" ? "badge-green" : (t === "疼痛" || t.includes("(劇痛)") ? "badge-red" : (t === "痠痛" || t.includes("(明顯)") || t.includes("(微痠)") ? "badge-amber" : "badge-slate"));
+                return `<span class="badge ${cls}" style="font-size:0.66rem;">${t}</span>`;
+              }).join("")}</div>`);
+            }
+            if (sceneTags.length) {
+              envItems.push(`<div class="hm-tag-row">${sceneTags.map(t => `<span class="badge badge-sky" style="font-size:0.66rem;">${t}</span>`).join("")}</div>`);
+            }
+          }
+          if (logObj.morning_rain_prob !== "" && logObj.morning_rain_prob != null && !Number.isNaN(Number(logObj.morning_rain_prob))) {
+            envItems.push(`<span class="hm-kv"><em>降雨</em>${Math.round(Number(logObj.morning_rain_prob))}%</span>`);
+          }
         } else {
-          parts.push(`<span style="color:var(--muted);">尚未選鞋</span>`);
+          shoeItems.push(`<span style="font-size:0.78rem; color:var(--muted);">尚未選鞋</span>`);
         }
+        try {
+          const locMap = JSON.parse(localStorage.getItem("garmin_shoe_weather_loc_by_date") || "{}");
+          const locVal = locMap[dStr] || "";
+          const locName = locVal ? locVal.split(",")[3] : "";
+          if (locName) envItems.unshift(`<span class="hm-kv"><em>地點</em>${locName}</span>`);
+        } catch (_) {}
+
         detailBox.innerHTML = `
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:0.80rem;">
-            <strong style="font-variant-numeric:tabular-nums;">${dStr}</strong>
-            ${srcBadge}
-            <span style="color:var(--text);">${parts.join(" · ")}</span>
+          <div class="hm-detail-head">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.92rem; font-variant-numeric:tabular-nums;">${dStr}</strong>
+              ${srcBadge}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-hm-jump="${dStr}">前往編輯</button>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" data-hm-jump="${dStr}">前往編輯</button>
+          <div class="hm-detail-grid">
+            <div class="hm-detail-group hm-detail-body">
+              <div class="hm-detail-group-title">身體</div>
+              <div class="hm-stat-grid">${bodyItems.join("")}</div>
+            </div>
+            <div class="hm-detail-group">
+              <div class="hm-detail-group-title">鞋款</div>
+              <div class="hm-detail-items">${shoeItems.join("")}</div>
+            </div>
+            <div class="hm-detail-group">
+              <div class="hm-detail-group-title">環境</div>
+              <div class="hm-detail-items">${envItems.length ? envItems.join("") : `<span style="font-size:0.76rem; color:var(--muted);">無額外紀錄</span>`}</div>
+            </div>
+          </div>
         `;
         detailBox.classList.remove("hidden");
         detailBox.querySelector("[data-hm-jump]")?.addEventListener("click", () => {
           const dateEl = document.getElementById("inputDate");
           if (dateEl) dateEl.value = dStr;
           state.calMonth = dStr.slice(0, 7);
-          document.querySelector('.top-nav-link[data-tab="log"]')?.click();
+          document.querySelector('[data-tab="log"]')?.click();
           renderMonthlyCalendar();
           renderFormState(false);
         });
@@ -2994,8 +3624,9 @@
         data: {
           labels,
           datasets: [
-            { label: "每日步數", data: stepsData, backgroundColor: barColors, borderRadius: 1 },
+            { label: "每日步數", data: stepsData, backgroundColor: barColors, borderRadius: 2 },
             { label: "7 日移動平均", data: ma7Data, type: "line", borderColor: c.strong, tension: 0.25, pointRadius: 2, borderWidth: 1.5 },
+            { label: "每日步數目標", data: sortedLogs.map(l => Number(state.garminByDate?.[l.date]?.summary?.daily_step_goal || 10000)), type: "line", borderColor: c.primary, borderDash: [3, 3], pointRadius: 0, borderWidth: 1.3 },
             { label: `超載警戒 (${OVERLOAD_STEPS.toLocaleString()})`, data: labels.map(() => OVERLOAD_STEPS), type: "line", borderColor: c.red, borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5 }
           ]
         },
@@ -3359,6 +3990,7 @@
       // 上樓（正）vs 下樓（負）雙向對比圖（GitHub Code frequency 風格）
       const biCanvas = document.getElementById("floorsBidirectionalChart");
       if (biCanvas) {
+        const biGoal = Number((validG[validG.length - 1]?.sum || {}).floors_goal || 10) || 10;
         if (state.charts.floorsBi) state.charts.floorsBi.destroy();
         state.charts.floorsBi = new Chart(biCanvas, {
           type: "bar",
@@ -3366,7 +3998,18 @@
             labels: validG.map(x => x.d.slice(5)),
             datasets: [
               { label: "上樓（層）", data: validG.map(x => Number(x.sum.floors_ascended || 0)), backgroundColor: c.positive, borderRadius: 2 },
-              { label: "下樓（層）", data: validG.map(x => -Math.abs(Number(x.sum.floors_descended || 0))), backgroundColor: c.danger, borderRadius: 2 }
+              { label: "下樓（層）", data: validG.map(x => -Math.abs(Number(x.sum.floors_descended || 0))), backgroundColor: c.danger, borderRadius: 2 },
+              ...(validG.length ? [{
+                type: "line",
+                label: `目標（${biGoal} 層）`,
+                data: validG.map(() => biGoal),
+                borderColor: c.text,
+                borderWidth: 1.3,
+                borderDash: [4, 4],
+                pointRadius: 0,
+                fill: false,
+                order: 0,
+              }] : [])
             ]
           },
           options: {
@@ -3545,7 +4188,7 @@
           agg[id].steps += Number(l.steps) || 0;
           agg[id].days += 1;
           const nt = String(l.notes || "");
-          if (nt.includes("痠痛")) agg[id].sore += 1;
+          if (nt.includes("痠痛") || nt.includes("疼痛")) agg[id].sore += 1;
           else if (nt.includes("剛好")) agg[id].fit += 1;
           else if (nt.includes("輕鬆")) agg[id].easy += 1;
         });
@@ -4266,6 +4909,18 @@
       }).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">尚無可比較之數據</td></tr>`;
     }
 
+    function getHomeBaselineSteps() {
+      const vals = (state.logs || [])
+        .filter(l => l.shoe_id === "HOME" && Number(l.steps) > 0)
+        .map(l => Number(l.steps))
+        .sort((a, b) => a - b);
+      if (!vals.length) return { baseline: 0, count: 0, mean: 0 };
+      const mid = Math.floor(vals.length / 2);
+      const median = vals.length % 2 === 1 ? vals[mid] : Math.round((vals[mid - 1] + vals[mid]) / 2);
+      const mean = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+      return { baseline: median, count: vals.length, mean };
+    }
+
     function renderHomeRecoveryCard() {
       const kpisEl = document.getElementById("homeRecoveryKpis");
       const badgeEl = document.getElementById("homeRecoveryBadge");
@@ -4309,7 +4964,12 @@
       const bbF = fmtDelta(bbAvg, "點", false);
       const stF = fmtDelta(stAvg, "", true);
       const rhrF = fmtDelta(rhrAvg, "bpm", true);
-      if (badgeEl) badgeEl.textContent = `${homeDates.length} 天居家紀錄`;
+      const homeBase = getHomeBaselineSteps();
+      if (badgeEl) {
+        badgeEl.textContent = homeBase.count > 0
+          ? `${homeDates.length} 天居家 · 折抵基準 ${homeBase.baseline.toLocaleString()} 步/日（中位數）`
+          : `${homeDates.length} 天居家紀錄`;
+      }
       const suggestHome = prevLoadCnt > 0 ? (Math.round(prevLoadSum / prevLoadCnt) > OVERLOAD_STEPS ? "建議 1–2 天" : "建議 1 天") : "資料累積中";
       kpisEl.innerHTML = `
         <div class="kpi-card"><div class="kpi-label">居家前平均步數</div><div class="kpi-value">${prevLoadCnt ? Math.round(prevLoadSum / prevLoadCnt).toLocaleString() : "-"}</div><div class="kpi-sub">${suggestHome}（${prevLoadCnt} 天樣本）</div></div>
@@ -4382,8 +5042,209 @@
       }
     }
 
+    function renderShoeRecoveryAdapt() {
+      const tbody = document.getElementById("shoeRecoveryAdaptBody");
+      const badge = document.getElementById("shoeRecoveryAdaptBadge");
+      const pillsEl = document.getElementById("adaptLoadPills");
+      if (!tbody) return;
+      if (pillsEl && !pillsEl.dataset.bound) {
+        pillsEl.dataset.bound = "1";
+        pillsEl.querySelectorAll(".pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            pillsEl.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.adaptMinSteps = Number(btn.dataset.minSteps || 0);
+            renderShoeRecoveryAdapt();
+          });
+        });
+      }
+      const minSteps = Number(state.adaptMinSteps || 0);
+      const shoeMap = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
+      const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
+      const nextIso = (dStr) => {
+        const dt = new Date(dStr + "T00:00:00");
+        dt.setDate(dt.getDate() + 1);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      };
+
+      const buckets = {};
+      let totalPairs = 0;
+      (state.logs || []).forEach(l => {
+        const sid = String(l.shoe_id || "").trim();
+        if (!sid) return;
+        const st = Number(l.steps) || 0;
+        if (st < minSteps) return;
+        const g0 = state.garminByDate?.[l.date]?.summary;
+        const g1 = state.garminByDate?.[nextIso(l.date)]?.summary;
+        if (!g0 || !g1) return;
+
+        const hasRhr = g0.resting_hr > 0 && g1.resting_hr > 0;
+        const hasStr = g0.avg_stress > 0 && g1.avg_stress > 0;
+        const hasSlp = g0.sleep_score > 0 && g1.sleep_score > 0;
+        const hasChg = g1.body_battery_charged != null && Number(g1.body_battery_charged) > 0;
+        if (!hasRhr && !hasStr && !hasSlp && !hasChg) return;
+
+        if (!buckets[sid]) {
+          buckets[sid] = { days: 0, stepsSum: 0, rhrD: [], strD: [], slpD: [], chg: [], insoles: {} };
+        }
+        const b = buckets[sid];
+        b.days += 1;
+        b.stepsSum += st;
+        if (hasRhr) b.rhrD.push(Number(g1.resting_hr) - Number(g0.resting_hr));
+        if (hasStr) b.strD.push(Number(g1.avg_stress) - Number(g0.avg_stress));
+        if (hasSlp) b.slpD.push(Number(g1.sleep_score) - Number(g0.sleep_score));
+        if (hasChg) b.chg.push(Number(g1.body_battery_charged));
+        const iid = String(l.insole_id || "").trim();
+        if (iid && sid !== "HOME") {
+          const iName = insoleMap[iid] || iid;
+          b.insoles[iName] = (b.insoles[iName] || 0) + 1;
+        }
+        totalPairs += 1;
+      });
+
+      const avgOf = (arr) => arr.length ? arr.reduce((a, v) => a + v, 0) / arr.length : null;
+      const fmtDelta = (val, goodWhenNeg, unit = "") => {
+        if (val === null) return `<span style="color:var(--muted);">-</span>`;
+        const rounded = Math.abs(val) < 10 ? val.toFixed(1) : Math.round(val).toString();
+        const sign = val > 0 ? "+" : "";
+        const isGood = goodWhenNeg ? val <= -0.5 : val >= 0.5;
+        const isBad = goodWhenNeg ? val >= 0.5 : val <= -0.5;
+        const clr = isGood ? "var(--green-text)" : (isBad ? "var(--red-text)" : "var(--text)");
+        return `<strong style="color:${clr}; font-variant-numeric:tabular-nums;">${sign}${rounded}${unit}</strong>`;
+      };
+
+      const rows = Object.entries(buckets).map(([sid, b]) => {
+        const meta = shoeMap[sid] || {};
+        const topInsole = Object.entries(b.insoles).sort((a, c) => c[1] - a[1])[0]?.[0] || (sid === "HOME" ? "居家基準" : (meta.insole || "-"));
+        const dRhr = avgOf(b.rhrD);
+        const dStr = avgOf(b.strD);
+        const dSlp = avgOf(b.slpD);
+        const avgChg = avgOf(b.chg);
+        return { sid, meta, topInsole, days: b.days, avgSteps: Math.round(b.stepsSum / b.days), dRhr, dStr, dSlp, avgChg };
+      }).sort((a, b) => {
+        if (a.sid === "HOME") return 1;
+        if (b.sid === "HOME") return -1;
+        return b.days - a.days || (a.dStr ?? 99) - (b.dStr ?? 99);
+      });
+
+      if (badge) {
+        badge.textContent = totalPairs > 0 ? `${rows.length} 款 · ${totalPairs} 組隔日配對` : "尚無配對資料";
+      }
+
+      tbody.innerHTML = rows.length ? rows.map(r => {
+        const lowSample = r.days < 3 ? ` <span class="badge badge-slate" style="font-size:0.62rem;">樣本少</span>` : "";
+        const label = r.sid === "HOME"
+          ? `<strong>HOME</strong> 居家未穿外出鞋`
+          : `<strong>${r.sid}</strong> ${r.meta.brand || ""} ${r.meta.model || ""}`;
+        return `
+          <tr>
+            <td>${label}</td>
+            <td style="font-size:0.76rem; color:var(--muted);">${r.topInsole}</td>
+            <td style="text-align:right; font-variant-numeric:tabular-nums;">${r.days} 天${lowSample}</td>
+            <td style="text-align:right; font-variant-numeric:tabular-nums;">${r.avgSteps.toLocaleString()}</td>
+            <td style="text-align:right;">${fmtDelta(r.dRhr, true, " bpm")}</td>
+            <td style="text-align:right;">${fmtDelta(r.dStr, true, "")}</td>
+            <td style="text-align:right;">${fmtDelta(r.dSlp, false, " 分")}</td>
+            <td style="text-align:right; font-variant-numeric:tabular-nums;">${r.avgChg !== null ? `+${Math.round(r.avgChg)}` : `<span style="color:var(--muted);">-</span>`}</td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="8" style="text-align:center; color:var(--muted);">此步數門檻尚無隔日 Garmin 配對資料</td></tr>`;
+    }
+
+    function renderPainByShoeCard() {
+      const tbody = document.getElementById("painByShoeBody");
+      const badge = document.getElementById("painByShoeBadge");
+      if (!tbody) return;
+      const shoeMap = Object.fromEntries((state.shoes || []).map(s => [s.shoe_id, s]));
+      const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
+      const feelKeys = ["緩震佳", "包覆佳", "穩定佳", "止滑佳", "底偏硬", "悶熱", "抓地弱", "腳趾擠", "足底痠", "腳跟痛", "小腿緊", "磨腳"];
+      const lvRank = { "微痠": 1, "明顯": 2, "劇痛": 3 };
+      const partRe = /(膝蓋|小腿|腳踝|腳跟|足弓|前掌|腳趾)\((微痠|明顯|劇痛)\)/g;
+
+      const buckets = {};
+      let taggedDays = 0;
+      (state.logs || []).forEach(l => {
+        const sid = String(l.shoe_id || "").trim();
+        if (!sid || sid === "HOME") return;
+        const note = String(l.notes || "").trim();
+        if (!note) return;
+
+        const iid = String(l.insole_id || "I00").trim() || "I00";
+        const key = `${sid}__${iid}`;
+        const hasMood = ["輕鬆", "剛好", "痠痛", "疼痛"].some(m => note.includes(m));
+        const pMatches = [...note.matchAll(partRe)];
+        const fMatches = feelKeys.filter(k => note.includes(k));
+        if (!hasMood && !pMatches.length && !fMatches.length) return;
+
+        if (!buckets[key]) {
+          buckets[key] = {
+            sid, iid, days: 0,
+            mood: { "輕鬆": 0, "剛好": 0, "痠痛": 0, "疼痛": 0 },
+            parts: {},
+            feels: {},
+          };
+        }
+        const b = buckets[key];
+        b.days += 1;
+        taggedDays += 1;
+        ["輕鬆", "剛好", "痠痛", "疼痛"].forEach(m => { if (note.includes(m)) b.mood[m] += 1; });
+        pMatches.forEach(([, part, lv]) => {
+          if (!b.parts[part]) b.parts[part] = { count: 0, maxLv: lv };
+          b.parts[part].count += 1;
+          if ((lvRank[lv] || 0) > (lvRank[b.parts[part].maxLv] || 0)) b.parts[part].maxLv = lv;
+        });
+        fMatches.forEach(k => { b.feels[k] = (b.feels[k] || 0) + 1; });
+      });
+
+      const rows = Object.values(buckets).sort((a, b) => b.days - a.days || (b.mood["疼痛"] + b.mood["痠痛"]) - (a.mood["疼痛"] + a.mood["痠痛"]));
+      if (badge) {
+        badge.textContent = rows.length ? `${rows.length} 組搭配 · ${taggedDays} 天有標籤` : "尚無標籤紀錄";
+      }
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted);">尚無體感／腳感／痛點部位紀錄，請於「每日選鞋」點選快選標籤或痛點圖。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const meta = shoeMap[r.sid] || {};
+        const insName = insoleMap[r.iid] || r.iid;
+        const moodHtml = [
+          r.mood["輕鬆"] ? `<span class="badge badge-green" style="font-size:0.64rem;">輕鬆 ${r.mood["輕鬆"]}</span>` : "",
+          r.mood["剛好"] ? `<span class="badge badge-slate" style="font-size:0.64rem;">剛好 ${r.mood["剛好"]}</span>` : "",
+          r.mood["痠痛"] ? `<span class="badge badge-amber" style="font-size:0.64rem;">痠痛 ${r.mood["痠痛"]}</span>` : "",
+          r.mood["疼痛"] ? `<span class="badge badge-red" style="font-size:0.64rem;">疼痛 ${r.mood["疼痛"]}</span>` : "",
+        ].filter(Boolean).join(" ") || `<span style="color:var(--muted);">-</span>`;
+
+        const partsHtml = Object.entries(r.parts)
+          .sort((a, b) => b[1].count - a[1].count)
+          .map(([part, info]) => {
+            const cls = info.maxLv === "劇痛" ? "badge-red" : (info.maxLv === "明顯" ? "badge-amber" : "badge-slate");
+            return `<span class="badge ${cls}" style="font-size:0.64rem;">${part} ${info.count}次·${info.maxLv}</span>`;
+          }).join(" ") || `<span style="color:var(--muted);">-</span>`;
+
+        const feelsHtml = Object.entries(r.feels)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 4)
+          .map(([k, v]) => `<span class="badge badge-slate" style="font-size:0.64rem;">${k}${v > 1 ? ` ×${v}` : ""}</span>`)
+          .join(" ") || `<span style="color:var(--muted);">-</span>`;
+
+        return `
+          <tr>
+            <td><strong>${r.sid}</strong> ${meta.brand || ""} ${meta.model || ""}</td>
+            <td style="font-size:0.76rem; color:var(--muted);">${insName}</td>
+            <td style="text-align:right; font-variant-numeric:tabular-nums;">${r.days} 天</td>
+            <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${moodHtml}</div></td>
+            <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${partsHtml}</div></td>
+            <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${feelsHtml}</div></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     function renderShoeStatsTable() {
       renderHomeRecoveryCard();
+      renderShoeRecoveryAdapt();
+      renderPainByShoeCard();
       const logs = getFilteredLogs().filter(l => l.shoe_id && l.shoe_id !== "HOME");
       const shoeMap = Object.fromEntries(state.shoes.map(s => [s.shoe_id, s]));
       const insoleMap = Object.fromEntries((state.insoles || []).map(i => [i.insole_id, i.insole_name]));
@@ -4404,11 +5265,18 @@
         if (dl > 0 && st > dl) stats[l.shoe_id].exceed += 1;
       });
 
+      const homeBase = getHomeBaselineSteps();
       const rows = Object.entries(stats).sort((a, b) => b[1].steps - a[1].steps);
       const tbody = document.getElementById("shoeStatsTableBody");
       tbody.innerHTML = rows.length ? rows.map(([sid, st]) => {
         const meta = shoeMap[sid] || {};
         const avg = st.nonZeroDays > 0 ? Math.round(st.steps / st.nonZeroDays) : 0;
+        const netSteps = homeBase.baseline > 0 && st.nonZeroDays > 0
+          ? Math.max(0, st.steps - st.nonZeroDays * homeBase.baseline)
+          : st.steps;
+        const stepsCell = homeBase.baseline > 0 && st.nonZeroDays > 0
+          ? `${st.steps.toLocaleString()}<div style="font-size:0.68rem; color:var(--muted);">淨估 ${netSteps.toLocaleString()}</div>`
+          : st.steps.toLocaleString();
         const dl = Number(meta.daily_steps_limit) || 0;
         const remainDays = sid !== "HOME" && meta.max_steps_limit > 0 && avg > 0
           ? Math.max(0, Math.round((meta.max_steps_limit - (meta.total_steps || 0)) / avg)) + " 天"
@@ -4422,7 +5290,7 @@
             <td><strong>${sid}</strong> ${meta.brand || ""} ${meta.model || ""}</td>
             <td>${insoleText}</td>
             <td>${daysText}</td>
-            <td>${st.steps.toLocaleString()}</td>
+            <td>${stepsCell}</td>
             <td>${avg.toLocaleString()}</td>
             <td>${st.max.toLocaleString()}</td>
             <td>${dl > 0 ? dl.toLocaleString() : "待測"}</td>
@@ -4479,6 +5347,8 @@
         .sort((a, b) => a.shoe_id.localeCompare(b.shoe_id));
 
       const detectFamilyKey = (s) => {
+        const manualSeries = String(s.series || "").trim();
+        if (manualSeries) return manualSeries;
         const brand = String(s.brand || "").trim();
         const model = String(s.model || "").trim();
         if (!brand || !model) return "";
@@ -4574,15 +5444,22 @@
 
       const familiesHtml = families.length
         ? `<div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
-            <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-bottom:10px;">自動偵測 · 同品牌系列家族（≥ 2 雙）</div>
+            <div style="font-size:0.76rem; font-weight:700; color:var(--muted); margin-bottom:10px;">系列家族群組（優先依 <code>series</code> 欄位，未填者自動依品牌＋系列歸類 · ≥ 2 雙）</div>
             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;">
               ${families.map(([famName, list]) => {
                 const sorted = sortLineageList(list);
+                const famSteps = sorted.reduce((acc, x) => acc + (Number(x.total_steps) || 0), 0);
+                const famCost = sorted.reduce((acc, x) => acc + (Number(x.cost) || 0), 0);
+                const famMeta = [
+                  `${sorted.length} 雙`,
+                  famSteps > 0 ? `${famSteps.toLocaleString()} 步` : "",
+                  famCost > 0 ? `$${famCost.toLocaleString()}` : "",
+                ].filter(Boolean).join(" · ");
                 return `
                   <div class="lineage-branch" style="display:flex; flex-direction:column; gap:6px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px; gap:8px;">
                       <strong style="font-size:0.82rem;">${famName}</strong>
-                      <span style="font-size:0.7rem; color:var(--muted);">${sorted.length} 雙</span>
+                      <span style="font-size:0.7rem; color:var(--muted); white-space:nowrap;">${famMeta}</span>
                     </div>
                     ${sorted.map(renderFamilyMember).join("")}
                   </div>
@@ -4672,7 +5549,7 @@
           </div>`
         : "";
 
-      wrap.innerHTML = treeHtml + tierHtml + traitHtml + familiesHtml;
+      wrap.innerHTML = treeHtml + familiesHtml;
       wrap.querySelectorAll("[data-lineage-id]").forEach(el => {
         el.addEventListener("click", () => {
           const target = byId[el.dataset.lineageId];
@@ -4943,6 +5820,10 @@
         const cardCls = isHome ? "shoe-card is-home" : (isStock ? "shoe-card is-stock" : (isRetired ? "shoe-card is-retired" : "shoe-card"));
         const shortType = String(s.slot || "").split("/")[0].trim();
         const tagChips = [];
+        const seriesLabel = String(s.series || "").trim();
+        if (seriesLabel) {
+          tagChips.push(`<span class="badge badge-stock" style="font-size:0.62rem;" title="系列群組：${seriesLabel}">${seriesLabel}</span>`);
+        }
       const prevId = String(s.replaces_shoe_id || "").trim();
       if (prevId) {
         tagChips.push(`<span class="badge badge-sky" style="font-size:0.62rem;" title="接替前代 ${prevId}">前代 ${prevId}</span>`);
@@ -5014,7 +5895,23 @@
             </select>
           </div>
         `;
-        const effectivePct = isHome || isStock ? 0 : (isRetired ? 100 : Math.min(100, pct + agePenalty));
+        const shoeLogs = isHome ? [] : (state.logs || []).filter(l => l.shoe_id === s.shoe_id);
+        const rainDays = shoeLogs.filter(l => l.morning_rain_prob !== "" && l.morning_rain_prob != null && Number(l.morning_rain_prob) >= 60).length;
+        const heavyDays = shoeLogs.filter(l => Number(l.steps || 0) >= 15000 || Number(l.floors_ascended || 0) >= 10).length;
+        const painDays = shoeLogs.filter(l => {
+          const nt = String(l.notes || "");
+          return nt.includes("疼痛") || nt.includes("(明顯)") || nt.includes("(劇痛)");
+        }).length;
+        const rainPenalty = Math.min(5, rainDays * 0.5);
+        const loadPenalty = Math.min(5, heavyDays * 0.3);
+        const painPenalty = Math.min(8, painDays * 2);
+        const extraPenalties = [
+          agePenalty > 0 ? `陳化−${agePenalty.toFixed(1)}%` : "",
+          rainPenalty > 0 ? `雨天−${rainPenalty.toFixed(1)}%` : "",
+          loadPenalty > 0 ? `高負荷−${loadPenalty.toFixed(1)}%` : "",
+          painPenalty > 0 ? `痛點−${painPenalty.toFixed(1)}%` : "",
+        ].filter(Boolean).join(" / ");
+        const effectivePct = isHome || isStock ? 0 : (isRetired ? 100 : Math.min(100, pct + agePenalty + rainPenalty + loadPenalty + painPenalty));
         const remainPct = isHome || isStock ? 100 : (isRetired ? 0 : Math.max(0, Math.min(100, Math.round(100 - effectivePct))));
         let lifeStage = "磨合期";
         let thumbBg = `linear-gradient(to top, rgba(14, 165, 233, 0.20) ${remainPct}%, var(--surface) ${remainPct}%)`;
@@ -5065,7 +5962,7 @@
               <span class="shoe-thumb-code" style="color:${thumbColor}; font-weight:600;">${thumbLabel}</span>`;
         return `
           <div class="${cardCls}" title="${String(s.slot || "").replace(/"/g, "&quot;")}">
-            <div class="shoe-thumb" style="color:${thumbColor}; border-color:${thumbColor}; border-style:${thumbBorderStyle}; border-left-width:3px; background:${thumbBg};" title="${s.shoe_id} · ${lifeStage} · 已用 ${pct.toFixed(1)}% / 剩餘約 ${remainPct}%">
+            <div class="shoe-thumb" style="color:${thumbColor}; border-color:${thumbColor}; border-style:${thumbBorderStyle}; border-left-width:3px; background:${thumbBg};" title="${s.shoe_id} · ${lifeStage} · 里程 ${pct.toFixed(1)}%${extraPenalties ? ` · ${extraPenalties}` : ""} / 剩餘約 ${remainPct}%">
               ${thumbInnerHtml}
             </div>
             <div class="shoe-info" style="gap:6px;">
@@ -5074,7 +5971,14 @@
                 <div style="flex-shrink:0;">${statusHtml}</div>
               </div>
               <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">${tagChips.join("")}</div>
-              ${isHome ? "" : `<div class="progress-track"><div class="progress-fill" style="width:${Math.min(pct, 100)}%; background:${barColor};"></div></div>`}
+              ${isHome ? "" : `<div class="shoe-axis" title="里程進度：${Math.min(pct, 100).toFixed(1)}%（含陳化健康度約 ${remainPct}%）">
+                <div class="shoe-axis-track">
+                  <div class="shoe-axis-fill" style="width:${Math.min(pct, 100)}%; background:${barColor};"></div>
+                  <span class="shoe-axis-end left"></span>
+                  <span class="shoe-axis-end right"></span>
+                  <span class="shoe-axis-dot" style="left:${Math.max(0, Math.min(100, pct))}%; background:${barColor};"></span>
+                </div>
+              </div>`}
               <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:0.78rem; font-variant-numeric:tabular-nums;">
                 <span style="white-space:nowrap;"><strong>${curr.toLocaleString()}</strong> / ${limit.toLocaleString()} 步</span>
                 <span style="font-size:0.71rem; color:var(--muted); white-space:nowrap;">${estKm} km</span>
@@ -5293,7 +6197,7 @@
       let rows = [...(state.logs || [])].sort((a, b) => b.date.localeCompare(a.date));
       const logRange = state.logRange || "30d";
       if (logRange !== "all" && rows.length) {
-        const days = logRange === "7d" ? 7 : (logRange === "90d" ? 90 : 30);
+        const days = logRange === "7d" ? 7 : (logRange === "14d" ? 14 : (logRange === "90d" ? 90 : (logRange === "year" ? 365 : 30)));
         const nowLog = new Date();
         const cutoffDt = new Date(nowLog.getFullYear(), nowLog.getMonth(), nowLog.getDate() - (days - 1));
         const cutoffStr = `${cutoffDt.getFullYear()}-${String(cutoffDt.getMonth() + 1).padStart(2, "0")}-${String(cutoffDt.getDate()).padStart(2, "0")}`;
@@ -5318,7 +6222,7 @@
       if (state.logFilter === "overload") rows = rows.filter(r => r.is_overload);
 
       if (summaryEl) {
-        const rangeLabel = logRange === "all" ? "全部" : (logRange === "7d" ? "近 7 天" : (logRange === "90d" ? "近 90 天" : "近 30 天"));
+        const rangeLabel = logRange === "all" ? "全部" : (logRange === "year" ? "1 年" : (logRange === "7d" ? "7 天" : (logRange === "14d" ? "14 天" : (logRange === "90d" ? "90 天" : "30 天"))));
         summaryEl.textContent = `${rangeLabel} · 顯示 ${rows.length} / ${totalCount} 筆`;
       }
 
@@ -5433,7 +6337,7 @@
         `).join("");
       host.querySelectorAll("[data-chk-tab]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelector(`.top-nav-link[data-tab="${btn.dataset.chkTab}"]`)?.click();
+          document.querySelector(`[data-tab="${btn.dataset.chkTab}"]`)?.click();
         });
       });
     }
@@ -6290,14 +7194,16 @@
           ["釜山", 35.1796, 129.0756, "Asia/Seoul"],
           ["濟州", 33.4996, 126.5312, "Asia/Seoul"]
         ],
-        "國外・中國大陸／港澳": [
+        "國外・中國大陸": [
           ["上海", 31.2304, 121.4737, "Asia/Shanghai"],
           ["北京", 39.9042, 116.4074, "Asia/Shanghai"],
           ["廣州", 23.1291, 113.2644, "Asia/Shanghai"],
           ["深圳", 22.5431, 114.0579, "Asia/Shanghai"],
           ["杭州", 30.2741, 120.1551, "Asia/Shanghai"],
           ["成都", 30.5728, 104.0668, "Asia/Shanghai"],
-          ["重慶", 29.4316, 106.9123, "Asia/Shanghai"],
+          ["重慶", 29.4316, 106.9123, "Asia/Shanghai"]
+        ],
+        "國外・港澳": [
           ["香港", 22.3193, 114.1694, "Asia/Hong_Kong"],
           ["澳門", 22.1987, 113.5439, "Asia/Macau"]
         ],
@@ -6363,21 +7269,317 @@
       };
       const wLocSel = document.getElementById("inputWeatherLocation");
       const wScopeSel = document.getElementById("inputWeatherScope");
+      const jpToolsEl = document.getElementById("japanPrefTools");
+      const jpSearchEl = document.getElementById("japanPrefSearch");
+      const jpPillsEl = document.getElementById("japanRegionPills");
+      const regionMapEl = document.getElementById("regionTileMapWrap");
+      const JP_SUB_LAYOUTS = {
+        "日本・北海道／東北": {
+          w: 280, h: 162,
+          tiles: [
+            { name: "旭川 (北海道)", lbl: "旭川", x: 166, y: 6, w: 72, h: 30 },
+            { name: "札幌 (北海道)", lbl: "札幌", x: 96, y: 20, w: 64, h: 30 },
+            { name: "函館 (北海道)", lbl: "函館", x: 96, y: 54, w: 64, h: 24 },
+            { name: "青森", lbl: "青森", x: 96, y: 82, w: 64, h: 22 },
+            { name: "秋田", lbl: "秋田", x: 40, y: 108, w: 64, h: 22 },
+            { name: "盛岡 (岩手)", lbl: "岩手", x: 108, y: 108, w: 64, h: 22 },
+            { name: "山形", lbl: "山形", x: 40, y: 134, w: 56, h: 22 },
+            { name: "仙台 (宮城)", lbl: "宮城", x: 100, y: 134, w: 56, h: 22 },
+            { name: "福島", lbl: "福島", x: 160, y: 134, w: 56, h: 22 },
+          ],
+        },
+        "日本・關東": {
+          w: 280, h: 118,
+          tiles: [
+            { name: "前橋 (群馬)", lbl: "群馬", x: 24, y: 10, w: 72, h: 30 },
+            { name: "宇都宮 (栃木)", lbl: "栃木", x: 104, y: 10, w: 72, h: 30 },
+            { name: "水戶 (茨城)", lbl: "茨城", x: 184, y: 10, w: 72, h: 30 },
+            { name: "埼玉", lbl: "埼玉", x: 52, y: 46, w: 78, h: 28 },
+            { name: "東京", lbl: "東京", x: 64, y: 80, w: 66, h: 28 },
+            { name: "千葉", lbl: "千葉", x: 138, y: 52, w: 66, h: 56 },
+            { name: "橫濱 (神奈川)", lbl: "神奈川", x: 210, y: 80, w: 62, h: 28 },
+          ],
+        },
+        "日本・中部（北陸／甲信越／東海）": {
+          w: 280, h: 122,
+          tiles: [
+            { name: "福井", lbl: "福井", x: 10, y: 44, w: 56, h: 28 },
+            { name: "金澤 (石川)", lbl: "石川", x: 46, y: 12, w: 56, h: 28 },
+            { name: "富山", lbl: "富山", x: 108, y: 12, w: 56, h: 28 },
+            { name: "新潟", lbl: "新潟", x: 170, y: 12, w: 64, h: 28 },
+            { name: "岐阜", lbl: "岐阜", x: 72, y: 44, w: 56, h: 28 },
+            { name: "長野", lbl: "長野", x: 134, y: 44, w: 64, h: 28 },
+            { name: "甲府 (山梨)", lbl: "山梨", x: 204, y: 44, w: 64, h: 28 },
+            { name: "名古屋 (愛知)", lbl: "愛知", x: 72, y: 78, w: 72, h: 30 },
+            { name: "靜岡", lbl: "靜岡", x: 152, y: 78, w: 80, h: 30 },
+          ],
+        },
+        "日本・近畿（關西）": {
+          w: 280, h: 120,
+          tiles: [
+            { name: "神戶 (兵庫)", lbl: "兵庫", x: 14, y: 14, w: 62, h: 42 },
+            { name: "京都", lbl: "京都", x: 82, y: 14, w: 60, h: 34 },
+            { name: "大津 (滋賀)", lbl: "滋賀", x: 148, y: 14, w: 60, h: 34 },
+            { name: "大阪", lbl: "大阪", x: 54, y: 60, w: 56, h: 28 },
+            { name: "奈良", lbl: "奈良", x: 116, y: 54, w: 56, h: 34 },
+            { name: "津 (三重)", lbl: "三重", x: 178, y: 54, w: 64, h: 52 },
+            { name: "和歌山", lbl: "和歌山", x: 54, y: 92, w: 118, h: 24 },
+          ],
+        },
+        "日本・中國": {
+          w: 280, h: 92,
+          tiles: [
+            { name: "松江 (島根)", lbl: "島根", x: 72, y: 10, w: 82, h: 30 },
+            { name: "鳥取", lbl: "鳥取", x: 162, y: 10, w: 82, h: 30 },
+            { name: "山口", lbl: "山口", x: 14, y: 46, w: 68, h: 32 },
+            { name: "廣島", lbl: "廣島", x: 90, y: 46, w: 80, h: 32 },
+            { name: "岡山", lbl: "岡山", x: 178, y: 46, w: 80, h: 32 },
+          ],
+        },
+        "日本・四國": {
+          w: 280, h: 92,
+          tiles: [
+            { name: "松山 (愛媛)", lbl: "愛媛", x: 24, y: 12, w: 108, h: 30 },
+            { name: "高松 (香川)", lbl: "香川", x: 142, y: 12, w: 108, h: 30 },
+            { name: "高知", lbl: "高知", x: 24, y: 50, w: 108, h: 30 },
+            { name: "德島", lbl: "德島", x: 142, y: 50, w: 108, h: 30 },
+          ],
+        },
+        "日本・九州／沖繩": {
+          w: 280, h: 132,
+          tiles: [
+            { name: "佐賀", lbl: "佐賀", x: 24, y: 10, w: 66, h: 28 },
+            { name: "福岡", lbl: "福岡", x: 96, y: 10, w: 72, h: 28 },
+            { name: "大分", lbl: "大分", x: 174, y: 10, w: 72, h: 28 },
+            { name: "長崎", lbl: "長崎", x: 14, y: 44, w: 68, h: 28 },
+            { name: "熊本", lbl: "熊本", x: 88, y: 44, w: 76, h: 28 },
+            { name: "宮崎", lbl: "宮崎", x: 170, y: 44, w: 76, h: 28 },
+            { name: "鹿兒島", lbl: "鹿兒島", x: 64, y: 78, w: 108, h: 28 },
+            { name: "那霸 (沖繩)", lbl: "沖繩", x: 184, y: 92, w: 76, h: 28 },
+          ],
+        },
+      };
+      const renderRegionTileMap = (scope) => {
+        if (!regionMapEl) return;
+        const selectedName = (wLocSel?.value || "").split(",")[3] || "";
+        if (scope === "japan" && jpRegionFilter !== "all" && JP_SUB_LAYOUTS[jpRegionFilter]) {
+          const sub = JP_SUB_LAYOUTS[jpRegionFilter];
+          const grpLbl = shortRegionLabel(jpRegionFilter);
+          regionMapEl.classList.remove("hidden");
+          regionMapEl.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <button type="button" class="btn btn-light btn-sm" data-map-back style="padding:3px 9px; font-size:0.72rem;">&larr; 返回 7 大區</button>
+              <strong style="font-size:0.78rem;">${grpLbl}</strong>
+            </div>
+            <svg class="region-map-svg" viewBox="0 0 ${sub.w} ${sub.h}" role="img" aria-label="${grpLbl} 都道府縣示意圖">
+              ${sub.tiles.map(t => {
+                const act = selectedName === t.name ? "active" : "";
+                return `<g class="region-tile ${act}" data-map-city="${t.name}" tabindex="0" role="button" aria-label="${t.name}">
+                  <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="7" />
+                  <text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 + 4}">${t.lbl}</text>
+                </g>`;
+              }).join("")}
+            </svg>
+            <div class="hint-text" style="margin-top:4px;">點選縣市直接帶入天氣地點（依方位排列）</div>
+          `;
+          regionMapEl.querySelector("[data-map-back]")?.addEventListener("click", () => {
+            jpRegionFilter = "all";
+            window.populateWeatherLocationOptions("japan", wLocSel?.value || "");
+          });
+          regionMapEl.querySelectorAll("[data-map-city]").forEach(el => {
+            const pick = () => {
+              const targetName = el.dataset.mapCity;
+              const opt = [...(wLocSel?.options || [])].find(o => o.text === targetName);
+              if (opt && wLocSel) {
+                wLocSel.value = opt.value;
+                renderRegionTileMap("japan");
+              }
+            };
+            el.addEventListener("click", pick);
+            el.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                pick();
+              }
+            });
+          });
+          return;
+        }
+        if (scope === "sea" && jpRegionFilter !== "all") {
+          const items = WEATHER_LOCATIONS[jpRegionFilter] || [];
+          const grpLbl = shortRegionLabel(jpRegionFilter);
+          regionMapEl.classList.remove("hidden");
+          regionMapEl.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <button type="button" class="btn btn-light btn-sm" data-map-back style="padding:3px 9px; font-size:0.72rem;">&larr; 返回 4 國組</button>
+              <strong style="font-size:0.78rem;">${grpLbl}</strong>
+            </div>
+            <div class="note-pill-list">
+              ${items.map(([name]) => `<button type="button" class="pill ${selectedName === name ? "active" : ""}" data-map-city="${name}">${name}</button>`).join("")}
+            </div>
+          `;
+          regionMapEl.querySelector("[data-map-back]")?.addEventListener("click", () => {
+            jpRegionFilter = "all";
+            window.populateWeatherLocationOptions("sea", wLocSel?.value || "");
+          });
+          regionMapEl.querySelectorAll("[data-map-city]").forEach(el => {
+            el.addEventListener("click", () => {
+              const targetName = el.dataset.mapCity;
+              const opt = [...(wLocSel?.options || [])].find(o => o.text === targetName);
+              if (opt && wLocSel) {
+                wLocSel.value = opt.value;
+                renderRegionTileMap("sea");
+              }
+            });
+          });
+          return;
+        }
+        if (scope === "japan") {
+          const tiles = [
+            { grp: "日本・北海道／東北", lbl: "北海道 / 東北", x: 196, y: 6, w: 80, h: 46 },
+            { grp: "日本・關東", lbl: "關東", x: 196, y: 58, w: 58, h: 42 },
+            { grp: "日本・中部（北陸／甲信越／東海）", lbl: "中部", x: 140, y: 38, w: 50, h: 52 },
+            { grp: "日本・近畿（關西）", lbl: "近畿", x: 96, y: 44, w: 38, h: 48 },
+            { grp: "日本・中國", lbl: "中國", x: 46, y: 42, w: 44, h: 28 },
+            { grp: "日本・四國", lbl: "四國", x: 50, y: 74, w: 40, h: 24 },
+            { grp: "日本・九州／沖繩", lbl: "九州", lbl2: "沖繩", x: 4, y: 52, w: 38, h: 56 },
+          ];
+          regionMapEl.classList.remove("hidden");
+          regionMapEl.innerHTML = `
+            <svg class="region-map-svg" viewBox="0 0 280 114" role="img" aria-label="日本 7 大區互動示意圖">
+              ${tiles.map(t => {
+                const act = jpRegionFilter === t.grp ? "active" : "";
+                const textHtml = t.lbl2
+                  ? `<text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 - 2}">${t.lbl}</text><text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 + 12}">${t.lbl2}</text>`
+                  : `<text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 + 4}">${t.lbl}</text>`;
+                return `<g class="region-tile ${act}" data-map-grp="${t.grp}" tabindex="0" role="button" aria-label="${t.lbl2 ? t.lbl + ' / ' + t.lbl2 : t.lbl}">
+                  <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="7" />
+                  ${textHtml}
+                </g>`;
+              }).join("")}
+            </svg>
+            <div class="hint-text" style="margin-top:4px;">先點大區域，展開該區都道府縣方位圖</div>
+          `;
+        } else if (scope === "sea") {
+          const tiles = [
+            { grp: "國外・東南亞（泰國）", lbl: "泰國", x: 8, y: 8, w: 126, h: 38 },
+            { grp: "國外・東南亞（越南）", lbl: "越南", x: 142, y: 8, w: 126, h: 38 },
+            { grp: "國外・東南亞（馬來西亞 / 新加坡）", lbl: "馬來西亞 / 新加坡", x: 8, y: 52, w: 126, h: 38 },
+            { grp: "國外・東南亞（印尼 / 菲律賓 / 柬埔寨）", lbl: "印尼 / 菲 / 柬", x: 142, y: 52, w: 126, h: 38 },
+          ];
+          regionMapEl.classList.remove("hidden");
+          regionMapEl.innerHTML = `
+            <svg class="region-map-svg" viewBox="0 0 276 98" role="img" aria-label="東南亞 4 區互動示意圖">
+              ${tiles.map(t => {
+                const act = jpRegionFilter === t.grp ? "active" : "";
+                return `<g class="region-tile ${act}" data-map-grp="${t.grp}" tabindex="0" role="button" aria-label="${t.lbl}">
+                  <rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="8" />
+                  <text x="${t.x + t.w / 2}" y="${t.y + t.h / 2 + 4}">${t.lbl}</text>
+                </g>`;
+              }).join("")}
+            </svg>
+            <div class="hint-text" style="margin-top:4px;">先點國家組，展開城市快速點選</div>
+          `;
+        } else {
+          regionMapEl.classList.add("hidden");
+          regionMapEl.innerHTML = "";
+          return;
+        }
+        regionMapEl.querySelectorAll("[data-map-grp]").forEach(el => {
+          const toggle = () => {
+            const g = el.dataset.mapGrp;
+            jpRegionFilter = g;
+            window.populateWeatherLocationOptions(scope, wLocSel?.value || "");
+          };
+          el.addEventListener("click", toggle);
+          el.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              toggle();
+            }
+          });
+        });
+      };
+      let jpRegionFilter = "all";
+      const matchScopeEntries = (scope) => Object.entries(WEATHER_LOCATIONS).filter(([grp]) => {
+        if (scope === "domestic") return grp.startsWith("台灣");
+        if (scope === "japan") return grp.startsWith("日本");
+        if (scope === "korea") return grp.includes("韓國");
+        if (scope === "china") return grp.includes("中國大陸") || grp.includes("港澳");
+        if (scope === "sea") return grp.includes("東南亞");
+        return grp.includes("歐洲") || grp.includes("美加");
+      });
+      const shortRegionLabel = (g) => {
+        const seaMatch = g.match(/東南亞（(.+?)）/);
+        if (seaMatch) return seaMatch[1];
+        return g.replace(/^日本・|^國外・|^台灣・/, "").replace(/（.*?）/g, "").trim();
+      };
+      const renderJapanRegionPills = (scope, scopeEntries) => {
+        if (!jpPillsEl) return;
+        const totalCount = scopeEntries.reduce((acc, [, items]) => acc + items.length, 0);
+        // 日本與東南亞改由互動色塊地圖下鑽選擇，不再顯示重複的大區膠囊
+        if (scope === "japan" || scope === "sea" || scopeEntries.length < 2) {
+          jpPillsEl.innerHTML = "";
+          jpPillsEl.classList.add("hidden");
+          return;
+        }
+        jpPillsEl.classList.remove("hidden");
+        const groups = scopeEntries.map(([g]) => g);
+        jpPillsEl.innerHTML = [
+          `<button type="button" class="pill ${jpRegionFilter === "all" ? "active" : ""}" data-jp-grp="all">全部 ${totalCount}</button>`,
+          ...groups.map(g => `<button type="button" class="pill ${jpRegionFilter === g ? "active" : ""}" data-jp-grp="${g}">${shortRegionLabel(g)}</button>`)
+        ].join("");
+        jpPillsEl.querySelectorAll("[data-jp-grp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            jpRegionFilter = btn.dataset.jpGrp || "all";
+            window.populateWeatherLocationOptions(scope, wLocSel?.value || "");
+          });
+        });
+      };
+      if (jpSearchEl && !jpSearchEl.dataset.bound) {
+        jpSearchEl.dataset.bound = "1";
+        jpSearchEl.addEventListener("input", () => {
+          window.populateWeatherLocationOptions(wScopeSel?.value || "domestic", wLocSel?.value || "");
+        });
+      }
       window.populateWeatherLocationOptions = (scope = "domestic", preferredVal = "") => {
         if (!wLocSel) return;
-        const entries = Object.entries(WEATHER_LOCATIONS).filter(([grp]) => {
-          if (scope === "domestic") return grp.startsWith("台灣");
-          if (scope === "japan") return grp.startsWith("日本");
-          if (scope === "korea") return grp.includes("韓國");
-          if (scope === "china") return grp.includes("中國大陸");
-          if (scope === "sea") return grp.includes("東南亞");
-          return grp.includes("歐洲") || grp.includes("美加");
-        });
-        wLocSel.innerHTML = entries.map(([grp, items]) =>
-          `<optgroup label="${grp}">${items.map(([name, lat, lon, tz]) =>
-            `<option value="${lat},${lon},${tz},${name}">${name}</option>`
-          ).join("")}</optgroup>`
-        ).join("");
+        const scopeEntries = matchScopeEntries(scope);
+        const totalCities = scopeEntries.reduce((acc, [, items]) => acc + items.length, 0);
+        const showTools = scope === "japan" || scope === "sea" || scope === "china" || scope === "west";
+        if (jpToolsEl) {
+          jpToolsEl.classList.toggle("hidden", !showTools);
+          if (showTools) {
+            if (jpSearchEl) {
+              jpSearchEl.placeholder = scope === "japan"
+                ? "快搜 47 都道府縣（例：靜岡、金澤）"
+                : (scope === "sea"
+                    ? "快搜東南亞城市（例：曼谷、峴港、峇里）"
+                    : (scope === "china" ? "快搜大陸／港澳（例：上海、成都）" : "快搜歐美／紐澳城市（例：巴黎、紐約）"));
+            }
+            if (jpRegionFilter !== "all" && !scopeEntries.some(([g]) => g === jpRegionFilter)) {
+              jpRegionFilter = "all";
+            }
+            renderJapanRegionPills(scope, scopeEntries);
+            renderRegionTileMap(scope);
+          }
+        } else if (regionMapEl) {
+          regionMapEl.classList.add("hidden");
+        }
+        const kw = showTools ? String(jpSearchEl?.value || "").trim().toLowerCase() : "";
+        let entries = scopeEntries.filter(([grp]) => jpRegionFilter === "all" || grp === jpRegionFilter);
+        if (kw) {
+          entries = entries
+            .map(([grp, items]) => [grp, items.filter(([name]) => name.toLowerCase().includes(kw) || grp.toLowerCase().includes(kw))])
+            .filter(([, items]) => items.length > 0);
+        }
+        wLocSel.innerHTML = entries.length
+          ? entries.map(([grp, items]) =>
+              `<optgroup label="${grp}">${items.map(([name, lat, lon, tz]) =>
+                `<option value="${lat},${lon},${tz},${name}">${name}</option>`
+              ).join("")}</optgroup>`
+            ).join("")
+          : `<option value="">（無符合的地點）</option>`;
         const fallbackMap = {
           domestic: "24.8138,120.9675,Asia/Taipei,新竹市",
           japan: "35.6762,139.6503,Asia/Tokyo,東京",
@@ -6399,6 +7601,8 @@
         window.populateWeatherLocationOptions(wScopeSel?.value || "domestic", "24.8138,120.9675,Asia/Taipei,新竹市");
       }
       wScopeSel?.addEventListener("change", () => {
+        jpRegionFilter = "all";
+        if (jpSearchEl) jpSearchEl.value = "";
         window.populateWeatherLocationOptions(wScopeSel.value);
       });
 
@@ -6459,14 +7663,20 @@
         }
       });
 
-      document.getElementById("focusPeriodPills")?.querySelectorAll(".pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.getElementById("focusPeriodPills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.focusPeriod = btn.dataset.period;
-          renderGarminMyDay();
-          renderKPIs();
-          renderInsights();
+      ["focusPeriodPills", "healthPeriodPills"].forEach(groupId => {
+        document.getElementById(groupId)?.querySelectorAll(".pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const nextPeriod = btn.dataset.period;
+            state.focusPeriod = nextPeriod;
+            ["focusPeriodPills", "healthPeriodPills"].forEach(gid => {
+              document.getElementById(gid)?.querySelectorAll(".pill").forEach(b => {
+                b.classList.toggle("active", b.dataset.period === nextPeriod);
+              });
+            });
+            renderGarminMyDay();
+            renderKPIs();
+            renderInsights();
+          });
         });
       });
 
@@ -6686,6 +7896,13 @@
           repSel.innerHTML = repOpts.join("");
           repSel.value = String(shoe?.replaces_shoe_id || "").trim();
         }
+        const seriesInp = document.getElementById("mShoeSeries");
+        const seriesList = document.getElementById("mShoeSeriesList");
+        if (seriesList) {
+          const uniqSeries = [...new Set((state.shoes || []).map(x => String(x.series || "").trim()).filter(Boolean))].sort();
+          seriesList.innerHTML = uniqSeries.map(name => `<option value="${name}"></option>`).join("");
+        }
+        if (seriesInp) seriesInp.value = String(shoe?.series || "").trim();
 
         // 防水勾選框（相容既有 "V" 與 "防潑水"）
         const wpVal = String(shoe?.waterproof || "").trim();
@@ -6757,6 +7974,7 @@
           start_date: document.getElementById("mShoeStartDate").value || "",
           retired_date: document.getElementById("mShoeRetiredDate")?.value || "",
           replaces_shoe_id: document.getElementById("mShoeReplaces")?.value || "",
+          series: (document.getElementById("mShoeSeries")?.value || "").trim(),
           total_steps: Number(document.getElementById("mShoeInitSteps").value || 0),
         };
         if (!payload.shoe_id || !payload.brand || !payload.model) {
@@ -6824,10 +8042,10 @@
 
       function switchTab(tabId, updateHash = true) {
         setMobileMenu(false);
-        const validTabs = ["today", "log", "charts", "analysis", "shoes", "history", "settings"];
+        const validTabs = ["today", "health", "log", "charts", "analysis", "shoes", "history", "settings"];
         const target = validTabs.includes(tabId) ? tabId : "today";
         state.activeTab = target;
-        document.querySelectorAll(".top-nav-link").forEach(a => {
+        document.querySelectorAll(".top-nav-link, .top-icon-link").forEach(a => {
           a.classList.toggle("active", a.dataset.tab === target);
         });
         document.querySelectorAll("main > section[data-tab]").forEach(sec => {
@@ -6863,7 +8081,7 @@
         });
       }
 
-      document.querySelectorAll(".top-nav-link, .footer-nav-link").forEach(link => {
+      document.querySelectorAll(".top-nav-link, .top-icon-link, .footer-nav-link").forEach(link => {
         link.addEventListener("click", (ev) => {
           ev.preventDefault();
           switchTab(link.dataset.tab, true);

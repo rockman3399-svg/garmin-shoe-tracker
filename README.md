@@ -1,18 +1,18 @@
 # GarGo · Gear Analytics (`garmin-shoe-tracker`)
 
-個人運動鞋履里程追蹤與分析工具，整合 **Garmin Connect（含睡眠）**、**Google Fit (Android) 歷史與備援**、**鞋款 × 鞋墊雙主檔** 與 **GarGo Web GUI**（支援手機主畫面 PWA 圖示與 Synology NAS Docker 部署）。
+專注於 **「鞋款 × 鞋墊 × 生理適應性」** 的分析工具——目的**不是**取代 Garmin Connect 做日常健康管理，而是整合 **Garmin Connect（含睡眠與生理指標）**、**Google Fit (Android) 歷史與備援** 及 **鞋款 × 鞋墊雙主檔**，找出每一雙鞋搭配不同鞋墊與活動量下，對身體負擔最低、隔日恢復最穩的組合。
 
-> 完整架構圖、欄位規格、API 端點與演算法公式請見 [SPEC.md](SPEC.md)。
+> 支援手機主畫面 PWA 圖示與 Synology NAS Docker 部署；完整架構圖、欄位規格、API 端點與演算法公式請見 [SPEC.md](SPEC.md)。
 
 ---
 
 ## 核心功能
 
+- **鞋款 × 隔日生理恢復適應性**：配對穿著日 `D` 與隔日 `D+1` 的 Garmin 數據（含 `HOME` 居家基準列），量化各鞋款＋主要鞋墊在 `全部 / ≥ 8,000 / ≥ 12,000 步` 負荷下的 **隔日 Δ 靜止心率、Δ 平均壓力、Δ 睡眠分數與平均充電**。
 - **雙來源數據整合**：自動抓取 Garmin Connect（步數與動態目標、距離、樓層與上樓目標、心率、身體電量、壓力、睡眠與睡眠需求 `sleep_goal_hours`、活動）；缺檔或 0 步時自動由 Google Fit 補齊，絕不覆蓋手錶數據。**過去日期**無 Garmin 步數時，可直接在「每日選鞋」手動補登或修改 Google Fit 5 欄位（獨立存於 `data/android_data/manual_google_fit.csv`，優先權：`Garmin > 手動 > Takeout／雲端`），今日與未來日期自動鎖定不可手補。
-- **每日選鞋與恢復度**：月曆（台灣假日高亮）＋7 日滑動打卡條、台灣 4 區／日本 7 區（47 都道府縣）與全球熱門城市（韓國／港澳東南亞／歐洲／美加紐澳，支援 `國內（台灣） / 日本（47 都道府縣） / 韓國 / 中國大陸／港澳 / 東南亞 / 歐美／紐澳` 6 段分流與點選 `出國` 自動切換）天氣地點、體感與情境快選，並依「前日負荷 × 睡眠」即時計算今日恢復度與建議上限。
-- **趨勢與交叉分析**：拆分「雙 G 通用」與「Garmin 專屬」兩類趨勢圖、多週期平均、雙源比較（步數／距離／卡路里／活動時間）與 Pearson 相關係數矩陣。
-- **裝備與成本洞察**：品牌／類型／鞋墊組合關聯、月均／年化／每萬步持有成本、折舊損耗、舒適度、品牌忠誠度與場景適合度分析。
-- **鞋櫃與鞋墊資產管理**：5 大分類＋特殊材質／鞋底特性勾選、剩餘壽命電量格 icon、預設收合已退役卡片區、雙主檔自動累計（`I00` 原廠不跨鞋混算）。
+- **每日選鞋與恢復度**：頂列精簡為 6 項文字分頁＋右上角圖示入口（重新整理／深淺切換／行事曆「每日選鞋」／人像「健康狀態」），手機免開漢堡選單即可一鍵直達。支援月曆（台灣假日高亮）、6 段分流天氣地點、體感與情境快選，並依「前日負荷 × 睡眠」即時計算今日恢復度與建議上限。
+- **統一時間區間與交叉分析**：全站採用一致的滾動區間（`7 天 / 14 天 / 30 天 / 90 天 / 1 年 / 全部`；首頁聚焦與健康彙總為 `當日 / 7 天 / 14 天 / 30 天`），涵蓋雙源比較、多週期平均、上下樓負荷、持有成本與 Pearson 相關係數矩陣。
+- **鞋櫃、世代接替與系列家族（`series`）**：5 大分類＋特殊材質／鞋底特性勾選、陳化風險徽章、剩餘壽命電量格與 `replaces_shoe_id` 世代接替樹；支援選填 `series` 將跨品牌同型／姐妹鞋（如 `Japan S / Japan Pro / GSM SD`）歸為同一家族並統計合計步數與價格（`I00` 原廠鞋墊不跨鞋混算）。
 - **個人化設定**：網頁直接調整超載／壽命／負荷／睡眠門檻（存 `data/settings.json`），帳密僅留本機 `.env`。
 
 ---
@@ -97,7 +97,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\register_windows_task.ps1
 ```text
 data/        # 主檔模板 (*.example.csv)；個人資料與 settings.json 皆在 .gitignore
 src/         # fetch_garmin / android_fallback / shoe_store / optional_rules
-web/         # index.html（7 分頁儀表板）、css/styles.css（獨立樣式表）、icon.svg、manifest.json
+web/         # index.html（8 分頁儀表板）、css/styles.css（獨立樣式表）、icon.svg、manifest.json
 .vscode/     # launch.json（F5 除錯）與 tasks.json（一鍵 py_compile / 啟動伺服器）
 scripts/     # Windows 排程腳本；deploy_nas.bat（本機開發後 SMB 同步程式碼至 NAS，含在 .gitignore）
 AGENTS.md / README.md / SPEC.md

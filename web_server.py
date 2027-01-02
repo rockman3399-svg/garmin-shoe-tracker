@@ -665,6 +665,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     cost=int(body.get("cost") or 0),
                     replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip(),
                     retired_date=str(body.get("retired_date") or "").strip(),
+                    series=str(body.get("series") or "").strip(),
                 )
                 WEB_LOGGER.info("新增鞋款 shoe=%s %s %s status=%s insole=%s", shoe_id, brand, model, body.get("status") or "stock", default_insole_id)
                 self._send_json(_build_state_payload())
@@ -696,6 +697,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     cost=int(body.get("cost") or 0),
                     replaces_shoe_id=str(body.get("replaces_shoe_id") or "").strip() if "replaces_shoe_id" in body else None,
                     retired_date=str(body.get("retired_date") or "").strip() if "retired_date" in body else None,
+                    series=str(body.get("series") or "").strip() if "series" in body else None,
                 )
                 WEB_LOGGER.info("編輯鞋款 shoe=%s status=%s insole=%s", shoe_id, body.get("status") or "-", default_insole_id)
                 self._send_json(_build_state_payload())
