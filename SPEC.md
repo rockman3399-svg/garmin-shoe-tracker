@@ -16,7 +16,7 @@
 
 ---
 
-- 2027-01-02：新增 **`健康狀態（#health）`** 獨立分頁（頂部 `‹ 日期 ›` 控制單日 `#sleepStageCard` 與 `#healthStatusCard`；`區間活動與生理彙總` 標題列內建與首頁雙向同步之 `當日 / 7 天 / 14 天 / 30 天` 控制 `#garminMyDaySection`；下方接 `#googleFitWeekRings` 每日目標 30 天滑動雙環與 `#garminRecentSummary` 固定摘要），並將 **`每日選鞋（#log）`** 與 **`健康狀態（#health）`** 收斂至頂部右上角工具列圖示入口（行事曆／人像 icon，中間導覽精簡為 6 項文字分頁，手機版免開漢堡選單即可一鍵直達）；「裝備分析」新增 **`鞋款 × 隔日生理恢復適應性`**（`#shoeRecoveryAdaptCard`，支援 `全部 / ≥ 8,000 / ≥ 12,000 步` 過濾，對比隔日 Δ 靜止心率、Δ 平均壓力、Δ 睡眠分數與平均充電），並新增 **`鞋款 × 鞋墊痛點與腳感統計`**（`#painByShoeCard`，自動彙整各搭配之體感分佈、12 項腳感與 SVG 痛點部位次數／最高程度）；`#shoeLineageCard` 簡化為「世代接替＋系列家族群組」（移除受特價影響較大之價格定位階梯與重複之鞋底特性分類樹）；「每日選鞋」`#noteQuickPills` 拆分為 3 排快選膠囊（單選 **體感**：`輕鬆 / 剛好 / 痠痛 / 疼痛`；多選 **腳感**：`緩震佳 / 包覆佳 / 穩定佳 / 止滑佳 / 底偏硬 / 悶熱 / 抓地弱 / 腳趾擠 / 足底痠 / 腳跟痛 / 小腿緊 / 磨腳`，依所選體感自動篩選對應選項，已選項目仍保留顯示；當體感為 `痠痛` 或 `疼痛`（或備註已含部位標籤）時自動展開互動式 SVG 足部／下肢痛點圖（`膝蓋 / 小腿 / 腳踝 / 腳跟 / 足弓 / 前掌 / 腳趾`，輕點循環切換 `微痠 / 明顯 / 劇痛` 並寫入 `部位(程度)`）；當地區範圍選取「日本（47 都道府縣）／東南亞／中國大陸與港澳／歐美紐澳」時自動展開 `#japanPrefTools` 關鍵字快搜與子分區篩選膠囊（日本與東南亞移除重複膠囊，改用 `#regionTileMapWrap` 兩層下鑽互動圖：先點大區域再展開該區都道府縣方位圖／城市快選，一鍵帶入地點）；多選 **場景**），完全沿用既有 `notes` 欄位無需更動 CSV 結構；首頁 `#today` 瘦身為精華快覽（`‹ 日期 ›`、`270°` 弧形恢復度卡、`Pulse` 總覽盒與 4 個傳送門連結、8 張關鍵分析指標、年度活動熱力圖）；鞋款卡片改採三點水平里程軸（`.shoe-axis`）；`#stepsChart` 與 `#floorsBidirectionalChart` 分別疊加每日步數／樓層目標虛線。
+- 2027-01-02：新增 **`健康狀態（#health）`** 獨立分頁（頂部 `‹ 日期 ›` 控制單日 `#sleepStageCard` 與 `#healthStatusCard`；`區間活動與生理彙總` 標題列內建與首頁雙向同步之 `當日 / 7 天 / 14 天 / 30 天` 控制 `#garminMyDaySection`；下方接 `#googleFitWeekRings` 每日目標 30 天滑動雙環與 `#garminRecentSummary` 固定摘要），並將 **`每日選鞋（#log）`** 與 **`健康狀態（#health）`** 收斂至頂部右上角工具列圖示入口（行事曆／人像 icon，中間導覽精簡為 6 項文字分頁，手機版免開漢堡選單即可一鍵直達）；「裝備分析」新增 **`鞋款 × 隔日生理恢復適應性`**（`#shoeRecoveryAdaptCard`，支援 `全部 / ≥ 8,000 / ≥ 12,000 步` 過濾，對比隔日 Δ 靜止心率、Δ 平均壓力、Δ 睡眠分數與平均充電），並新增 **`鞋款 × 鞋墊痛點與腳感統計`**（`#painByShoeCard`，自動彙整各搭配之體感分佈、12 項腳感與 SVG 痛點部位次數／最高程度）；`#log` 另附 **`連續高負荷區間`**（`#highLoadClustersCard`，自動偵測連續 ≥ 2 天且單日 ≥ 10,000 步之未補登區間，一鍵跳至該段首個待補日）；（移除受特價影響較大之價格定位階梯與重複之鞋底特性分類樹）；「每日選鞋」`#noteQuickPills` 拆分為 3 排快選膠囊（單選 **體感**：`輕鬆 / 剛好 / 痠痛 / 疼痛`；多選 **腳感**：`緩震佳 / 包覆佳 / 穩定佳 / 止滑佳 / 底偏硬 / 悶熱 / 抓地弱 / 腳趾擠 / 足底痠 / 腳跟痛 / 小腿緊 / 磨腳`，依所選體感自動篩選對應選項，已選項目仍保留顯示；當體感為 `痠痛` 或 `疼痛`（或備註已含部位標籤）時自動展開互動式 SVG 足部／下肢痛點圖（`大腿內 / 大腿外 / 膝蓋 / 小腿前 / 小腿後 / 腳踝 / 腳跟 / 足弓 / 前掌 / 腳趾`，輕點循環切換 `微痠 / 明顯 / 劇痛` 並寫入 `部位(程度)`）；當地區範圍選取「日本（47 都道府縣）／東南亞／中國大陸與港澳／歐美紐澳」時自動展開 `#japanPrefTools` 關鍵字快搜與子分區篩選膠囊（日本與東南亞移除重複膠囊，改用 `#regionTileMapWrap` 兩層下鑽互動圖：先點大區域再展開該區都道府縣方位圖／城市快選，一鍵帶入地點）；多選 **場景**），完全沿用既有 `notes` 欄位無需更動 CSV 結構；首頁 `#today` 瘦身為精華快覽（`‹ 日期 ›`、`270°` 弧形恢復度卡、`Pulse` 總覽盒與 4 個傳送門連結、8 張關鍵分析指標、年度活動熱力圖）；鞋款卡片改採三點水平里程軸（`.shoe-axis`）；`#stepsChart` 與 `#floorsBidirectionalChart` 分別疊加每日步數／樓層目標虛線。
 - 2027-01-01：首頁保留精華快覽（恢復度／每日目標 30 天滑動環／`Pulse` 總覽盒與傳送門超連結／8 張關鍵分析指標／活動熱力圖與 `#heatmapYearRail`）；`#analysis` 納入「指標相關係數矩陣（Pearson r）」與「`HOME` 居家舒緩與恢復效果」卡片（比較居家日前後之身體電量、平均壓力與靜止心率變化，並內建「居家恢復（+）vs 連續出國／旅遊／超載疲勞（−）」雙向時間軸 `#homeBalanceChart`；`shoeStatsTable` 同步排除 `HOME`），並附 `<details>` 白話解讀；`#charts` 整合「上樓 vs 下樓雙向對比圖」（`Code frequency`）、來源分段比例條、穿鞋時間軸與 `Traffic` 雙欄排行表；`#settings` 新增 `Community standards` 資料完整度健檢清單。
 
 ## 2. 系統架構與資料流
@@ -93,14 +93,15 @@ sequenceDiagram
 
 ## 5. 資料模型規格
 
-### 5.1 `data/shoes_master.csv`（17 欄位）
-- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost, replaces_shoe_id, retired_date, series`
+### 5.1 `data/shoes_master.csv`（18 欄位）
+- `shoe_id, brand, model, variant, slot, insole, max_steps_limit, start_date, total_steps, status, daily_steps_limit, waterproof, default_insole_id, cost, replaces_shoe_id, retired_date, series, retire_reason`
 - `shoe_id` 採 **4 碼**內部主鍵（`A010`、`B010`…，`HOME` 維持不變）；介面優先顯示 `brand model variant`。
 - `retired_date`：選填，退役／報廢日期；「每日選鞋」下拉會直接隱藏 `date < start_date` 或 `date > retired_date` 之鞋款（保留 `HOME` 與該日既有紀錄），且 `/api/log` 後端同步卡控回傳 HTTP `400`。
 - `series`：選填，系列群組／姐妹鞋名稱（支援跨品牌同型歸類，如 `A040 / A050 / A120 / O020` 歸為 `ASICS 復古板鞋`）；`#shoeLineageCard` 優先依 `series` 分組並顯示合計步數與價格，鞋款卡片同步顯示群組標籤，編輯視窗支援 `#mShoeSeries` 輸入與既有系列自動建議。
 - 陳化與環境／負荷／痛點健康度折算：現役鞋款健康度（`remainPct`）以里程為主，並加計持有超過 2 年之陳化扣減 `agePenalty = min(20, (ageYears - 2) / 8 × 20)`（滿 3 年 `−2.5%`、滿 5 年 `−7.5%`、滿 10 年封頂 `−20%`）、雨天損耗 `rainPenalty = min(5, rainDays × 0.5)`（降雨 `≥ 60%`）、高負荷／樓層 `loadPenalty = min(5, heavyDays × 0.3)`（`≥ 15,000` 步或上樓 `≥ 10` 層）及痛點回饋 `painPenalty = min(8, painDays × 2)`（含 `疼痛 / (明顯) / (劇痛)`），同步反映於電池格水位、懸停明細與生命週期色階。
 - `replaces_shoe_id`：選填，記錄此雙接替之前代 `shoe_id`；鞋款卡片自動顯示 `前代 / 後繼` 標籤與**陳化風險徽章**（非退役且距 `start_date` 滿 `3–4.9` 年標橘、`≥ 5` 年標紅，提醒檢查中底硬化／脫膠），且「鞋款總覽」支援雙欄多條件篩選抽屜（`hasSoleTrait()` 自動忽略 `無/非/沒` 否定詞如 `無緩震與足弓支撐`）、底部同時提供樹狀「世代接替族譜」、`BASIC → HIGH`「價格定位階梯圖」、ASICS 風格「鞋底特性 → `└` 子系列」分類樹，以及自動偵測之「同品牌系列家族」（可透過 `#lineageSortSelect` 切換 `狀態 / 日期 / 步數 / 價格 / 編號` 排序，點擊節點可直接編輯）；支援 `列表 / 格狀` 切換（預設 `列表`；有補本機鞋照時可切 `格狀` 雙欄瀏覽）與選填本機鞋照 `data/shoes_images/<shoe_id>.png|jpg|webp`（已列入 `.gitignore`）。
 - `variant`：分支／版本（如 `ATC`、`PLATINUM`、`Gore-tex`、`Sportswear`、`奧運限定版`）。
+- 退役去向 `retire_reason`（選填，與 `slot` 鞋種徹底分離）：`光榮除役`（正常耗盡，計入花費與耐用度）、`捐出 / 售出`（中途釋出，計入實際支出但與正常壽命區隔）、`試穿退貨`（已退款，自動排除於持有成本與總花費統計之外）。
 - `cost`：購入價格（NT$，遺忘舊鞋填 `0` 不參與平均與每萬步成本計算）。
 - `slot`：統一為 **`主分類 / 輔助說明`**；主分類精簡為 5 大類（`運動跑鞋 / 越野跑鞋 / 休閒板鞋 / 重機車靴 / 休閒皮靴`），退役原因為 `光榮除役 / 久穿不合捐出 / 試穿退貨`；輔助特性（`支撐 / 緩震 / 彈力 / 越野 / 防碾`、`真皮/皮革 / 麂皮 / 假皮`、`關節保護 / 打檔片`）與 `/` 後備註並存，不增開稀疏欄位。
 - `status`：`active`（現役）/ `stock`（庫存）/ `retired`（已退役）；`HOME` 不計入鞋款總覽卡片、品牌佔比與壽命統計。

@@ -95,6 +95,30 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
+    /* 全站統一細緻圓角捲軸（自動適配深／亮色，各單排橫滑列維持既有隱藏設定） */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
     header {
       background: var(--header-bg);
       color: var(--header-text);
@@ -1101,6 +1125,11 @@
       flex-wrap: wrap;
       gap: 5px;
     }
+    .feel-pill-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
     #noteQuickPills .pill[data-note="輕鬆"].active {
       background: var(--green-bg);
       border-color: var(--green);
@@ -1654,7 +1683,8 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
-      #trendGroupPills {
+      #trendGroupPills,
+      #analysisGroupPills {
         width: 100%;
         display: flex;
         border: none;
@@ -1664,7 +1694,8 @@
         padding: 0;
         gap: 0;
       }
-      #trendGroupPills .pill {
+      #trendGroupPills .pill,
+      #analysisGroupPills .pill {
         flex: 1 1 0;
         text-align: center;
         border: none;
@@ -1674,7 +1705,8 @@
         padding: 10px 6px;
         font-size: 0.78rem;
       }
-      #trendGroupPills .pill.active {
+      #trendGroupPills .pill.active,
+      #analysisGroupPills .pill.active {
         color: var(--text);
         font-weight: 700;
         border-bottom-color: var(--garmin-blue);
@@ -2645,6 +2677,21 @@
       position: relative;
     }
     .lineage-node:hover { border-color: var(--garmin-blue); }
+    .lineage-branch > .lineage-node {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .lineage-branch > .lineage-node .lineage-node-main {
+      width: 100%;
+      align-items: flex-start;
+    }
+    .lineage-branch > .lineage-node .lineage-node-main span {
+      white-space: normal !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
+      overflow-wrap: anywhere;
+    }
     .lineage-children > .lineage-item > .lineage-node::before {
       content: "";
       position: absolute;
@@ -2955,7 +3002,31 @@
       .cal-cell { min-height: 66px; padding: 5px 3px; gap: 2px; overflow: hidden; }
       .cal-day-row { font-size: 0.70rem; gap: 2px; }
       .cal-dot { width: 5px; height: 5px; }
-      .cal-steps { font-size: 0.64rem; gap: 3px; max-width: 100%; }
+      .cal-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      margin-top: auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .cal-scene-tag {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.56rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--garmin-blue);
+      background: var(--badge-blue-bg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 520px) {
+      .cal-scene-tag { display: none; }
+    }
+    .cal-steps { font-size: 0.64rem; gap: 3px; max-width: 100%; }
       .cal-steps-full, .wk-full, .cal-rain-text { display: none; }
       .cal-steps-short, .wk-short { display: inline; }
       .cal-rain-icon { display: inline-flex; align-items: center; color: var(--garmin-blue); flex-shrink: 0; }
@@ -3057,6 +3128,30 @@
       background: var(--garmin-blue);
       color: #ffffff !important;
       font-weight: 700;
+    }
+    .cal-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      margin-top: auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .cal-scene-tag {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.56rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--garmin-blue);
+      background: var(--badge-blue-bg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 520px) {
+      .cal-scene-tag { display: none; }
     }
     .cal-steps { font-size: 0.72rem; color: var(--text); font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 4px; }
     .cal-steps-empty { color: var(--muted); }
@@ -3184,16 +3279,41 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 80;
     }
     .modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 24px;
+      padding: 20px 22px;
       border-radius: var(--radius);
+    }
+    @media (max-width: 640px) {
+      .modal-backdrop {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .modal-card {
+        max-width: 100%;
+        max-height: 90dvh;
+        padding: 16px 14px 20px;
+        border-radius: 14px 14px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      .modal-card input[type="text"],
+      .modal-card input[type="number"],
+      .modal-card input[type="date"],
+      .modal-card select {
+        min-height: 40px;
+        font-size: 16px;
+      }
     }
 
     .toast {
